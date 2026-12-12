@@ -22,7 +22,8 @@ A real 3D marble bust of Benard himself, generated from his photos, rendered in 
 - All copy lives in `src/data/site.js`.
 
 ## Brand Commitments
-- Greek antiquity theme is binding: marble, gold, Greek letters and numerals, classical references. Use it as refined accents (material and typography). Copy stays professional, not a full mythological narrative.
+- Greek antiquity theme is binding in material and ornament: marble, gold, the Greek key, Roman numerals, classical references. No Greek letters on the page (removed at the user's request, December 2026). Copy stays professional, not a full mythological narrative.
+- Skills are shown categorised, never as loose words: all LinkedIn skills, each in one collection with a field naming what it is.
 - Reference for craft level and structure: landonorris.com.
 
 ## Evidence on Hand

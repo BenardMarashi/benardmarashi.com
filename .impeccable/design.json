@@ -205,10 +205,6 @@
         "displayName": "Display",
         "purpose": "The painted name in the Entrance, once per page."
       },
-      "frieze": {
-        "displayName": "Frieze",
-        "purpose": "The inscribed Craft frieze."
-      },
       "headline": {
         "displayName": "Headline",
         "purpose": "Room wall titles."
@@ -238,7 +234,7 @@
       {
         "name": "ink-soft",
         "value": "color-mix(in srgb, var(--ink) 78%, var(--wall))",
-        "purpose": "Running text on walls, idle nav, Greek names."
+        "purpose": "Running text on dark walls, idle nav."
       },
       {
         "name": "ink-faint",
@@ -251,31 +247,27 @@
         "id": "top",
         "numeral": "",
         "name": "Entrance",
-        "greek": "Είσοδος",
         "wall": "#4b1713",
         "ink": "#f1e9dc"
       },
       {
         "id": "about",
         "numeral": "I",
-        "name": "Origin",
-        "greek": "Γένεσις",
+        "name": "Education",
         "wall": "#16302a",
         "ink": "#ece7da"
       },
       {
         "id": "works",
         "numeral": "II",
-        "name": "Works",
-        "greek": "Έργα",
+        "name": "Focus",
         "wall": "#14213a",
         "ink": "#e9e6df"
       },
       {
         "id": "craft",
         "numeral": "III",
-        "name": "Craft",
-        "greek": "Τέχνη",
+        "name": "Skills",
         "wall": "#a87c35",
         "ink": "#1d160c"
       },
@@ -283,7 +275,6 @@
         "id": "contact",
         "numeral": "IV",
         "name": "Contact",
-        "greek": "Επαφή",
         "wall": "#e4ddd0",
         "ink": "#1d1915"
       }
@@ -383,17 +374,17 @@
       "name": "Room Sign",
       "kind": "custom",
       "refersTo": "",
-      "description": "Fixed wayfinding: Didot numeral, uppercase room name, Greek name.",
-      "html": "<div class=\"ds-wall\" style=\"--wall:#a87c35;--ink:#1d160c\"><p class=\"ds-sign\"><span class=\"ds-sign-num\">III</span><span class=\"ds-sign-text\"><span class=\"ds-sign-name\">Craft</span><span class=\"ds-sign-greek\">Τέχνη</span></span></p></div>",
-      "css": ":host{--wall:#4b1713;--ink:#f1e9dc;--ink-soft:color-mix(in srgb,var(--ink) 78%,var(--wall));--ink-faint:color-mix(in srgb,var(--ink) 30%,var(--wall));--serif:'GFS Didot','Didot','Bodoni 72',serif;--sans:'Commissioner Variable',system-ui,sans-serif;--ease:cubic-bezier(0.22,1,0.36,1);}.ds-wall{background:var(--wall);color:var(--ink);padding:2rem;font-family:var(--sans);font-weight:380;}.ds-sign{display:flex;align-items:center;gap:.9rem;margin:0;}.ds-sign-num{font-family:var(--serif);font-size:2.6rem;line-height:1;}.ds-sign-text{display:grid;line-height:1.25;}.ds-sign-name{font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;}.ds-sign-greek{font-family:var(--serif);font-size:1rem;color:var(--ink-soft);}"
+      "description": "Fixed wayfinding: Didot numeral and uppercase room name.",
+      "html": "<div class=\"ds-wall\" style=\"--wall:#a87c35;--ink:#1d160c\"><p class=\"ds-sign\"><span class=\"ds-sign-num\">III</span><span class=\"ds-sign-name\">Skills</span></p></div>",
+      "css": ":host{--wall:#4b1713;--ink:#f1e9dc;--ink-soft:color-mix(in srgb,var(--ink) 78%,var(--wall));--ink-faint:color-mix(in srgb,var(--ink) 30%,var(--wall));--serif:'GFS Didot','Didot','Bodoni 72',serif;--sans:'Commissioner Variable',system-ui,sans-serif;--ease:cubic-bezier(0.22,1,0.36,1);}.ds-wall{background:var(--wall);color:var(--ink);padding:2rem;font-family:var(--sans);font-weight:380;}.ds-sign{display:flex;align-items:center;gap:.9rem;margin:0;}.ds-sign-num{font-family:var(--serif);font-size:2.6rem;line-height:1;}.ds-sign-name{font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;line-height:1.25;}"
     },
     {
-      "name": "Inscribed Frieze",
+      "name": "Museum Label (collection)",
       "kind": "custom",
       "refersTo": "",
-      "description": "Didot capitals between hairline rules, words parted by a Roman interpunct.",
-      "html": "<div class=\"ds-wall\" style=\"--wall:#a87c35;--ink:#1d160c;padding-inline:0;overflow:hidden\"><div class=\"ds-frieze\"><div class=\"ds-row\"><span>Java<i></i></span><span>Spring<i></i></span><span>Python<i></i></span></div><div class=\"ds-row ds-row-2\"><span>Odoo<i></i></span><span>Docker<i></i></span><span>REST<i></i></span></div></div></div>",
-      "css": ":host{--wall:#4b1713;--ink:#f1e9dc;--ink-soft:color-mix(in srgb,var(--ink) 78%,var(--wall));--ink-faint:color-mix(in srgb,var(--ink) 30%,var(--wall));--serif:'GFS Didot','Didot','Bodoni 72',serif;--sans:'Commissioner Variable',system-ui,sans-serif;--ease:cubic-bezier(0.22,1,0.36,1);}.ds-wall{background:var(--wall);color:var(--ink);padding:2rem;font-family:var(--sans);font-weight:380;}.ds-frieze{display:grid;gap:.2em;font-family:var(--serif);text-transform:uppercase;font-size:3rem;line-height:1.08;border-block:1px solid color-mix(in srgb,var(--ink) 50%,var(--wall));padding-block:.22em;}.ds-row{display:flex;white-space:nowrap;}.ds-row-2{color:color-mix(in srgb,var(--ink) 62%,var(--wall));}.ds-row span{display:inline-flex;align-items:center;letter-spacing:.06em;}.ds-row i{display:inline-block;width:.12em;height:.12em;margin:0 .42em;background:currentColor;rotate:45deg;opacity:.7;}"
+      "description": "Skills catalogue label: title, medium, field list (term + skills), inventory line with skill count.",
+      "html": "<div class=\"ds-wall\" style=\"--wall:#a87c35;--ink:#1d160c\"><article class=\"ds-col\"><h3 class=\"ds-col-title\">AI and Data</h3><p class=\"ds-col-medium\">Language models, retrieval and data analysis</p><dl class=\"ds-col-fields\"><div><dt>Disciplines</dt><dd>Artificial intelligence, data science</dd></div><div><dt>Techniques</dt><dd>Retrieval-augmented generation (RAG), prompt engineering</dd></div><div><dt>Languages</dt><dd>Python, R</dd></div></dl><p class=\"ds-col-inv\"><span>Inv. BM 008</span><span>6 skills</span></p></article></div>",
+      "css": ":host{--wall:#4b1713;--ink:#f1e9dc;--ink-soft:color-mix(in srgb,var(--ink) 78%,var(--wall));--ink-faint:color-mix(in srgb,var(--ink) 30%,var(--wall));--serif:'GFS Didot','Didot','Bodoni 72',serif;--sans:'Commissioner Variable',system-ui,sans-serif;--ease:cubic-bezier(0.22,1,0.36,1);}.ds-wall{background:var(--wall);color:var(--ink);padding:2rem;font-family:var(--sans);font-weight:380;}.ds-col{max-width:26rem;background:#efe9dd;color:#1e1a16;padding:1.45rem 1.6rem 1.1rem;font-size:.9rem;line-height:1.45;box-shadow:0 1px 2px rgb(0 0 0 / .3),0 18px 34px -20px rgb(0 0 0 / .75);}.ds-col-title{margin:0;font-family:var(--serif);font-weight:400;font-size:1.7rem;line-height:1.15;}.ds-col-medium{margin:.3rem 0 0;color:#5d554b;}.ds-col-fields{display:grid;gap:.5rem;margin:1.05rem 0 0;}.ds-col-fields div{display:grid;grid-template-columns:6.8rem minmax(0,1fr);column-gap:1rem;align-items:baseline;}.ds-col-fields dt{font-size:.8rem;color:#5d554b;}.ds-col-fields dd{margin:0;}.ds-col-inv{display:flex;justify-content:space-between;gap:1rem;margin:1.15rem 0 0;padding-top:.55rem;border-top:1px solid rgb(30 26 22 / .16);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:#5d554b;font-variant-numeric:tabular-nums lining-nums;}"
     },
     {
       "name": "Desk Email Link",
@@ -422,7 +413,7 @@
   ],
   "narrative": {
     "northStar": "The Gallery After Hours",
-    "overview": "**Creative North Star: \"The Gallery After Hours\"**\n\nThe site is a neoclassical sculpture gallery with the lights low and the visitors gone. Each section is a room with its own painted wall, and the marble bust walks through them with you. A soft pool of light on the wall follows the bust; everything else is wall, lettering and one kind of object: the museum label. The world rejects the portfolio default it replaced, a dark gradient with floating gold serif and glass cards.\n\nColour lives in the walls, not in accents. Walking from room to room repaints the whole page (wall and lettering tween together), so the palette is a sequence rather than a set: Pompeian oxblood, verdigris green, Prussian ink, Pompeian ochre, and pale limestone for the exit. Type is set the way a gallery paints titles on its walls: large Didot capitals, a humanist grotesque for the small print, Greek names and Roman numerals for wayfinding.\n\nAntiquity stays in material and typography: the Greek key, the Roman interpunct, the inscribed frieze, the Greek signature. No columns, no laurel clip art, no mythological storytelling.",
+    "overview": "**Creative North Star: \"The Gallery After Hours\"**\n\nThe site is a neoclassical sculpture gallery with the lights low and the visitors gone. Each section is a room with its own painted wall, and the marble bust walks through them with you. A soft pool of light on the wall follows the bust; everything else is wall, lettering and one kind of object: the museum label. The world rejects the portfolio default it replaced, a dark gradient with floating gold serif and glass cards.\n\nColour lives in the walls, not in accents. Walking from room to room repaints the whole page (wall and lettering tween together), so the palette is a sequence rather than a set: Pompeian oxblood, verdigris green, Prussian ink, Pompeian ochre, and pale limestone for the exit. Type is set the way a gallery paints titles on its walls: large Didot capitals, a humanist grotesque for the small print, Roman numerals and English room names for wayfinding.\n\nAntiquity stays in material and ornament: marble and gold on the bust, the Greek key band, Roman numerals, the museum label with its inventory number. No Greek lettering anywhere, no columns, no laurel clip art, no mythological storytelling.",
     "keyCharacteristics": [
       "One painted wall per room, tweened as the visitor scrolls; the wall is the page background.",
       "A single warm light pool on the wall that tracks the bust, plus a vignette and floor shadow.",
@@ -448,22 +439,27 @@
       },
       {
         "name": "The Painted and Printed Rule",
-        "body": "Didot is paint on the wall (names, titles, numerals, frieze, email address); Commissioner is print on a card or sign. Never set running text in Didot or a wall title in Commissioner.",
+        "body": "Didot is paint on the wall (names, titles, numerals, email address); Commissioner is print on a card or sign. Never set running text in Didot or a wall title in Commissioner.",
         "section": "typography"
       },
       {
         "name": "The Numeral Rule",
-        "body": "Rooms are counted in Roman numerals set in Didot (nav, room sign) and named in Greek (Είσοδος, Γένεσις, Έργα, Τέχνη, Επαφή). Arabic numerals appear only in inventory numbers.",
+        "body": "Rooms are counted in Roman numerals set in Didot (nav, room sign) and named in English (Entrance, Education, Focus, Skills, Contact). Arabic numerals appear only on a label's inventory line (the inventory number and a collection's skill count).",
         "section": "typography"
       },
       {
         "name": "The Spotlight Rule",
         "body": "There is one light source and it follows the bust. Do not add glows, gradients or highlights elsewhere on the wall.",
         "section": "elevation"
+      },
+      {
+        "name": "The No Greek Letters Rule",
+        "body": "No Greek script anywhere on the page: not in room names, signatures or ornament text. The antiquity reads through material, the Greek key band and Roman numerals.",
+        "section": "typography"
       }
     ],
     "dos": [
-      "Do add a new section as a room: a `wall`/`ink` pair, a Roman numeral and a Greek name in `site.rooms`.",
+      "Do add a new section as a room: a `wall`/`ink` pair, a Roman numeral and an English name in `site.rooms`.",
       "Do read colour from `--wall`, `--ink`, `--ink-soft` and `--ink-faint` so every element repaints with the room.",
       "Do present any new work as a museum label: title, medium, short text, hairline rule, inventory number (Inv. BM 00x).",
       "Do set wall titles in GFS Didot at weight 400 and label text in Commissioner at 380.",
@@ -476,7 +472,9 @@
       "Don't invent a second card style; anything boxed is a museum label on Label Card (#efe9dd).",
       "Don't put a small tracked uppercase line above a heading; uppercase labels belong only to nav, signs, links and the inventory line beneath a label.",
       "Don't round corners or add shadows other than the label hang.",
-      "Don't use Ink Faint for text; it is for hairlines and the Greek key only."
+      "Don't use Ink Faint for text; it is for hairlines and the Greek key only.",
+      "Don't set Greek letters anywhere: room names, signatures and ornament stay in English and Roman numerals.",
+      "Don't list skills as loose words; every skill sits in a collection under a field that says what it is."
     ]
   }
 }

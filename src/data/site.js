@@ -1,5 +1,6 @@
 // All site copy lives here. Edit freely — the layout adapts.
 // Facts follow the LinkedIn profile (education and skills only).
+// Skills: all 36 listed on LinkedIn (checked 12 Dec 2026), each placed in exactly one collection.
 
 export const site = {
   name: 'Benard Marashi',
@@ -25,11 +26,11 @@ export const site = {
 
   // The rooms of the gallery, in walking order. `wall` and `ink` set the room's colours.
   rooms: [
-    { id: 'top', numeral: '', name: 'Entrance', greek: 'Είσοδος', wall: '#4b1713', ink: '#f1e9dc' },
-    { id: 'about', numeral: 'I', name: 'Education', greek: 'Παιδεία', wall: '#16302a', ink: '#ece7da' },
-    { id: 'works', numeral: 'II', name: 'Focus', greek: 'Κλάδοι', wall: '#14213a', ink: '#e9e6df' },
-    { id: 'craft', numeral: 'III', name: 'Skills', greek: 'Τέχνη', wall: '#a87c35', ink: '#1d160c' },
-    { id: 'contact', numeral: 'IV', name: 'Contact', greek: 'Επαφή', wall: '#e4ddd0', ink: '#1d1915' },
+    { id: 'top', numeral: '', name: 'Entrance', wall: '#4b1713', ink: '#f1e9dc' },
+    { id: 'about', numeral: 'I', name: 'Education', wall: '#16302a', ink: '#ece7da' },
+    { id: 'works', numeral: 'II', name: 'Focus', wall: '#14213a', ink: '#e9e6df' },
+    { id: 'craft', numeral: 'III', name: 'Skills', wall: '#a87c35', ink: '#1d160c' },
+    { id: 'contact', numeral: 'IV', name: 'Contact', wall: '#e4ddd0', ink: '#1d1915' },
   ],
 
   // Room I: education, newest first (from LinkedIn).
@@ -86,11 +87,75 @@ export const site = {
     ],
   },
 
+  // Room III: the skills, catalogued. Each collection is one museum label; every
+  // field names what kind of thing its skills are. Items are lower case unless a
+  // proper noun; the page capitalises the first item of each list. The first
+  // three collections stand behind the three branches in Room II, the last three
+  // under all of them.
   craft: {
     heading: 'Materials and techniques',
-    rows: [
-      ['Retrieval-Augmented Generation', 'Data Science', 'Python', 'C', 'HTML', 'JSON'],
-      ['System Integration', 'Odoo', 'Amazon EC2', 'IT Business Strategy', 'Requirements Engineering', 'Project Management'],
+    intro: 'Thirty-six skills in six collections. The first three stand behind the branches in Room II; the other three support all of them.',
+    collections: [
+      {
+        inv: 'Inv. BM 008',
+        title: 'AI and Data',
+        medium: 'Language models, retrieval and data analysis',
+        fields: [
+          { term: 'Disciplines', items: ['artificial intelligence', 'data science'] },
+          { term: 'Techniques', items: ['retrieval-augmented generation (RAG)', 'prompt engineering'] },
+          { term: 'Languages', items: ['Python', 'R'] },
+        ],
+      },
+      {
+        inv: 'Inv. BM 009',
+        title: 'Strategy and Delivery',
+        medium: 'Aligning IT with the business and seeing projects through',
+        fields: [
+          { term: 'Strategy', items: ['IT business strategy'] },
+          { term: 'Analysis', items: ['requirements engineering'] },
+          { term: 'Management', items: ['project management', 'agile project management'] },
+          { term: 'Framework', items: ['Scrum'] },
+        ],
+      },
+      {
+        inv: 'Inv. BM 010',
+        title: 'Enterprise Systems',
+        medium: 'Business platforms and the interfaces that connect them',
+        fields: [
+          { term: 'ERP', items: ['ERP software', 'Odoo'] },
+          { term: 'Commerce', items: ['Shopify'] },
+          { term: 'Integration', items: ['system integration'] },
+          { term: 'Interfaces', items: ['REST', 'JSON'] },
+        ],
+      },
+      {
+        inv: 'Inv. BM 011',
+        title: 'Software Engineering',
+        medium: 'Designing and building software, from database to browser',
+        fields: [
+          { term: 'Practice', items: ['software development', 'software architecture', 'full-stack development'] },
+          { term: 'Languages', items: ['Java', 'JavaScript', 'C', 'HTML'] },
+          { term: 'Back end', items: ['Spring Framework', 'Node.js'] },
+          { term: 'Database', items: ['PostgreSQL'] },
+          { term: 'Version control', items: ['Git'] },
+        ],
+      },
+      {
+        inv: 'Inv. BM 012',
+        title: 'Cloud and Security',
+        medium: 'Running systems in the cloud and testing their defences',
+        fields: [
+          { term: 'Cloud', items: ['cloud computing', 'Amazon Web Services (AWS)', 'Amazon EC2'] },
+          { term: 'Containers', items: ['Docker'] },
+          { term: 'Security', items: ['cybersecurity', 'penetration testing'] },
+        ],
+      },
+      {
+        inv: 'Inv. BM 013',
+        title: 'Approach',
+        medium: 'What every collection draws on',
+        fields: [{ term: 'Strengths', items: ['analytical skills', 'problem solving'] }],
+      },
     ],
   },
 

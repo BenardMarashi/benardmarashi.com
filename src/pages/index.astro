@@ -4,6 +4,8 @@ import { site } from '../data/site.js';
 
 const [entrance, ...rooms] = site.rooms;
 const year = new Date().getFullYear();
+// A museum-label list: "Python, R", "Software development, software architecture".
+const sentence = (items) => { const t = items.join(', '); return t[0].toUpperCase() + t.slice(1); };
 ---
 
 <!doctype html>
@@ -50,10 +52,7 @@ const year = new Date().getFullYear();
 
 		<p class="room-sign" aria-hidden="true">
 			<span class="room-sign-num" data-sign-num>{entrance.numeral}</span>
-			<span class="room-sign-text">
-				<span class="room-sign-name" data-sign-name>{entrance.name}</span>
-				<span class="room-sign-greek" data-sign-greek>{entrance.greek}</span>
-			</span>
+			<span class="room-sign-name" data-sign-name>{entrance.name}</span>
 		</p>
 
 		<main>
@@ -121,27 +120,36 @@ const year = new Date().getFullYear();
 			</section>
 
 			<section class="room room--craft" id="craft" data-room="craft" aria-labelledby="craft-title">
-				<h2 id="craft-title" class="room-title room-title--center" data-reveal>{site.craft.heading}</h2>
-				<ul class="visually-hidden">
-					{site.craft.rows.flat().map((c) => <li>{c}</li>)}
-				</ul>
-				<div class="frieze" aria-hidden="true">
-					{
-						site.craft.rows.map((row, i) => (
-							<div class="frieze-row" data-dir={i % 2 ? -1 : 1}>
-								{[0, 1, 2].map(() => (
-									<span class="frieze-track">
-										{row.map((c) => (
-											<span>
-												{c}
-												<i />
-											</span>
-										))}
-									</span>
-								))}
-							</div>
-						))
-					}
+				<div class="catalogue">
+					<div class="walltext">
+						<h2 id="craft-title" data-reveal>{site.craft.heading}</h2>
+						<p data-reveal>{site.craft.intro}</p>
+					</div>
+					<ol class="collections">
+						{
+							site.craft.collections.map((c) => {
+								const count = c.fields.reduce((n, f) => n + f.items.length, 0);
+								return (
+									<li class="placard placard--collection" data-reveal>
+										<h3 class="placard-title">{c.title}</h3>
+										<p class="placard-medium">{c.medium}</p>
+										<dl class="placard-fields">
+											{c.fields.map((f) => (
+												<div>
+													<dt>{f.term}</dt>
+													<dd>{sentence(f.items)}</dd>
+												</div>
+											))}
+										</dl>
+										<p class="placard-inv">
+											<span>{c.inv}</span>
+											<span>{count} {count === 1 ? 'skill' : 'skills'}</span>
+										</p>
+									</li>
+								);
+							})
+						}
+					</ol>
 				</div>
 			</section>
 
@@ -155,7 +163,6 @@ const year = new Date().getFullYear();
 					</ul>
 				</div>
 				<footer class="footer">
-					<span class="footer-sig" lang="el">ΒΕΝΑΡΔ ΕΠΟΙΕΣΕΝ</span>
 					<span>Benard made this. © {year}</span>
 					<a href="#top">Back to the entrance</a>
 				</footer>

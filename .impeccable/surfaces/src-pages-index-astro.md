@@ -16,7 +16,7 @@ THESIS: The site is a neoclassical sculpture gallery after hours, and the visito
 
 OWN-WORLD: Painted gallery walls that change per room (Pompeian oxblood, deep verdigris green, Prussian ink, then pale limestone for the exit), a pool of spotlight on the wall that follows the bust, museum wall labels (title, medium, inventory number, short text, hairline rule) as the only component, Didot display lettering set like painted wall titles, a humanist grotesque for labels, a fixed room sign as wayfinding.
 
-STORY: Enter, meet the portrait (the bust) with its wall label, read the origin room, inspect three exhibits each with a full label, read materials and techniques as an inscribed frieze, exit through the visitor desk to write an email.
+STORY: Enter, meet the portrait (the bust) with its wall label, read the origin room, inspect three exhibits each with a full label, read materials and techniques as a catalogue of six labelled collections, exit through the visitor desk to write an email.
 
 FIRST VIEWPORT: Oxblood wall, the bust centred under a soft light pool, BENARD MARASHI in huge Didot capitals painted on the wall behind/across it, a museum label lower-left (portrait title, medium "marble, gold leaf, WebGL", Inv. BM 001, reveal hint), room sign lower-right "Entrance", nav top.
 

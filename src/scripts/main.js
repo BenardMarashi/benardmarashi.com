@@ -48,21 +48,6 @@ if (reduced) {
         { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1.4, ease: 'expo.out', stagger: 0.12, clearProps: 'filter' },
       ),
   });
-
-  // The frieze drifts in opposite directions as you scroll.
-  gsap.utils.toArray('.frieze-row').forEach((row) => {
-    const dir = Number(row.dataset.dir);
-    const dist = () => -row.scrollWidth / 3;
-    gsap.fromTo(
-      row,
-      { x: () => (dir > 0 ? 0 : dist()) },
-      {
-        x: () => (dir > 0 ? dist() : 0),
-        ease: 'none',
-        scrollTrigger: { trigger: '.room--craft', start: 'top bottom', end: 'bottom top', scrub: true, invalidateOnRefresh: true },
-      },
-    );
-  });
 }
 
 // ── Rooms: each section repaints the walls ─────────────
@@ -70,7 +55,6 @@ const ROOMS = JSON.parse(document.getElementById('rooms-data').textContent);
 const themeMeta = document.querySelector('meta[name="theme-color"]');
 const signNum = document.querySelector('[data-sign-num]');
 const signName = document.querySelector('[data-sign-name]');
-const signGreek = document.querySelector('[data-sign-greek]');
 const roomLinks = document.querySelectorAll('[data-room-link]');
 const sign = document.querySelector('.room-sign');
 const isLight = (hex) => {
@@ -96,7 +80,6 @@ function enterRoom(i) {
   const swap = () => {
     signNum.textContent = room.numeral;
     signName.textContent = room.name;
-    signGreek.textContent = room.greek;
   };
   if (reduced) return swap();
   gsap.timeline({ overwrite: true })
@@ -121,7 +104,7 @@ const POSES = {
     hero: { x: 0, y: -0.05, rotY: 0, rotX: 0, scale: 1 },
     about: { x: 0.36, y: 0, rotY: -0.6, rotX: 0.05, scale: 0.95 },
     works: { x: -0.4, y: -0.05, rotY: 0.65, rotX: -0.04, scale: 0.88 },
-    craft: { x: 0, y: -0.45, rotY: -1.45, rotX: 0, scale: 0.95 },
+    craft: { x: 0.56, y: -0.05, rotY: -1.15, rotX: 0.02, scale: 0.86 },
     contact: { x: -0.5, y: -0.05, rotY: 0.55, rotX: -0.06, scale: 0.85 },
   },
   mobile: {
