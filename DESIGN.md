@@ -114,9 +114,9 @@ Painted gallery walls, each paired with exactly one lettering colour; the label 
 ### Room walls (primary)
 - **Pompeian Oxblood** (#4b1713, ink #f1e9dc): the Entrance. The first viewport and the default `--wall`.
 - **Verdigris** (#16302a, ink #ece7da): Room I, Education.
-- **Prussian Ink** (#14213a, ink #e9e6df): Room II, Focus.
+- **Prussian Ink** (#14213a, ink #e9e6df): Room II, Expertise.
 - **Pompeian Ochre** (#a87c35, ink #1d160c): Room III, Skills. The one dark-on-light painted room; the skills catalogue hangs on gold, and its wall text uses full ink (Ink Soft falls below 4.5:1 here).
-- **Limestone** (#e4ddd0, ink #1d1915): Room IV, Contact. Daylight at the exit.
+- **Limestone** (#e4ddd0, ink #1d1915): Room III, Contact. Daylight at the exit.
 
 ### Derived inks
 - **Ink Soft** (`color-mix(in srgb, var(--ink) 78%, var(--wall))`): running text on dark walls, idle nav links.
@@ -151,11 +151,15 @@ Painted gallery walls, each paired with exactly one lettering colour; the label 
 ### Named Rules
 **The Painted and Printed Rule.** Didot is paint on the wall (names, titles, numerals, email address); Commissioner is print on a card or sign. Never set running text in Didot or a wall title in Commissioner.
 
-**The Numeral Rule.** Rooms are counted in Roman numerals set in Didot (nav, room sign) and named in English (Entrance, Education, Focus, Skills, Contact). Arabic numerals appear only on a label's inventory line (the inventory number and a collection's skill count).
+**The Numeral Rule.** Rooms are counted in Roman numerals set in Didot (nav, room sign) and named in English (Entrance, Education, Expertise, Contact). Arabic numerals appear only on a label's inventory line (the inventory number and a collection's skill count).
 
 **The No Greek Letters Rule.** No Greek script anywhere on the page: not in room names, signatures or ornament text. The antiquity reads through material, the Greek key band and Roman numerals.
 
 ## Layout
+
+**One type scale.** Every room heading uses `--fs-heading`, every intro `--fs-intro`, every label title `--fs-title`, label text `--fs-label`. No room sets its own sizes.
+
+**Phones.** The bust stands in the empty top of each room (50svh), rides up with the text when the text reaches it (`stage.lift`), and drops back in only after the previous room's text has left. It is always pitched to eye level, so its flat base never shows. The canvas is sized from its own box (ResizeObserver), never from innerHeight.
 
 A single scroll of full-bleed rooms. The 3D stage is a fixed canvas behind the content; content sits above the bust (z 3), the painted name sits behind it (z -1).
 
@@ -196,13 +200,8 @@ Square corners everywhere: labels and the skip link. The only circles are the cu
 ### Room Sign
 *The gallery's fixed room number.* Bottom right: Didot numeral at 2.6rem beside the uppercase room name (0.7rem, 0.22em). Swaps with a 0.35s fade-down and 0.8s rise when the room changes. Hidden below 900px, where the nav numeral does the job.
 
-### Museum Label (collection)
-*The skills catalogue: one label per collection.* Room III holds all 36 skills from the LinkedIn profile, each in exactly one of six collections. The first three stand behind the three branches in Room II (AI and Data, Strategy and Delivery, Enterprise Systems); the last three support all of them (Software Engineering, Cloud and Security, Approach).
-- **Anatomy, in order:** title in Didot, medium line in Label Soft (what the collection covers), a field list, then the hairline rule over the inventory line.
-- **Field list:** a `<dl>`; each row puts the term (what kind of thing the skills are: Languages, Techniques, Back end, Database...) in Label Soft at 0.8rem in a 6.8rem column (5.9rem on phones), and the skills as a museum-label list in Label Ink: comma-separated, first item capitalised, proper nouns as written.
-- **Inventory line:** inventory number left (Inv. BM 008 to 013, continuing the numbering from the portrait and exhibits), the skill count right.
-- **Layout:** two stacked CSS columns once the catalogue is 41.5rem wide (container query), branch collections in the left column, supporting ones in the right; one column below that. Labels keep their natural height, 1.5rem apart.
-- **Data:** `site.craft.collections` in `src/data/site.js`; a skill moves between collections there, never in markup.
+### Expertise labels (Room II)
+*Three branches, each fact once.* AI Engineering, Digital Transformation and Business Informatics, each an exhibit label: title, one sentence, then its four skills as a single soft line parted by Roman interpuncts, then the inventory line. Skills live only here; education labels carry degree, school and years only. Data: `site.focus.branches`.
 
 ### Visitor Desk (contact)
 The email address set large in Didot (clamp(1.7rem, 3.5vw, 3.4rem)) with a 1px underline in Ink Faint at 0.16em offset; on hover the underline goes to full ink and drops to 0.22em. Secondary links are uppercase labels (0.76rem, 0.22em) with an Ink Faint bottom border that goes to full ink on hover.

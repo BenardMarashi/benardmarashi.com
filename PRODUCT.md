@@ -17,13 +17,13 @@ A real 3D marble bust of Benard himself, generated from his photos, rendered in 
 
 ## Capabilities and Constraints
 - Astro static site, GSAP + ScrollTrigger + SplitText, Lenis, Three.js. Hosted free on GitHub Pages.
-- The 3D bust model, its shader and `scene.js` must not change for now. Section poses are driven from `main.js` through `stage.js`.
+- The 3D bust model and its shader stay; `scene.js` only changes for sizing and pose fixes. Section poses are driven from `main.js` through `stage.js`.
 - Must stay fast (HTML-first, 3D lazy-loaded) and work well on mobile; `prefers-reduced-motion` and no-WebGL fallbacks must keep working.
 - All copy lives in `src/data/site.js`.
 
 ## Brand Commitments
 - Greek antiquity theme is binding in material and ornament: marble, gold, the Greek key, Roman numerals, classical references. No Greek letters on the page (removed at the user's request, December 2026). Copy stays professional, not a full mythological narrative.
-- Skills are shown categorised, never as loose words: all LinkedIn skills, each in one collection with a field naming what it is.
+- Content is structured in three branches (AI Engineering, Digital Transformation, Business Informatics) with a short curated skill list each. No fact appears twice on the page.
 - Reference for craft level and structure: landonorris.com.
 
 ## Evidence on Hand

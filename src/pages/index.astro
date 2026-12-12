@@ -4,8 +4,6 @@ import { site } from '../data/site.js';
 
 const [entrance, ...rooms] = site.rooms;
 const year = new Date().getFullYear();
-// A museum-label list: "Python, R", "Software development, software architecture".
-const sentence = (items) => { const t = items.join(', '); return t[0].toUpperCase() + t.slice(1); };
 ---
 
 <!doctype html>
@@ -83,16 +81,15 @@ const sentence = (items) => { const t = items.join(', '); return t[0].toUpperCas
 			</section>
 
 			<section class="room room--origin" id="about" data-room="about" aria-labelledby="edu-title">
-				<div class="walltext">
+				<div class="room-body room-body--left">
 					<h2 id="edu-title" data-reveal>{site.education.heading}</h2>
-					<p data-reveal>{site.education.intro}</p>
-					<ol class="exhibits exhibits--compact">
+					<p class="room-intro" data-reveal>{site.education.intro}</p>
+					<ol class="exhibits">
 						{
 							site.education.entries.map((e) => (
 								<li class="placard placard--exhibit" data-reveal>
 									<h3 class="placard-title">{e.title}</h3>
 									<p class="placard-medium">{e.school}, {e.years}</p>
-									<p class="placard-text">{e.medium}</p>
 									<p class="placard-inv">{e.inv}</p>
 								</li>
 							))
@@ -102,15 +99,17 @@ const sentence = (items) => { const t = items.join(', '); return t[0].toUpperCas
 			</section>
 
 			<section class="room room--works" id="works" data-room="works" aria-labelledby="works-title">
-				<div class="works">
-					<h2 id="works-title" class="room-title" data-reveal>{site.focus.heading}</h2>
+				<div class="room-body room-body--right">
+					<h2 id="works-title" data-reveal>{site.focus.heading}</h2>
 					<ol class="exhibits">
 						{
 							site.focus.branches.map((b) => (
 								<li class="placard placard--exhibit" data-reveal>
 									<h3 class="placard-title">{b.title}</h3>
-									<p class="placard-medium">{b.medium}</p>
 									<p class="placard-text">{b.text}</p>
+									<ul class="placard-skills" aria-label={`${b.title} skills`}>
+										{b.skills.map((k) => <li>{k}</li>)}
+									</ul>
 									<p class="placard-inv">{b.inv}</p>
 								</li>
 							))
@@ -119,44 +118,10 @@ const sentence = (items) => { const t = items.join(', '); return t[0].toUpperCas
 				</div>
 			</section>
 
-			<section class="room room--craft" id="craft" data-room="craft" aria-labelledby="craft-title">
-				<div class="catalogue">
-					<div class="walltext">
-						<h2 id="craft-title" data-reveal>{site.craft.heading}</h2>
-						<p data-reveal>{site.craft.intro}</p>
-					</div>
-					<ol class="collections">
-						{
-							site.craft.collections.map((c) => {
-								const count = c.fields.reduce((n, f) => n + f.items.length, 0);
-								return (
-									<li class="placard placard--collection" data-reveal>
-										<h3 class="placard-title">{c.title}</h3>
-										<p class="placard-medium">{c.medium}</p>
-										<dl class="placard-fields">
-											{c.fields.map((f) => (
-												<div>
-													<dt>{f.term}</dt>
-													<dd>{sentence(f.items)}</dd>
-												</div>
-											))}
-										</dl>
-										<p class="placard-inv">
-											<span>{c.inv}</span>
-											<span>{count} {count === 1 ? 'skill' : 'skills'}</span>
-										</p>
-									</li>
-								);
-							})
-						}
-					</ol>
-				</div>
-			</section>
-
 			<section class="room room--contact" id="contact" data-room="contact">
-				<div class="desk">
+				<div class="desk room-body room-body--left">
 					<h2 data-reveal>{site.contact.heading}</h2>
-					<p class="desk-text" data-reveal>{site.contact.text}</p>
+					<p class="room-intro" data-reveal>{site.contact.text}</p>
 					<a class="desk-mail" href={`mailto:${site.email}`} data-reveal>{site.email}</a>
 					<ul class="desk-links" data-reveal>
 						{site.links.map((l) => <li><a href={l.href} rel="noopener">{l.label}</a></li>)}

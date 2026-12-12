@@ -23,6 +23,12 @@
   --serif: 'GFS Didot', 'Didot', 'Bodoni 72', serif;
   --sans: 'Commissioner Variable', system-ui, sans-serif;
   --pad: clamp(1.25rem, 4vw, 3.5rem);
+  /* One type scale for every room. */
+  --fs-heading: clamp(2.3rem, 4.2vw, 3.9rem);
+  --fs-intro: clamp(1rem, 1.1vw, 1.1rem);
+  --fs-title: clamp(1.35rem, 1.8vw, 1.6rem);
+  --fs-label: .9rem;
+  --fs-small: .7rem;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   color-scheme: dark;
 }
@@ -198,69 +204,41 @@ main { position: relative; }
 
 h2 {
   font-family: var(--serif); font-weight: 400; text-wrap: balance;
-  font-size: clamp(2.5rem, 5.4vw, 5rem); line-height: 1.02; letter-spacing: -.012em;
+  font-size: var(--fs-heading); line-height: 1.04; letter-spacing: -.012em;
 }
 
-.walltext { width: min(100%, 36rem); }
-.walltext h2 { margin-bottom: 1.25rem; }
-.walltext p { font-size: clamp(1rem, 1.15vw, 1.12rem); line-height: 1.65; max-width: 46ch; color: var(--ink-soft); }
-.walltext p + p { margin-top: 1.1rem; }
-.exhibits--compact { margin-top: 2.25rem; gap: 1rem; }
-.exhibits--compact .placard--exhibit { padding: 1.2rem 1.4rem 1rem; }
-.exhibits--compact .placard-title { font-size: clamp(1.25rem, 1.7vw, 1.5rem); }
-.exhibits--compact .placard-text { margin-top: .5rem; color: var(--card-soft); }
-.exhibits--compact .placard-inv { margin-top: .8rem; }
+/* Room content sits on the side the bust is not on. */
+.room-body { width: min(100%, 34rem); }
+.room-body--right { margin-left: auto; }
+.room-intro { margin-top: 1.1rem; max-width: 44ch; font-size: var(--fs-intro); line-height: 1.6; color: var(--ink-soft); }
+.exhibits { display: grid; gap: 1.25rem; margin-top: 2.25rem; }
 
-.room--works { justify-content: flex-end; }
-.works { width: min(100%, 35rem); }
-.room-title { font-size: clamp(2.2rem, 4vw, 3.6rem); margin-bottom: 2.25rem; }
-.room-title--center { text-align: center; }
-.exhibits { display: grid; gap: 1.5rem; }
-.placard--exhibit {
-  display: grid; grid-template-columns: 1fr auto; column-gap: 1.5rem;
-  padding: 1.6rem 1.7rem 1.3rem; font-size: .9rem;
+/* Exhibit labels: identical anatomy and sizes in every room. */
+.placard--exhibit { padding: 1.4rem 1.6rem 1.15rem; font-size: var(--fs-label); }
+.placard--exhibit .placard-title { margin-top: 0; font-size: var(--fs-title); }
+.placard--exhibit .placard-medium { margin-top: .35rem; }
+.placard--exhibit .placard-text { margin-top: .7rem; max-width: 52ch; }
+.placard-skills { display: flex; flex-wrap: wrap; margin-top: .8rem; color: var(--card-soft); }
+.placard-skills li:not(:last-child)::after {
+  /* Roman interpunct between skills */
+  content: ''; display: inline-block; width: .3em; height: .3em; margin: 0 .55em .18em;
+  background: currentColor; rotate: 45deg; opacity: .55; vertical-align: middle;
 }
-.placard--exhibit .placard-title { grid-column: 1 / -1; margin-top: 0; font-size: clamp(1.5rem, 2.2vw, 1.95rem); }
-.placard--exhibit .placard-medium { grid-column: 1 / -1; margin-top: .35rem; }
-.placard--exhibit .placard-text { grid-column: 1 / -1; max-width: 48ch; margin-top: .9rem; }
-.placard--exhibit .placard-inv { grid-column: 1 / -1; margin-top: 1.2rem; }
-
-/* ── Skills: a catalogue, one label per collection ──── */
-.catalogue { width: min(100%, 58vw, 56rem); container-type: inline-size; }
-.catalogue .walltext { margin-bottom: 2.25rem; }
-/* Body text needs full ink on the light ochre wall to stay above 4.5:1. */
-.room--craft .walltext p { color: var(--ink); }
-.collections { display: grid; gap: 1.5rem; }
-/* Two stacked columns once there is room: the three branch collections on the
-   left, the three that support them on the right. */
-@container (min-width: 41.5rem) {
-  .collections { display: block; columns: 2; column-gap: 1.5rem; }
-  .collections > li { break-inside: avoid; margin-bottom: 1.5rem; }
-  .collections > li:nth-child(4) { break-before: column; }
-}
-.placard--collection { padding: 1.45rem 1.6rem 1.1rem; font-size: .9rem; }
-.placard--collection .placard-title { margin-top: 0; font-size: clamp(1.4rem, 1.9vw, 1.7rem); }
-.placard--collection .placard-medium { margin-top: .3rem; }
-.placard-fields { display: grid; gap: .5rem; margin-top: 1.05rem; }
-.placard-fields div { display: grid; grid-template-columns: 6.8rem minmax(0, 1fr); column-gap: 1rem; align-items: baseline; }
-.placard-fields dt { font-size: .8rem; color: var(--card-soft); }
-.placard--collection .placard-inv { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1.15rem; }
+.placard--exhibit .placard-inv { margin-top: 1rem; }
 
 /* ── Contact: the visitor desk in daylight ────────────── */
 .room--contact { flex-direction: column; justify-content: flex-end; align-items: stretch; padding-bottom: 0; min-height: 140svh; }
-/* Desktop: the bust stands to the left, the desk to the right. */
-.desk { display: grid; justify-items: start; margin: auto 0 0 auto; width: min(52%, 46rem); padding-right: 1rem; }
-.desk h2 { max-width: 17ch; font-size: clamp(2.4rem, 4.4vw, 4.4rem); }
+/* Desktop: the desk on the left, the bust to the right. */
+.desk { margin-top: auto; width: min(100%, 44rem); display: grid; justify-items: start; }
 @media (min-width: 900px) { .desk-mail { white-space: nowrap; } }
-.desk-text { margin-top: 1.5rem; max-width: 38ch; color: var(--ink-soft); font-size: 1.05rem; }
 .desk-mail {
-  margin-top: 2.2rem; font-family: var(--serif); font-size: clamp(1.7rem, 3.5vw, 3.4rem); line-height: 1.1;
+  margin-top: 2rem; font-family: var(--serif); font-size: clamp(1.6rem, 3.2vw, 3rem); line-height: 1.1;
   text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .16em;
   text-decoration-color: var(--ink-faint); transition: text-decoration-color .4s, text-underline-offset .5s var(--ease);
   overflow-wrap: anywhere;
 }
 .desk-mail:hover { text-decoration-color: currentColor; text-underline-offset: .22em; }
-.desk-links { display: flex; gap: 2.5rem; margin-top: 2.2rem; font-size: .76rem; letter-spacing: .22em; text-transform: uppercase; }
+.desk-links { display: flex; gap: 2.5rem; margin-top: 2rem; font-size: .74rem; letter-spacing: .16em; text-transform: uppercase; }
 .desk-links a { padding: .4rem 0; border-bottom: 1px solid var(--ink-faint); transition: border-color .4s; }
 .desk-links a:hover { border-color: currentColor; }
 
@@ -291,20 +269,19 @@ h2 {
 
   .hero-title { font-size: clamp(3.4rem, 19vw, 9rem); justify-content: flex-start; padding: calc(env(safe-area-inset-top) + 12svh) 0 0; }
   .placard--portrait { width: min(15.5rem, calc(100% - 2 * var(--pad))); padding: .85rem 1rem .75rem; }
-  .placard--portrait .placard-note { display: none; }
+  /* The painted name is right above: the phone label keeps only the work. */
+  .placard--portrait .placard-note, .placard--portrait .placard-artist, .placard--portrait .placard-meta { display: none; }
+  .placard--portrait .placard-title { margin-top: 0; }
   .enter { display: none; }
   /* On phones the active numeral in the nav does the wayfinding. */
   .room-sign { display: none; }
 
-  .room { min-height: 125svh; padding: 42svh var(--pad) 16svh; align-items: flex-end; }
-  .room--works { justify-content: flex-start; }
-  .placard--exhibit { padding: 1.3rem 1.25rem 1.1rem; }
-  .catalogue { width: 100%; }
-  .placard--collection { padding: 1.3rem 1.25rem 1rem; }
-  .placard-fields div { grid-template-columns: 5.9rem minmax(0, 1fr); column-gap: .8rem; }
-  .room--contact { padding-bottom: 0; }
-  .desk-mail { font-size: clamp(1.5rem, 7.4vw, 2.6rem); }
-  .desk { justify-items: center; text-align: center; margin: auto auto 0; padding-right: 0; width: 100%; }
+  .room { min-height: 125svh; padding: 50svh var(--pad) 16svh; align-items: flex-end; }
+  .room-body, .room-body--right { width: 100%; margin-left: 0; }
+  .placard--exhibit { padding: 1.2rem 1.25rem 1rem; }
+  .desk-mail { font-size: clamp(1.4rem, 7vw, 2.4rem); }
+  .desk { justify-items: center; text-align: center; }
+  .desk .room-intro { margin-inline: auto; }
   .desk-links { gap: 1.8rem; }
   .footer { padding-right: var(--pad); padding-bottom: calc(env(safe-area-inset-bottom) + 1.6rem); }
 }

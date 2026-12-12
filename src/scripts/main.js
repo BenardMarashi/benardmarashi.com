@@ -100,29 +100,29 @@ ROOMS.forEach((room, i) => {
 
 // ── Bust choreography: each section has a pose ─────────
 const POSES = {
+  // The bust alternates sides: centre, right, left, right.
   desktop: {
     hero: { x: 0, y: -0.05, rotY: 0, rotX: 0, scale: 1 },
     about: { x: 0.36, y: 0, rotY: -0.6, rotX: 0.05, scale: 0.95 },
     works: { x: -0.4, y: -0.05, rotY: 0.65, rotX: -0.04, scale: 0.88 },
-    craft: { x: 0.56, y: -0.05, rotY: -1.15, rotX: 0.02, scale: 0.86 },
-    contact: { x: -0.5, y: -0.05, rotY: 0.55, rotX: -0.06, scale: 0.85 },
+    contact: { x: 0.46, y: -0.05, rotY: -0.5, rotX: -0.06, scale: 0.88 },
   },
+  // Phones: the bust stands in the empty wall at the top of each room.
   mobile: {
     hero: { x: 0, y: -0.35, rotY: 0, rotX: 0, scale: 0.95 },
-    about: { x: 0, y: 1.45, rotY: -0.55, rotX: 0.05, scale: 0.62 },
-    works: { x: 0, y: 1.45, rotY: 0.55, rotX: -0.04, scale: 0.62 },
-    craft: { x: 0, y: 1.45, rotY: -1.45, rotX: 0, scale: 0.62 },
-    contact: { x: 0, y: 1.6, rotY: 0, rotX: -0.14, scale: 0.5 },
+    about: { x: 0, y: 1.45, rotY: -0.5, rotX: 0, scale: 0.8 },
+    works: { x: 0, y: 1.45, rotY: 0.5, rotX: 0, scale: 0.8 },
+    contact: { x: 0, y: 1.45, rotY: 0, rotX: 0, scale: 0.8 },
   },
 };
-const ORDER = ['hero', 'about', 'works', 'craft', 'contact'];
+const ORDER = ['hero', 'about', 'works', 'contact'];
 
 gsap.matchMedia().add({ desktop: '(min-width: 900px)', mobile: '(max-width: 899px)' }, (ctx) => {
   const poses = ctx.conditions.desktop ? POSES.desktop : POSES.mobile;
   const go = (name) =>
-    gsap.to(stage, { ...poses[name], duration: reduced ? 0.01 : 1.6, ease: 'power3.inOut', overwrite: true });
+    gsap.to(stage, { ...poses[name], duration: reduced ? 0.01 : 1.6, ease: 'power3.inOut', overwrite: 'auto' });
 
-  gsap.set(stage, poses.hero);
+  gsap.set(stage, { ...poses.hero, lift: 0 });
   ORDER.slice(1).forEach((name, i) => {
     ScrollTrigger.create({
       trigger: `[data-room="${name}"]`,
@@ -131,6 +131,25 @@ gsap.matchMedia().add({ desktop: '(min-width: 900px)', mobile: '(max-width: 899p
       onLeaveBack: () => go(ORDER[i]),
     });
   });
+
+  if (ctx.conditions.mobile) {
+    // On phones the bust stands in the empty wall above each room's text and
+    // never sits behind text: it rides up with the text once the text reaches
+    // it, and only drops back in after the previous room's text has gone.
+    const SPACE = 0.46; // the bust occupies the top 46% of the screen
+    const bodies = ORDER.slice(1).map((n) => document.querySelector(`[data-room="${n}"] .room-body`));
+    const update = () => {
+      const vh = window.innerHeight;
+      let lift = 0;
+      for (const el of bodies) {
+        const r = el.getBoundingClientRect();
+        if (r.bottom > 0 && r.top < SPACE * vh) lift = Math.max(lift, SPACE - r.top / vh);
+      }
+      stage.lift = Math.min(lift, 1.2);
+    };
+    gsap.ticker.add(update);
+    return () => { gsap.ticker.remove(update); stage.lift = 0; };
+  }
 });
 
 // ── Spotlight: the light pool on the wall follows the bust ──
@@ -146,7 +165,7 @@ gsap.matchMedia().add({ desktop: '(min-width: 900px)', mobile: '(max-width: 899p
     const aspect = innerWidth / innerHeight;
     const halfH = tan * Math.max(7, 3.1 / (2 * tan * aspect));
     wall.style.setProperty('--sx', `${50 + light.x * 50}%`);
-    wall.style.setProperty('--sy', `${46 - (light.y / halfH) * 50}%`);
+    wall.style.setProperty('--sy', `${46 - (light.y / halfH) * 50 - stage.lift * 100}%`);
     wall.style.setProperty('--sr', light.s.toFixed(3));
   });
 }

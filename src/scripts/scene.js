@@ -213,9 +213,13 @@ export async function initScene(canvas, { reducedMotion = false } = {}) {
 
   // ── Sizing ────────────────────────────────────────────
   let halfW = 1;
+  let halfH = 1;
+  // Size from the canvas's real on-screen box, not window.innerWidth/innerHeight:
+  // on phones the address bar changes innerHeight without resizing the fixed
+  // canvas, and the mismatch stretched the bust vertically.
   function resize() {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
+    const w = Math.max(1, canvas.clientWidth);
+    const h = Math.max(1, canvas.clientHeight);
     const aspect = w / h;
     renderer.setSize(w, h, false);
     camera.aspect = aspect;
@@ -223,18 +227,20 @@ export async function initScene(canvas, { reducedMotion = false } = {}) {
     const tanHalf = Math.tan(MathUtils.degToRad(FOV / 2));
     camera.position.z = Math.max(7, 3.1 / (2 * tanHalf * aspect));
     camera.updateProjectionMatrix();
-    halfW = tanHalf * camera.position.z * aspect;
+    halfH = tanHalf * camera.position.z;
+    halfW = halfH * aspect;
     renderer.getDrawingBufferSize(uniforms.uRes.value);
     trail.resize(aspect);
   }
   resize();
-  window.addEventListener('resize', resize, { passive: true });
+  new ResizeObserver(resize).observe(canvas);
 
   // ── Pointer ───────────────────────────────────────────
   let lastMove = -Infinity;
   let pending = null;
   const onMove = (e) => {
-    pending = { u: e.clientX / window.innerWidth, v: e.clientY / window.innerHeight };
+    const r = canvas.getBoundingClientRect();
+    pending = { u: (e.clientX - r.left) / r.width, v: (e.clientY - r.top) / r.height };
     stage.pointer.x = pending.u * 2 - 1;
     stage.pointer.y = pending.v * 2 - 1;
     lastMove = performance.now();
@@ -245,7 +251,7 @@ export async function initScene(canvas, { reducedMotion = false } = {}) {
   document.documentElement.addEventListener('pointerleave', () => trail.lift());
 
   // ── Loop ──────────────────────────────────────────────
-  const cur = { x: stage.x, y: stage.y, rotY: stage.rotY, rotX: stage.rotX, scale: stage.scale, px: 0, py: 0 };
+  const cur = { x: stage.x, y: stage.y, rotY: stage.rotY, rotX: stage.rotX, scale: stage.scale, lift: 0, px: 0, py: 0 };
   const headNdc = new Vector3();
   let prev = performance.now();
   let time = 0;
@@ -272,12 +278,18 @@ export async function initScene(canvas, { reducedMotion = false } = {}) {
     cur.rotY += (stage.rotY - cur.rotY) * ease;
     cur.rotX += (stage.rotX - cur.rotX) * ease;
     cur.scale += (stage.scale - cur.scale) * ease;
+    // Lift follows the scroll closely so the bust moves with the page on phones.
+    cur.lift += (stage.lift - cur.lift) * (1 - Math.pow(1e-6, dt));
     cur.px += (stage.pointer.x - cur.px) * pe;
     cur.py += (stage.pointer.y - cur.py) * pe;
 
     const idleFloat = reducedMotion ? 0 : Math.sin(time * 0.8) * 0.03;
-    pivot.position.set(cur.x * halfW, cur.y + idleFloat, 0);
-    pivot.rotation.set(cur.rotX + cur.py * 0.12, cur.rotY + cur.px * 0.3, 0);
+    pivot.position.set(cur.x * halfW, cur.y + idleFloat + cur.lift * 2 * halfH, 0);
+    // Pitch the bust toward the camera by the angle it is seen from, so it always
+    // reads at eye level: high on a phone screen the camera would otherwise look
+    // up at the flat underside, which showed as a stretched grey disc.
+    const eyeLevel = Math.atan2(pivot.position.y, camera.position.z);
+    pivot.rotation.set(cur.rotX + eyeLevel + cur.py * 0.12, cur.rotY + cur.px * 0.3, 0);
     pivot.scale.setScalar(cur.scale);
 
     // Trail: real pointer, or a slow "ghost hand" when idle (always on touch screens).
