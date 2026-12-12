@@ -1,0 +1,315 @@
+@import '@fontsource/gfs-didot/latin-400.css';
+@import '@fontsource/gfs-didot/greek-400.css';
+@import '@fontsource-variable/commissioner/wght.css';
+@import 'lenis/dist/lenis.css';
+
+/*
+  A neoclassical sculpture gallery after hours.
+  Each room has its own painted wall (--wall) and lettering colour (--ink);
+  main.js tweens both as the visitor walks from room to room.
+*/
+:root {
+  --wall: #4b1713;
+  --ink: #f1e9dc;
+  --ink-soft: color-mix(in srgb, var(--ink) 78%, var(--wall));
+  --ink-faint: color-mix(in srgb, var(--ink) 30%, var(--wall));
+  --card: #efe9dd;
+  --card-ink: #1e1a16;
+  --card-soft: #5d554b;
+  --vig: 0.38;
+  --sx: 50%;
+  --sy: 46%;
+  --sr: 1;
+
+  --serif: 'GFS Didot', 'Didot', 'Bodoni 72', serif;
+  --sans: 'Commissioner Variable', system-ui, sans-serif;
+  --pad: clamp(1.25rem, 4vw, 3.5rem);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  background: var(--wall);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
+}
+
+body {
+  font-family: var(--sans);
+  font-weight: 380;
+  line-height: 1.55;
+  min-height: 100vh;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  font-kerning: normal;
+}
+
+a { color: inherit; text-decoration: none; }
+ul, ol { list-style: none; }
+cite { font-style: normal; }
+::selection { background: var(--ink); color: var(--wall); }
+:focus-visible { outline: 1.5px solid currentColor; outline-offset: 5px; }
+
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+.skip {
+  position: fixed; left: var(--pad); top: 1rem; z-index: 60;
+  padding: .6rem 1rem; background: var(--card); color: var(--card-ink);
+  font-size: .8rem; transform: translateY(-200%); transition: transform .3s var(--ease);
+}
+.skip:focus-visible { transform: none; }
+
+/* ── The room: painted wall, spotlight pool, floor shadow ─ */
+.wall {
+  position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(
+      calc(var(--sr) * 30vmax) calc(var(--sr) * 42vmax) at var(--sx) var(--sy),
+      rgb(255 238 212 / .2), rgb(255 238 212 / .07) 42%, transparent 72%
+    ),
+    linear-gradient(to top, rgb(0 0 0 / calc(var(--vig) * .8)), transparent 16vh),
+    radial-gradient(130% 95% at 50% 42%, transparent 52%, rgb(0 0 0 / var(--vig)));
+}
+
+/* ── 3D stage ─────────────────────────────────────────── */
+.stage { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+#stage { width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s var(--ease); }
+.is-3d-ready #stage { opacity: 1; }
+
+/* Shown when WebGL is unavailable: a still of the same bust */
+.stage-fallback {
+  display: none; position: absolute; left: 50%; top: 52%;
+  width: min(68vw, 460px); height: auto; translate: -50% -50%;
+}
+.no-webgl .stage-fallback { display: block; }
+
+.grain {
+  position: fixed; inset: -50%; z-index: 2; pointer-events: none; opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.cursor {
+  position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none;
+  width: 30px; height: 30px; margin: -15px 0 0 -15px;
+  border: 1px solid color-mix(in srgb, var(--ink) 70%, transparent); border-radius: 50%;
+  opacity: 0; transition: width .4s var(--ease), height .4s var(--ease), margin .4s var(--ease), background-color .4s;
+}
+.cursor.is-active { opacity: 1; }
+.cursor.is-link { width: 58px; height: 58px; margin: -29px 0 0 -29px; background: color-mix(in srgb, var(--ink) 12%, transparent); }
+@media (pointer: coarse) { .cursor { display: none; } }
+
+/* ── Nav ──────────────────────────────────────────────── */
+.nav {
+  position: fixed; inset: 0 0 auto; z-index: 20;
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: calc(env(safe-area-inset-top) + 1.2rem) var(--pad) 1rem;
+}
+.nav::before {
+  content: ''; position: absolute; inset: 0 0 -1.5rem; z-index: -1; pointer-events: none;
+  background: linear-gradient(var(--wall) 35%, color-mix(in srgb, var(--wall) 0%, transparent));
+}
+.mono { font-family: var(--serif); font-size: 1.5rem; letter-spacing: .04em; line-height: 1; }
+.mono span { display: inline-block; margin-left: .06em; opacity: .55; }
+.nav nav { display: flex; gap: clamp(1.1rem, 2.8vw, 2.6rem); }
+.nav nav a {
+  display: flex; align-items: baseline; gap: .5rem; padding: .35rem 0;
+  font-size: .74rem; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--ink-soft); transition: color .4s;
+  position: relative;
+}
+.nav-num { font-family: var(--serif); font-size: 1rem; letter-spacing: .04em; text-transform: none; }
+.nav nav a::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+  background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform .6s var(--ease);
+}
+.nav nav a:hover, .nav nav a[aria-current='true'] { color: var(--ink); }
+.nav nav a:hover::after, .nav nav a[aria-current='true']::after { transform: scaleX(1); transform-origin: left; }
+
+/* ── Room sign: fixed wayfinding, bottom right ────────── */
+.room-sign {
+  position: fixed; right: var(--pad); bottom: calc(env(safe-area-inset-bottom) + 1.6rem); z-index: 20;
+  display: flex; align-items: center; gap: .9rem; pointer-events: none;
+}
+.room-sign-num {
+  font-family: var(--serif); font-size: 2.6rem; line-height: 1; min-width: 1ch; text-align: right;
+}
+.room-sign-num:empty { display: none; }
+.room-sign-text { display: grid; line-height: 1.25; }
+.room-sign-name { font-size: .7rem; letter-spacing: .22em; text-transform: uppercase; }
+.room-sign-greek { font-family: var(--serif); font-size: 1rem; color: var(--ink-soft); }
+
+main { position: relative; }
+/* Content sits above the bust; the painted name (z -1) sits behind it. */
+.room > *, .placard--portrait, .enter { position: relative; z-index: 3; }
+.placard--portrait, .enter { position: absolute; }
+
+/* ── Museum placard: the one component ────────────────── */
+.placard {
+  background: var(--card); color: var(--card-ink);
+  font-size: .8rem; line-height: 1.45;
+  padding: 1.05rem 1.2rem .95rem;
+  box-shadow: 0 1px 2px rgb(0 0 0 / .3), 0 18px 34px -20px rgb(0 0 0 / .75);
+}
+.placard-artist { font-weight: 640; font-size: .9rem; letter-spacing: .01em; }
+.placard-meta, .placard-medium { color: var(--card-soft); }
+.placard-title { font-family: var(--serif); font-weight: 400; font-size: 1.2rem; line-height: 1.15; margin-top: .75rem; }
+.placard-text { margin-top: .7rem; max-width: 34ch; }
+.placard-inv {
+  margin-top: .9rem; padding-top: .55rem; border-top: 1px solid rgb(30 26 22 / .16);
+  font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--card-soft);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* ── Entrance ─────────────────────────────────────────── */
+.hero { position: relative; height: 100svh; min-height: 600px; pointer-events: none; }
+.hero a { pointer-events: auto; }
+
+/* The name is painted on the wall, behind the bust. */
+.hero-title {
+  position: absolute; inset: 0; z-index: -1;
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  padding-bottom: 4svh;
+  font-family: var(--serif); font-weight: 400; text-transform: uppercase;
+  font-size: clamp(4.2rem, 14vw, 18rem); line-height: .8; letter-spacing: -.005em;
+  color: var(--ink);
+}
+.hero-line { display: block; }
+.hero-line + .hero-line { margin-top: .04em; }
+
+.placard--portrait {
+  position: absolute; left: var(--pad); bottom: calc(env(safe-area-inset-bottom) + 1.6rem);
+  width: 17.5rem; pointer-events: auto;
+}
+.hint-touch { display: none; }
+@media (pointer: coarse) { .hint-pointer { display: none; } .hint-touch { display: inline; } }
+
+.enter {
+  position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 1.6rem); translate: -50% 0;
+  display: flex; flex-direction: column; align-items: center; gap: .6rem;
+  font-size: .68rem; letter-spacing: .3em; text-transform: uppercase; padding-left: .3em;
+}
+.enter svg { width: 12px; height: 40px; fill: none; stroke: currentColor; stroke-width: 1; animation: cue 2.4s var(--ease) infinite; }
+@keyframes cue { 0%, 100% { transform: translateY(-4px); opacity: .5; } 50% { transform: translateY(4px); opacity: 1; } }
+
+/* ── Rooms ────────────────────────────────────────────── */
+.room { position: relative; min-height: 135svh; display: flex; align-items: center; padding: 22svh var(--pad); }
+
+h2 {
+  font-family: var(--serif); font-weight: 400; text-wrap: balance;
+  font-size: clamp(2.5rem, 5.4vw, 5rem); line-height: 1.02; letter-spacing: -.012em;
+}
+
+.walltext { width: min(100%, 36rem); }
+.walltext h2 { margin-bottom: 1.25rem; }
+.walltext p { font-size: clamp(1rem, 1.15vw, 1.12rem); line-height: 1.65; max-width: 46ch; color: var(--ink-soft); }
+.walltext p + p { margin-top: 1.1rem; }
+.exhibits--compact { margin-top: 2.25rem; gap: 1rem; }
+.exhibits--compact .placard--exhibit { padding: 1.2rem 1.4rem 1rem; }
+.exhibits--compact .placard-title { font-size: clamp(1.25rem, 1.7vw, 1.5rem); }
+.exhibits--compact .placard-text { margin-top: .5rem; color: var(--card-soft); }
+.exhibits--compact .placard-inv { margin-top: .8rem; }
+
+.room--works { justify-content: flex-end; }
+.works { width: min(100%, 35rem); }
+.room-title { font-size: clamp(2.2rem, 4vw, 3.6rem); margin-bottom: 2.25rem; }
+.room-title--center { text-align: center; }
+.exhibits { display: grid; gap: 1.5rem; }
+.placard--exhibit {
+  display: grid; grid-template-columns: 1fr auto; column-gap: 1.5rem;
+  padding: 1.6rem 1.7rem 1.3rem; font-size: .9rem;
+}
+.placard--exhibit .placard-title { grid-column: 1 / -1; margin-top: 0; font-size: clamp(1.5rem, 2.2vw, 1.95rem); }
+.placard--exhibit .placard-medium { grid-column: 1 / -1; margin-top: .35rem; }
+.placard--exhibit .placard-text { grid-column: 1 / -1; max-width: 48ch; margin-top: .9rem; }
+.placard--exhibit .placard-inv { grid-column: 1 / -1; margin-top: 1.2rem; }
+
+/* ── Craft: an inscribed frieze ───────────────────────── */
+.room--craft { flex-direction: column; justify-content: center; align-items: stretch; padding-inline: 0; overflow: hidden; }
+.frieze {
+  display: grid; gap: .2em; margin-top: 1.5rem;
+  font-family: var(--serif); text-transform: uppercase;
+  font-size: clamp(3rem, 8.6vw, 8.4rem); line-height: 1.08;
+  border-block: 1px solid color-mix(in srgb, var(--ink) 50%, var(--wall)); padding-block: .22em;
+}
+.frieze-row { display: flex; white-space: nowrap; will-change: transform; }
+.frieze-row:nth-child(2) { color: color-mix(in srgb, var(--ink) 80%, var(--wall)); }
+.frieze-track { display: flex; flex-shrink: 0; }
+.frieze-track > span {
+  display: inline-flex; align-items: center; letter-spacing: .06em;
+}
+.frieze-track i {
+  /* Roman interpunct */
+  display: inline-block; width: .12em; height: .12em; margin: 0 .42em;
+  background: currentColor; rotate: 45deg; opacity: .7;
+}
+
+/* ── Contact: the visitor desk in daylight ────────────── */
+.room--contact { flex-direction: column; justify-content: flex-end; align-items: stretch; padding-bottom: 0; min-height: 140svh; }
+/* Desktop: the bust stands to the left, the desk to the right. */
+.desk { display: grid; justify-items: start; margin: auto 0 0 auto; width: min(52%, 46rem); padding-right: 1rem; }
+.desk h2 { max-width: 17ch; font-size: clamp(2.4rem, 4.4vw, 4.4rem); }
+@media (min-width: 900px) { .desk-mail { white-space: nowrap; } }
+.desk-text { margin-top: 1.5rem; max-width: 38ch; color: var(--ink-soft); font-size: 1.05rem; }
+.desk-mail {
+  margin-top: 2.2rem; font-family: var(--serif); font-size: clamp(1.7rem, 3.5vw, 3.4rem); line-height: 1.1;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .16em;
+  text-decoration-color: var(--ink-faint); transition: text-decoration-color .4s, text-underline-offset .5s var(--ease);
+  overflow-wrap: anywhere;
+}
+.desk-mail:hover { text-decoration-color: currentColor; text-underline-offset: .22em; }
+.desk-links { display: flex; gap: 2.5rem; margin-top: 2.2rem; font-size: .76rem; letter-spacing: .22em; text-transform: uppercase; }
+.desk-links a { padding: .4rem 0; border-bottom: 1px solid var(--ink-faint); transition: border-color .4s; }
+.desk-links a:hover { border-color: currentColor; }
+
+.footer {
+  position: relative; width: 100%; margin-top: 16svh;
+  padding: 1.6rem calc(var(--pad) + 9rem) calc(env(safe-area-inset-bottom) + 1.6rem) var(--pad);
+  display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap;
+  font-size: .74rem; color: var(--ink-soft);
+}
+.footer::before {
+  /* Greek key, painted in the room's ink */
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 12px;
+  background-color: var(--ink-faint);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' fill='none' stroke='%23000'%3E%3Cpath d='M0 11.5h11.5v-11h-8.5v7.5h5v-4'/%3E%3Cpath d='M12 11.5h11.5v-11h-8.5v7.5h5v-4'/%3E%3C/svg%3E") repeat-x;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' fill='none' stroke='%23000'%3E%3Cpath d='M0 11.5h11.5v-11h-8.5v7.5h5v-4'/%3E%3Cpath d='M12 11.5h11.5v-11h-8.5v7.5h5v-4'/%3E%3C/svg%3E") repeat-x;
+}
+.footer-sig { font-family: var(--serif); font-size: 1rem; letter-spacing: .14em; color: var(--ink); }
+.footer a { border-bottom: 1px solid var(--ink-faint); }
+.footer a:hover { border-color: currentColor; }
+
+/* ── Intro / reveal initial states (only when JS runs) ── */
+.js [data-intro], .js [data-reveal] { opacity: 0; }
+
+/* ── Mobile ───────────────────────────────────────────── */
+@media (max-width: 899px) {
+  .nav nav { gap: 1.1rem; }
+  .nav-name { display: none; }
+  .nav-num { font-size: 1.15rem; padding: 0 .2rem; }
+
+  .hero-title { font-size: clamp(3.4rem, 19vw, 9rem); justify-content: flex-start; padding: calc(env(safe-area-inset-top) + 12svh) 0 0; }
+  .placard--portrait { width: min(15.5rem, calc(100% - 2 * var(--pad))); padding: .85rem 1rem .75rem; }
+  .placard--portrait .placard-note { display: none; }
+  .enter { display: none; }
+  /* On phones the active numeral in the nav does the wayfinding. */
+  .room-sign { display: none; }
+
+  .room { min-height: 125svh; padding: 42svh var(--pad) 16svh; align-items: flex-end; }
+  .room--works { justify-content: flex-start; }
+  .placard--exhibit { padding: 1.3rem 1.25rem 1.1rem; }
+  .room--craft { align-items: stretch; padding-inline: 0; }
+  .room--contact { padding-bottom: 0; }
+  .desk-mail { font-size: clamp(1.5rem, 7.4vw, 2.6rem); }
+  .desk { justify-items: center; text-align: center; margin: auto auto 0; padding-right: 0; width: 100%; }
+  .desk-links { gap: 1.8rem; }
+  .footer { padding-right: var(--pad); padding-bottom: calc(env(safe-area-inset-bottom) + 1.6rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+}

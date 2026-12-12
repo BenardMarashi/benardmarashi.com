@@ -1,0 +1,170 @@
+---
+import '../styles/global.css';
+import { site } from '../data/site.js';
+
+const [entrance, ...rooms] = site.rooms;
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="en" style={`--wall:${entrance.wall};--ink:${entrance.ink}`}>
+	<head>
+		<meta charset="utf-8" />
+		<script is:inline>document.documentElement.classList.add('js');</script>
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<title>{site.name}, {site.role}</title>
+		<meta name="description" content={site.description} />
+		<meta name="theme-color" content={entrance.wall} />
+		<link rel="canonical" href={site.url} />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content={`${site.name}, ${site.role}`} />
+		<meta property="og:description" content={site.description} />
+		<meta property="og:url" content={site.url} />
+		<link rel="preload" href="/models/head.glb" as="fetch" type="model/gltf-binary" crossorigin fetchpriority="low" />
+	</head>
+	<body>
+		<div class="wall" aria-hidden="true"></div>
+		<div class="stage" aria-hidden="true">
+			<canvas id="stage"></canvas>
+			<img class="stage-fallback" src="/bust-still.webp" alt="" width="560" height="552" loading="lazy" decoding="async" />
+		</div>
+		<div class="grain" aria-hidden="true"></div>
+		<div class="cursor" aria-hidden="true"></div>
+
+		<a class="skip" href="#about">Skip to content</a>
+
+		<header class="nav">
+			<a href="#top" class="mono" aria-label={`${site.name}, back to the entrance`}>B<span>M</span></a>
+			<nav aria-label="Rooms">
+				{
+					rooms.map((r) => (
+						<a href={`#${r.id}`} data-room-link={r.id}>
+							<span class="nav-num">{r.numeral}</span>
+							<span class="nav-name">{r.name}</span>
+						</a>
+					))
+				}
+			</nav>
+		</header>
+
+		<p class="room-sign" aria-hidden="true">
+			<span class="room-sign-num" data-sign-num>{entrance.numeral}</span>
+			<span class="room-sign-text">
+				<span class="room-sign-name" data-sign-name>{entrance.name}</span>
+				<span class="room-sign-greek" data-sign-greek>{entrance.greek}</span>
+			</span>
+		</p>
+
+		<main>
+			<section class="hero" id="top" data-room="top">
+				<h1 class="hero-title">
+					<span class="visually-hidden">{site.name}: {site.role}, {site.location}</span>
+					<span class="hero-line" data-split aria-hidden="true">{site.firstName}</span>
+					<span class="hero-line" data-split aria-hidden="true">{site.lastName}</span>
+				</h1>
+
+				<figure class="placard placard--portrait" data-intro>
+					<p class="placard-artist">{site.name}</p>
+					<p class="placard-meta">{site.role}<br />{site.location}</p>
+					<p class="placard-title"><cite>{site.portrait.title}</cite>, {site.portrait.year}</p>
+					<p class="placard-medium">{site.portrait.medium}</p>
+					<p class="placard-text">
+						<span class="placard-note">{site.portrait.note}{" "}</span>
+						<span class="hint-pointer">{site.portrait.hintPointer}</span>
+						<span class="hint-touch">{site.portrait.hintTouch}</span>
+					</p>
+					<p class="placard-inv">{site.portrait.inv}</p>
+				</figure>
+
+				<a class="enter" href="#about" data-intro>
+					<span>Enter</span>
+					<svg viewBox="0 0 12 40" aria-hidden="true"><path d="M6 0v38M1 33l5 5 5-5" /></svg>
+				</a>
+			</section>
+
+			<section class="room room--origin" id="about" data-room="about" aria-labelledby="edu-title">
+				<div class="walltext">
+					<h2 id="edu-title" data-reveal>{site.education.heading}</h2>
+					<p data-reveal>{site.education.intro}</p>
+					<ol class="exhibits exhibits--compact">
+						{
+							site.education.entries.map((e) => (
+								<li class="placard placard--exhibit" data-reveal>
+									<h3 class="placard-title">{e.title}</h3>
+									<p class="placard-medium">{e.school}, {e.years}</p>
+									<p class="placard-text">{e.medium}</p>
+									<p class="placard-inv">{e.inv}</p>
+								</li>
+							))
+						}
+					</ol>
+				</div>
+			</section>
+
+			<section class="room room--works" id="works" data-room="works" aria-labelledby="works-title">
+				<div class="works">
+					<h2 id="works-title" class="room-title" data-reveal>{site.focus.heading}</h2>
+					<ol class="exhibits">
+						{
+							site.focus.branches.map((b) => (
+								<li class="placard placard--exhibit" data-reveal>
+									<h3 class="placard-title">{b.title}</h3>
+									<p class="placard-medium">{b.medium}</p>
+									<p class="placard-text">{b.text}</p>
+									<p class="placard-inv">{b.inv}</p>
+								</li>
+							))
+						}
+					</ol>
+				</div>
+			</section>
+
+			<section class="room room--craft" id="craft" data-room="craft" aria-labelledby="craft-title">
+				<h2 id="craft-title" class="room-title room-title--center" data-reveal>{site.craft.heading}</h2>
+				<ul class="visually-hidden">
+					{site.craft.rows.flat().map((c) => <li>{c}</li>)}
+				</ul>
+				<div class="frieze" aria-hidden="true">
+					{
+						site.craft.rows.map((row, i) => (
+							<div class="frieze-row" data-dir={i % 2 ? -1 : 1}>
+								{[0, 1, 2].map(() => (
+									<span class="frieze-track">
+										{row.map((c) => (
+											<span>
+												{c}
+												<i />
+											</span>
+										))}
+									</span>
+								))}
+							</div>
+						))
+					}
+				</div>
+			</section>
+
+			<section class="room room--contact" id="contact" data-room="contact">
+				<div class="desk">
+					<h2 data-reveal>{site.contact.heading}</h2>
+					<p class="desk-text" data-reveal>{site.contact.text}</p>
+					<a class="desk-mail" href={`mailto:${site.email}`} data-reveal>{site.email}</a>
+					<ul class="desk-links" data-reveal>
+						{site.links.map((l) => <li><a href={l.href} rel="noopener">{l.label}</a></li>)}
+					</ul>
+				</div>
+				<footer class="footer">
+					<span class="footer-sig" lang="el">ΒΕΝΑΡΔ ΕΠΟΙΕΣΕΝ</span>
+					<span>Benard made this. © {year}</span>
+					<a href="#top">Back to the entrance</a>
+				</footer>
+			</section>
+		</main>
+
+		<script type="application/json" id="rooms-data" set:html={JSON.stringify(site.rooms)} />
+		<script>
+			import '../scripts/main.js';
+		</script>
+	</body>
+</html>

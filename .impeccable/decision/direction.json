@@ -1,0 +1,98 @@
+{
+  "title": "Pick a look for benardmarashi.com",
+  "question": "Your marble bust stays exactly as it is. This only decides the world around it. Keep the first card, pick another, or re-roll.",
+  "options": [
+    {
+      "id": "assigned",
+      "kind": "assigned",
+      "label": "Painted amphora",
+      "kicker": "THE ROLL",
+      "lineage": "Athenian red-figure vase painting, c. 530–400 BC",
+      "thesis": "The whole site is painted like a Greek vase: shiny black, burnt-orange bands and signed scenes.",
+      "palette": ["#0b0908", "#c2582a", "#e9a066", "#efe6d8", "#c9a24a"],
+      "materials": ["lustrous black glaze", "reserved terracotta", "meander and tongue bands", "potter’s signatures"],
+      "viewport": "Black glaze field, the bust centred. BENARD MARASHI is painted in big terracotta capitals that curve around the bust like the neck band of a vase, signed small underneath the way potters signed: ΒΕΝΑΡΔ ΕΠΟΙΕΣΕΝ (‘Benard made it’). A thin meander band runs along the bottom edge and holds the chapter index.",
+      "risk": "Terracotta is a strong colour. If it spreads everywhere it reads like a souvenir shop, so it only fills one band at a time.",
+      "raised": [
+        {"from": "challenger-saville", "raise": "Vast unpainted black, one object owns each viewport, and every work carries a catalogue number (ΕΡΓΟΝ Α′, Β′, Γ′) as its headline."},
+        {"from": "challenger-glazier", "raise": "Terracotta is reserved for what matters now: only the active register floods orange, the rest stays as fine lines on black."},
+        {"from": "challenger-bebop", "raise": "Chapters change with hard cuts, and a numbered index strip (Α Β Γ Δ) keeps the running order on screen."},
+        {"from": "challenger-ikeda", "raise": "Each work gets a tabular margin of hard facts (year, role, stack) in strict columns, the vase’s ‘inscription’ made into data."}
+      ]
+    },
+    {
+      "id": "model-pick",
+      "kind": "pick",
+      "label": "Sculpture hall",
+      "kicker": "IMPECCABLE’S PICK",
+      "lineage": "Glyptothek and Louvre sculpture galleries",
+      "thesis": "Like walking into a museum room: the bust on its plinth, wall labels beside each project.",
+      "palette": ["#14110e", "#2a2520", "#ece6dc", "#b08d57"],
+      "materials": ["plaster walls", "spot lighting", "museum wall labels", "inventory numbers"],
+      "viewport": "A dark gallery wall, the bust lit from above, a museum label at its side: name, ‘marble and code, Vienna, 2026’, inventory number.",
+      "risk": "The closest to what most sites in this theme already do: calm and safe, but you have seen it."
+    },
+    {
+      "id": "challenger-saville",
+      "kind": "challenger",
+      "catalogId": "brand-identity-canon-saville-catalog-sleeve",
+      "label": "Catalogue sleeve",
+      "verdict": "competitive",
+      "lineage": "Factory Records catalogue identity",
+      "thesis": "Matte black, almost nothing printed, every project given a catalogue number.",
+      "palette": ["#0a0a0a", "#f2f2f2", "#c9a24a", "#7b2a20"],
+      "materials": ["matte black", "white hairlines", "coded colour strips"],
+      "viewport": "The bust alone in vast black, a single catalogue number as the only headline, Greek letters as a coded strip that decodes on hover.",
+      "case": "Holds product clarity (the bust owns the screen), loses on identification: it reads music-label, not Greek.",
+      "risk": "So restrained the Greek theme you asked to keep almost disappears.",
+      "hero": "https://impeccable.style/worlds/cards/brand-identity-canon-saville-catalog-sleeve-hero.webp",
+      "board": "https://impeccable.style/worlds/cards/brand-identity-canon-saville-catalog-sleeve.webp"
+    },
+    {
+      "id": "challenger-glazier", "kind": "challenger", "catalogId": "craft-making-glazier-colorfield-partition",
+      "label": "Glass partition", "verdict": "declined", "lineage": "glazier’s steel-framed glass wall",
+      "palette": ["#111111", "#e8ece9", "#1f4fa8"], "materials": ["glazing bars", "seeded glass"],
+      "case": "Fuses poorly: no link to antiquity or to the bust.", "kept": "Colour reserved for the active element only.",
+      "hero": "https://impeccable.style/worlds/cards/craft-making-glazier-colorfield-partition-hero.webp"
+    },
+    {
+      "id": "challenger-bebop", "kind": "challenger", "catalogId": "pop-culture-shelf-bebop-title-card",
+      "label": "Anime title card", "verdict": "declined", "lineage": "jazz-session anime title cards",
+      "palette": ["#d9a521", "#a33a26", "#1f6f6b", "#f1e6cf"], "materials": ["flat cel colour", "print grain"],
+      "case": "Fuses poorly: fights the marble and the theme.", "kept": "Hard cuts between chapters and a numbered index strip.",
+      "hero": "https://impeccable.style/worlds/cards/pop-culture-shelf-bebop-title-card-hero.webp"
+    },
+    {
+      "id": "challenger-ikeda", "kind": "challenger", "catalogId": "ikeda-datamatics",
+      "label": "Data field", "verdict": "declined", "lineage": "Ryoji Ikeda datamatics",
+      "palette": ["#000000", "#ffffff"], "materials": ["barcode bars", "monospace numerics"],
+      "case": "Fuses poorly: cold, nothing Greek.", "kept": "Strict tabular facts beside each work.",
+      "hero": "https://impeccable.style/worlds/cards/ikeda-datamatics-hero.webp"
+    },
+    {
+      "id": "challenger-city", "kind": "challenger", "catalogId": "dream-surreal-impossible-worlds-sleeping-city-fold",
+      "label": "Sleeping city", "verdict": "declined", "lineage": "surreal folded-city illustration",
+      "palette": ["#141c3a", "#e8c35a"], "materials": ["quilted map"],
+      "case": "Fuses poorly: unrelated subject.", "kept": "Nothing beyond the raises above.",
+      "hero": "https://impeccable.style/worlds/cards/dream-surreal-impossible-worlds-sleeping-city-fold-hero.webp"
+    },
+    {
+      "id": "challenger-scope", "kind": "challenger", "catalogId": "scientific-notation-oscilloscope-signal-bench",
+      "label": "Oscilloscope", "verdict": "declined", "lineage": "CRT signal bench",
+      "palette": ["#050805", "#39ff6a"], "materials": ["phosphor", "graticule"],
+      "case": "Fuses poorly: a developer-tool costume, the rut for this category.", "kept": "Nothing beyond the raises above.",
+      "hero": "https://impeccable.style/worlds/cards/scientific-notation-oscilloscope-signal-bench-hero.webp"
+    }
+  ],
+  "reroll": { "registers": ["safer", "bolder"] },
+  "canon": true,
+  "canonCard": {
+    "kind": "canon",
+    "label": "The usual",
+    "thesis": "A sleek dark creative portfolio with big serif type and gold accents, done very well.",
+    "palette": ["#0d0c0b", "#ece6dc", "#c9a24a"],
+    "materials": ["dark gradient", "large serif", "glass cards"],
+    "viewport": "Big name over the bust, tagline, scroll cue.",
+    "risk": "Close to what you have now, just tighter."
+  }
+}

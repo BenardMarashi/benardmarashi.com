@@ -1,0 +1,482 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-12T01:08:33+00:00",
+  "title": "Design System: Benard Marashi",
+  "extensions": {
+    "colorMeta": {
+      "wall-oxblood": {
+        "role": "Entrance wall",
+        "displayName": "Pompeian Oxblood",
+        "canonical": "#4b1713",
+        "tonalRamp": [
+          "#331c1a",
+          "#6e221c",
+          "#9f3128",
+          "#cc4238",
+          "#d97068",
+          "#e59f99",
+          "#f1c9c6",
+          "#f6efee"
+        ]
+      },
+      "ink-oxblood": {
+        "role": "Entrance lettering",
+        "displayName": "Oxblood Ink",
+        "canonical": "#f1e9dc",
+        "tonalRamp": [
+          "#2f281d",
+          "#624c27",
+          "#8e6e39",
+          "#b88f4d",
+          "#c9aa78",
+          "#dbc6a4",
+          "#ebdfcc",
+          "#f5f3ef"
+        ]
+      },
+      "wall-verdigris": {
+        "role": "Room I wall",
+        "displayName": "Verdigris",
+        "canonical": "#16302a",
+        "tonalRamp": [
+          "#1e2e2a",
+          "#2b5e53",
+          "#3f8877",
+          "#54b09b",
+          "#7ec4b4",
+          "#a8d7cc",
+          "#cee9e2",
+          "#f0f5f4"
+        ]
+      },
+      "ink-verdigris": {
+        "role": "Room I lettering",
+        "displayName": "Verdigris Ink",
+        "canonical": "#ece7da",
+        "tonalRamp": [
+          "#2d291f",
+          "#5b4f2f",
+          "#837243",
+          "#aa945a",
+          "#bfae82",
+          "#d4c8ab",
+          "#e7e0d0",
+          "#f5f3f0"
+        ]
+      },
+      "wall-prussian": {
+        "role": "Room II wall",
+        "displayName": "Prussian Ink",
+        "canonical": "#14213a",
+        "tonalRamp": [
+          "#1c2330",
+          "#233a66",
+          "#335494",
+          "#456fbf",
+          "#7392cf",
+          "#a0b5de",
+          "#cad6ed",
+          "#eff1f6"
+        ]
+      },
+      "ink-prussian": {
+        "role": "Room II lettering",
+        "displayName": "Prussian Lettering",
+        "canonical": "#e9e6df",
+        "tonalRamp": [
+          "#2a2822",
+          "#524a38",
+          "#766b51",
+          "#998b6b",
+          "#b2a88f",
+          "#cbc4b3",
+          "#e2ded5",
+          "#f4f3f1"
+        ]
+      },
+      "wall-ochre": {
+        "role": "Room III wall",
+        "displayName": "Pompeian Ochre",
+        "canonical": "#a87c35",
+        "tonalRamp": [
+          "#31291b",
+          "#694d21",
+          "#977030",
+          "#c39141",
+          "#d2ac70",
+          "#e0c79e",
+          "#eee0c9",
+          "#f6f3ef"
+        ]
+      },
+      "ink-ochre": {
+        "role": "Room III lettering",
+        "displayName": "Ochre Ink",
+        "canonical": "#1d160c",
+        "tonalRamp": [
+          "#2f281e",
+          "#614a28",
+          "#8d6b3a",
+          "#b68b4e",
+          "#c8a87a",
+          "#dac4a5",
+          "#eadecc",
+          "#f5f3ef"
+        ]
+      },
+      "wall-limestone": {
+        "role": "Room IV wall",
+        "displayName": "Limestone",
+        "canonical": "#e4ddd0",
+        "tonalRamp": [
+          "#2c2821",
+          "#574a32",
+          "#7e6c49",
+          "#a48c60",
+          "#baa887",
+          "#d0c4ae",
+          "#e5ded2",
+          "#f4f3f0"
+        ]
+      },
+      "ink-limestone": {
+        "role": "Room IV lettering",
+        "displayName": "Limestone Ink",
+        "canonical": "#1d1915",
+        "tonalRamp": [
+          "#2a2623",
+          "#50453a",
+          "#736354",
+          "#96826e",
+          "#b0a192",
+          "#c9bfb5",
+          "#e1dbd6",
+          "#f3f2f1"
+        ]
+      },
+      "label-card": {
+        "role": "Placard ground",
+        "displayName": "Label Card",
+        "canonical": "#efe9dd",
+        "tonalRamp": [
+          "#2e291f",
+          "#5e4d2c",
+          "#876f40",
+          "#af9155",
+          "#c3ac7f",
+          "#d6c7a8",
+          "#e8e0ce",
+          "#f5f3f0"
+        ]
+      },
+      "label-ink": {
+        "role": "Placard text",
+        "displayName": "Label Ink",
+        "canonical": "#1e1a16",
+        "tonalRamp": [
+          "#292623",
+          "#4f453a",
+          "#736354",
+          "#95826f",
+          "#afa192",
+          "#c9bfb5",
+          "#e1dbd6",
+          "#f3f2f1"
+        ]
+      },
+      "label-soft": {
+        "role": "Placard secondary lines",
+        "displayName": "Label Soft",
+        "canonical": "#5d554b",
+        "tonalRamp": [
+          "#292724",
+          "#4c463d",
+          "#6e6559",
+          "#8f8475",
+          "#aba297",
+          "#c6c0b8",
+          "#dfdcd7",
+          "#f3f2f1"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The painted name in the Entrance, once per page."
+      },
+      "frieze": {
+        "displayName": "Frieze",
+        "purpose": "The inscribed Craft frieze."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Room wall titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Work titles on museum labels."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Wall text in Ink Soft."
+      },
+      "label-body": {
+        "displayName": "Label body",
+        "purpose": "Placard text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Nav names, room sign, desk links, Enter cue."
+      },
+      "inventory": {
+        "displayName": "Inventory",
+        "purpose": "Inv. BM 00x line beneath a label's hairline rule."
+      }
+    },
+    "derivedColors": [
+      {
+        "name": "ink-soft",
+        "value": "color-mix(in srgb, var(--ink) 78%, var(--wall))",
+        "purpose": "Running text on walls, idle nav, Greek names."
+      },
+      {
+        "name": "ink-faint",
+        "value": "color-mix(in srgb, var(--ink) 30%, var(--wall))",
+        "purpose": "Hairlines, link borders, Greek key. Never text."
+      }
+    ],
+    "rooms": [
+      {
+        "id": "top",
+        "numeral": "",
+        "name": "Entrance",
+        "greek": "Είσοδος",
+        "wall": "#4b1713",
+        "ink": "#f1e9dc"
+      },
+      {
+        "id": "about",
+        "numeral": "I",
+        "name": "Origin",
+        "greek": "Γένεσις",
+        "wall": "#16302a",
+        "ink": "#ece7da"
+      },
+      {
+        "id": "works",
+        "numeral": "II",
+        "name": "Works",
+        "greek": "Έργα",
+        "wall": "#14213a",
+        "ink": "#e9e6df"
+      },
+      {
+        "id": "craft",
+        "numeral": "III",
+        "name": "Craft",
+        "greek": "Τέχνη",
+        "wall": "#a87c35",
+        "ink": "#1d160c"
+      },
+      {
+        "id": "contact",
+        "numeral": "IV",
+        "name": "Contact",
+        "greek": "Επαφή",
+        "wall": "#e4ddd0",
+        "ink": "#1d1915"
+      }
+    ],
+    "shadows": [
+      {
+        "name": "label-hang",
+        "value": "0 1px 2px rgb(0 0 0 / .3), 0 18px 34px -20px rgb(0 0 0 / .75)",
+        "purpose": "Museum label standing off the wall; the only box shadow."
+      },
+      {
+        "name": "spotlight-pool",
+        "value": "radial-gradient(calc(var(--sr) * 30vmax) calc(var(--sr) * 42vmax) at var(--sx) var(--sy), rgb(255 238 212 / .2), rgb(255 238 212 / .07) 42%, transparent 72%)",
+        "purpose": "Wall light pool tracking the bust."
+      },
+      {
+        "name": "floor-shadow",
+        "value": "linear-gradient(to top, rgb(0 0 0 / calc(var(--vig) * .8)), transparent 16vh)",
+        "purpose": "Floor line at the bottom of the wall."
+      },
+      {
+        "name": "vignette",
+        "value": "radial-gradient(130% 95% at 50% 42%, transparent 52%, rgb(0 0 0 / var(--vig)))",
+        "purpose": "Room falloff; --vig 0.38 dark walls, 0.1 light walls."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "CSS transitions (nav underline 0.6s, link colour 0.4s, stage fade 1.2s)."
+      },
+      {
+        "name": "room-repaint",
+        "value": "gsap power2.inOut tween of --wall, --ink, --vig",
+        "purpose": "Walking between rooms repaints the page."
+      },
+      {
+        "name": "reveal",
+        "value": "opacity 0 to 1, y up, blur to 0; 1.4s expo.out, stagger 0.12",
+        "purpose": "Labels and wall text come up like gallery lights warming."
+      },
+      {
+        "name": "intro",
+        "value": "hero chars yPercent 110 to 0, 1.6s expo.out, stagger 0.035 from center; intro elements 1.2s, stagger 0.1",
+        "purpose": "Entrance name rises letter by letter."
+      },
+      {
+        "name": "sign-swap",
+        "value": "out 0.35s power2.in, in 0.8s expo.out",
+        "purpose": "Room sign changes."
+      },
+      {
+        "name": "pose",
+        "value": "1.6s power3.inOut",
+        "purpose": "Bust moves between room poses."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animations off, transitions 0.01ms",
+        "purpose": "prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "desktop",
+        "value": "900px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Museum Label (portrait)",
+      "kind": "card",
+      "refersTo": "placard",
+      "description": "The one component: printed label beside the bust in the Entrance.",
+      "html": "<div class=\"ds-wall\"><figure class=\"ds-placard\"><p class=\"ds-placard-artist\">Benard Marashi</p><p class=\"ds-placard-soft\">Software Developer, Vienna</p><p class=\"ds-placard-title\">Portrait of the developer, 2026</p><p class=\"ds-placard-soft\">Marble, gold leaf, WebGL</p><p class=\"ds-placard-text\">Move across the marble to uncover the gold.</p><p class=\"ds-placard-inv\">Inv. BM 001</p></figure></div>",
+      "css": ":host{--wall:#4b1713;--ink:#f1e9dc;--ink-soft:color-mix(in srgb,var(--ink) 78%,var(--wall));--ink-faint:color-mix(in srgb,var(--ink) 30%,var(--wall));--serif:'GFS Didot','Didot','Bodoni 72',serif;--sans:'Commissioner Variable',system-ui,sans-serif;--ease:cubic-bezier(0.22,1,0.36,1);}.ds-wall{background:var(--wall);color:var(--ink);padding:2rem;font-family:var(--sans);font-weight:380;}.ds-placard{background:#efe9dd;color:#1e1a16;font-family:var(--sans);font-weight:380;font-size:.8rem;line-height:1.45;padding:1.05rem 1.2rem .95rem;width:17.5rem;box-shadow:0 1px 2px rgb(0 0 0 / .3),0 18px 34px -20px rgb(0 0 0 / .75);}.ds-placard-artist{font-weight:640;font-size:.9rem;letter-spacing:.01em;margin:0;}.ds-placard-soft{color:#5d554b;margin:0;}.ds-placard-title{font-family:var(--serif);font-weight:400;font-size:1.2rem;line-height:1.15;margin:.75rem 0 0;}.ds-placard-text{margin:.7rem 0 0;max-width:34ch;}.ds-placard-inv{margin:.9rem 0 0;padding-top:.55rem;border-top:1px solid rgb(30 26 22 / .16);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:#5d554b;font-variant-numeric:tabular-nums lining-nums;}"
+    },
+    {
+      "name": "Museum Label (exhibit)",
+      "kind": "card",
+      "refersTo": "placard-exhibit",
+      "description": "A work on view: title, medium, text, hairline rule, inventory number.",
+      "html": "<div class=\"ds-wall\" style=\"--wall:#14213a;--ink:#e9e6df\"><article class=\"ds-placard ds-exhibit\"><h3 class=\"ds-placard-title\">Document OCR Pipeline</h3><p class=\"ds-placard-soft\">Java, Spring Boot, OCR, Docker</p><p class=\"ds-placard-text\">Upload a scan, an OCR worker reads it, and the text becomes searchable.</p><p class=\"ds-placard-inv\">Inv. BM 003</p></article></div>",
+      "css": ":host{--wall:#4b1713;--ink:#f1e9dc;--ink-soft:color-mix(in srgb,var(--ink) 78%,var(--wall));--ink-faint:color-mix(in srgb,var(--ink) 30%,var(--wall));--serif:'GFS Didot','Didot','Bodoni 72',serif;--sans:'Commissioner Variable',system-ui,sans-serif;--ease:cubic-bezier(0.22,1,0.36,1);}.ds-wall{background:var(--wall);color:var(--ink);padding:2rem;font-family:var(--sans);font-weight:380;}.ds-placard{background:#efe9dd;color:#1e1a16;font-family:var(--sans);font-weight:380;font-size:.8rem;line-height:1.45;padding:1.05rem 1.2rem .95rem;width:17.5rem;box-shadow:0 1px 2px rgb(0 0 0 / .3),0 18px 34px -20px rgb(0 0 0 / .75);}.ds-placard-artist{font-weight:640;font-size:.9rem;letter-spacing:.01em;margin:0;}.ds-placard-soft{color:#5d554b;margin:0;}.ds-placard-title{font-family:var(--serif);font-weight:400;font-size:1.2rem;line-height:1.15;margin:.75rem 0 0;}.ds-placard-text{margin:.7rem 0 0;max-width:34ch;}.ds-placard-inv{margin:.9rem 0 0;padding-top:.55rem;border-top:1px solid rgb(30 26 22 / .16);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:#5d554b;font-variant-numeric:tabular-nums lining-nums;}.ds-exhibit{width:auto;max-width:35rem;padding:1.6rem 1.7rem 1.3rem;font-size:.9rem;}.ds-exhibit .ds-placard-title{margin:0;font-size:1.95rem;}.ds-exhibit .ds-placard-soft{margin-top:.35rem;}.ds-exhibit .ds-placard-text{max-width:48ch;margin-top:.9rem;}.ds-exhibit .ds-placard-inv{margin-top:1.2rem;}"
+    },
+    {
+      "name": "Room Navigation",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Didot Roman numeral plus uppercase room name; underline wipes in on hover and for the current room.",
+      "html": "<div class=\"ds-wall\"><nav class=\"ds-nav\"><a href=\"#\" class=\"ds-nav-link\"><span class=\"ds-nav-num\">I</span>Origin</a><a href=\"#\" class=\"ds-nav-link\" aria-current=\"true\"><span class=\"ds-nav-num\">II</span>Works</a><a href=\"#\" class=\"ds-nav-link\"><span class=\"ds-nav-num\">III</span>Craft</a><a href=\"#\" class=\"ds-nav-link\"><span class=\"ds-nav-num\">IV</span>Contact</a></nav></div>",
+      "css": ":host{--wall:#4b1713;--ink:#f1e9dc;--ink-soft:color-mix(in srgb,var(--ink) 78%,var(--wall));--ink-faint:color-mix(in srgb,var(--ink) 30%,var(--wall));--serif:'GFS Didot','Didot','Bodoni 72',serif;--sans:'Commissioner Variable',system-ui,sans-serif;--ease:cubic-bezier(0.22,1,0.36,1);}.ds-wall{background:var(--wall);color:var(--ink);padding:2rem;font-family:var(--sans);font-weight:380;}.ds-nav{display:flex;gap:2.6rem;}.ds-nav-link{position:relative;display:flex;align-items:baseline;gap:.5rem;padding:.35rem 0;font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);text-decoration:none;transition:color .4s;}.ds-nav-num{font-family:var(--serif);font-size:1rem;letter-spacing:.04em;text-transform:none;}.ds-nav-link::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .6s var(--ease);}.ds-nav-link:hover,.ds-nav-link[aria-current='true']{color:var(--ink);}.ds-nav-link:hover::after,.ds-nav-link[aria-current='true']::after{transform:scaleX(1);transform-origin:left;}.ds-nav-link:focus-visible{outline:1.5px solid currentColor;outline-offset:5px;}.ds-nav-link:active{color:var(--ink);}"
+    },
+    {
+      "name": "Room Sign",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Fixed wayfinding: Didot numeral, uppercase room name, Greek name.",
+      "html": "<div class=\"ds-wall\" style=\"--wall:#a87c35;--ink:#1d160c\"><p class=\"ds-sign\"><span class=\"ds-sign-num\">III</span><span class=\"ds-sign-text\"><span class=\"ds-sign-name\">Craft</span><span class=\"ds-sign-greek\">Τέχνη</span></span></p></div>",
+      "css": ":host{--wall:#4b1713;--ink:#f1e9dc;--ink-soft:color-mix(in srgb,var(--ink) 78%,var(--wall));--ink-faint:color-mix(in srgb,var(--ink) 30%,var(--wall));--serif:'GFS Didot','Didot','Bodoni 72',serif;--sans:'Commissioner Variable',system-ui,sans-serif;--ease:cubic-bezier(0.22,1,0.36,1);}.ds-wall{background:var(--wall);color:var(--ink);padding:2rem;font-family:var(--sans);font-weight:380;}.ds-sign{display:flex;align-items:center;gap:.9rem;margin:0;}.ds-sign-num{font-family:var(--serif);font-size:2.6rem;line-height:1;}.ds-sign-text{display:grid;line-height:1.25;}.ds-sign-name{font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;}.ds-sign-greek{font-family:var(--serif);font-size:1rem;color:var(--ink-soft);}"
+    },
+    {
+      "name": "Inscribed Frieze",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Didot capitals between hairline rules, words parted by a Roman interpunct.",
+      "html": "<div class=\"ds-wall\" style=\"--wall:#a87c35;--ink:#1d160c;padding-inline:0;overflow:hidden\"><div class=\"ds-frieze\"><div class=\"ds-row\"><span>Java<i></i></span><span>Spring<i></i></span><span>Python<i></i></span></div><div class=\"ds-row ds-row-2\"><span>Odoo<i></i></span><span>Docker<i></i></span><span>REST<i></i></span></div></div></div>",
+      "css": ":host{--wall:#4b1713;--ink:#f1e9dc;--ink-soft:color-mix(in srgb,var(--ink) 78%,var(--wall));--ink-faint:color-mix(in srgb,var(--ink) 30%,var(--wall));--serif:'GFS Didot','Didot','Bodoni 72',serif;--sans:'Commissioner Variable',system-ui,sans-serif;--ease:cubic-bezier(0.22,1,0.36,1);}.ds-wall{background:var(--wall);color:var(--ink);padding:2rem;font-family:var(--sans);font-weight:380;}.ds-frieze{display:grid;gap:.2em;font-family:var(--serif);text-transform:uppercase;font-size:3rem;line-height:1.08;border-block:1px solid color-mix(in srgb,var(--ink) 50%,var(--wall));padding-block:.22em;}.ds-row{display:flex;white-space:nowrap;}.ds-row-2{color:color-mix(in srgb,var(--ink) 62%,var(--wall));}.ds-row span{display:inline-flex;align-items:center;letter-spacing:.06em;}.ds-row i{display:inline-block;width:.12em;height:.12em;margin:0 .42em;background:currentColor;rotate:45deg;opacity:.7;}"
+    },
+    {
+      "name": "Desk Email Link",
+      "kind": "button",
+      "refersTo": "",
+      "description": "The contact address painted large in Didot with a hairline underline.",
+      "html": "<div class=\"ds-wall\" style=\"--wall:#e4ddd0;--ink:#1d1915\"><a class=\"ds-mail\" href=\"#\">dev@benardmarashi.com</a></div>",
+      "css": ":host{--wall:#4b1713;--ink:#f1e9dc;--ink-soft:color-mix(in srgb,var(--ink) 78%,var(--wall));--ink-faint:color-mix(in srgb,var(--ink) 30%,var(--wall));--serif:'GFS Didot','Didot','Bodoni 72',serif;--sans:'Commissioner Variable',system-ui,sans-serif;--ease:cubic-bezier(0.22,1,0.36,1);}.ds-wall{background:var(--wall);color:var(--ink);padding:2rem;font-family:var(--sans);font-weight:380;}.ds-mail{font-family:var(--serif);font-size:2.4rem;line-height:1.1;color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.16em;text-decoration-color:var(--ink-faint);transition:text-decoration-color .4s,text-underline-offset .5s var(--ease);}.ds-mail:hover,.ds-mail:active{text-decoration-color:currentColor;text-underline-offset:.22em;}.ds-mail:focus-visible{outline:1.5px solid currentColor;outline-offset:5px;}"
+    },
+    {
+      "name": "Desk Link",
+      "kind": "button",
+      "refersTo": "desk-link",
+      "description": "Secondary uppercase link with a faint bottom border.",
+      "html": "<div class=\"ds-wall\" style=\"--wall:#e4ddd0;--ink:#1d1915\"><a class=\"ds-desk-link\" href=\"#\">GitHub</a> <a class=\"ds-desk-link\" href=\"#\">Email</a></div>",
+      "css": ":host{--wall:#4b1713;--ink:#f1e9dc;--ink-soft:color-mix(in srgb,var(--ink) 78%,var(--wall));--ink-faint:color-mix(in srgb,var(--ink) 30%,var(--wall));--serif:'GFS Didot','Didot','Bodoni 72',serif;--sans:'Commissioner Variable',system-ui,sans-serif;--ease:cubic-bezier(0.22,1,0.36,1);}.ds-wall{background:var(--wall);color:var(--ink);padding:2rem;font-family:var(--sans);font-weight:380;}.ds-desk-link{display:inline-block;margin-right:2.5rem;padding:.4rem 0;font-size:.76rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--ink-faint);transition:border-color .4s;}.ds-desk-link:hover,.ds-desk-link:active{border-color:currentColor;}.ds-desk-link:focus-visible{outline:1.5px solid currentColor;outline-offset:5px;}"
+    },
+    {
+      "name": "Skip Link",
+      "kind": "chip",
+      "refersTo": "skip-link",
+      "description": "Label Card chip that slides in on keyboard focus.",
+      "html": "<div class=\"ds-wall\"><a class=\"ds-skip\" href=\"#\">Skip to content</a></div>",
+      "css": ":host{--wall:#4b1713;--ink:#f1e9dc;--ink-soft:color-mix(in srgb,var(--ink) 78%,var(--wall));--ink-faint:color-mix(in srgb,var(--ink) 30%,var(--wall));--serif:'GFS Didot','Didot','Bodoni 72',serif;--sans:'Commissioner Variable',system-ui,sans-serif;--ease:cubic-bezier(0.22,1,0.36,1);}.ds-wall{background:var(--wall);color:var(--ink);padding:2rem;font-family:var(--sans);font-weight:380;}.ds-skip{display:inline-block;padding:.6rem 1rem;background:#efe9dd;color:#1e1a16;font-size:.8rem;text-decoration:none;}.ds-skip:hover{background:#e4ddd0;}.ds-skip:focus-visible{outline:1.5px solid #efe9dd;outline-offset:5px;}.ds-skip:active{background:#e4ddd0;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Gallery After Hours",
+    "overview": "**Creative North Star: \"The Gallery After Hours\"**\n\nThe site is a neoclassical sculpture gallery with the lights low and the visitors gone. Each section is a room with its own painted wall, and the marble bust walks through them with you. A soft pool of light on the wall follows the bust; everything else is wall, lettering and one kind of object: the museum label. The world rejects the portfolio default it replaced, a dark gradient with floating gold serif and glass cards.\n\nColour lives in the walls, not in accents. Walking from room to room repaints the whole page (wall and lettering tween together), so the palette is a sequence rather than a set: Pompeian oxblood, verdigris green, Prussian ink, Pompeian ochre, and pale limestone for the exit. Type is set the way a gallery paints titles on its walls: large Didot capitals, a humanist grotesque for the small print, Greek names and Roman numerals for wayfinding.\n\nAntiquity stays in material and typography: the Greek key, the Roman interpunct, the inscribed frieze, the Greek signature. No columns, no laurel clip art, no mythological storytelling.",
+    "keyCharacteristics": [
+      "One painted wall per room, tweened as the visitor scrolls; the wall is the page background.",
+      "A single warm light pool on the wall that tracks the bust, plus a vignette and floor shadow.",
+      "The museum label is the only component.",
+      "Didot for anything painted on the wall, Commissioner for anything printed on a label or sign.",
+      "Square corners, hairline rules, film grain at 7%."
+    ],
+    "rules": [
+      {
+        "name": "The One Wall Rule",
+        "body": "A room is one wall colour and one ink. Do not add accent colours; hierarchy comes from size, the soft/faint ink mixes, and the label card.",
+        "section": "colors"
+      },
+      {
+        "name": "The Repaint Rule",
+        "body": "Every room colour lives in `site.rooms` as a `wall`/`ink` pair and reaches CSS only through `--wall` and `--ink`. Components read those variables and never hard-code a room colour, so they survive every repaint.",
+        "section": "colors"
+      },
+      {
+        "name": "The Light Wall Rule",
+        "body": "When a wall is light (limestone), the vignette drops from 0.38 to 0.1 so the room reads as daylight rather than a stained wall.",
+        "section": "colors"
+      },
+      {
+        "name": "The Painted and Printed Rule",
+        "body": "Didot is paint on the wall (names, titles, numerals, frieze, email address); Commissioner is print on a card or sign. Never set running text in Didot or a wall title in Commissioner.",
+        "section": "typography"
+      },
+      {
+        "name": "The Numeral Rule",
+        "body": "Rooms are counted in Roman numerals set in Didot (nav, room sign) and named in Greek (Είσοδος, Γένεσις, Έργα, Τέχνη, Επαφή). Arabic numerals appear only in inventory numbers.",
+        "section": "typography"
+      },
+      {
+        "name": "The Spotlight Rule",
+        "body": "There is one light source and it follows the bust. Do not add glows, gradients or highlights elsewhere on the wall.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do add a new section as a room: a `wall`/`ink` pair, a Roman numeral and a Greek name in `site.rooms`.",
+      "Do read colour from `--wall`, `--ink`, `--ink-soft` and `--ink-faint` so every element repaints with the room.",
+      "Do present any new work as a museum label: title, medium, short text, hairline rule, inventory number (Inv. BM 00x).",
+      "Do set wall titles in GFS Didot at weight 400 and label text in Commissioner at 380.",
+      "Do keep corners square and lines at 1px.",
+      "Do keep the vignette at 0.38 on dark walls and 0.1 on light ones."
+    ],
+    "donts": [
+      "Don't reintroduce the dark gradient, floating gold serif or glass cards this world replaced.",
+      "Don't add accent colours, gold UI or gradients beyond the single spotlight pool.",
+      "Don't invent a second card style; anything boxed is a museum label on Label Card (#efe9dd).",
+      "Don't put a small tracked uppercase line above a heading; uppercase labels belong only to nav, signs, links and the inventory line beneath a label.",
+      "Don't round corners or add shadows other than the label hang.",
+      "Don't use Ink Faint for text; it is for hairlines and the Greek key only."
+    ]
+  }
+}
