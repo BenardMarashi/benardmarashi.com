@@ -3,6 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 import { stage } from './stage.js';
+import { playOpening } from './opening.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -36,6 +37,15 @@ if (!reduced && !touch) {
   gsap.ticker.add((t) => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
 }
+// ── Opening frame ──────────────────────────────────────
+// Plays over the loading temple; scrolling waits until the line has burned away.
+if (scrollY < 10) {
+  lenis?.stop();
+  playOpening({ reduced }).then(() => lenis?.start());
+} else {
+  document.querySelector('.opening')?.remove();
+}
+
 document.querySelectorAll('a[href^="#"]').forEach((a) => {
   a.addEventListener('click', (e) => {
     const target = a.getAttribute('href');

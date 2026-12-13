@@ -10,7 +10,8 @@ import {
   WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, ShaderMaterial, MeshStandardMaterial,
   BufferGeometry, BufferAttribute, DoubleSide, Vector3, Matrix3, MathUtils, Color,
   DirectionalLight, HemisphereLight, FogExp2, ACESFilmicToneMapping,
-  PCFShadowMap, Points, AdditiveBlending, WebGLRenderTarget,
+  PCFShadowMap, Points, AdditiveBlending, WebGLRenderTarget, InstancedMesh, Object3D,
+  TextureLoader, SRGBColorSpace,
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
@@ -19,6 +20,8 @@ import { marbleMatcap } from './matcaps.js';
 
 const BUST_URL = '/models/head.glb';
 const TEMPLE_URL = '/models/temple.glb';
+const TEX_URL = (rich) => (rich ? '/models/temple-4k.webp' : '/models/temple-2k.webp');
+const S = 8.5; // model units to world
 const FOV = 30;
 const WALL = new Color('#4a1512'); // the burgundy wall behind the canvas
 const KEY = 8; // key light (three.js divides diffuse by π, hence the large number)
@@ -96,23 +99,41 @@ const bustFragment = /* glsl */ `
 
     // Emerging from the atmosphere: lower parts clear last, like light rising.
     float k = clamp(uLight * 1.6 - (0.6 - vObj.y * 0.25) * 0.6, 0.0, 1.0);
-    gl_FragColor = vec4(mix(uAir, marble, k), 1.0);
+    // Fades up out of the wall rather than starting as a dark silhouette.
+    gl_FragColor = vec4(mix(uAir, marble, k), smoothstep(0.0, 0.35, uLight));
   }
 `;
 
-// ── The temple: physically lit marble with the same veining ──
-function templeMarble(seed, flat = false) {
-  const m = new MeshStandardMaterial({ color: 0xf4efe7, roughness: 0.5, metalness: 0, flatShading: flat });
+// ── The temple: lit stone. Textured where the model is carved and painted,
+// procedural veined marble where it was left red. Every piece can burn away:
+// `uDissolve` 0..1 eats it from the back forward with a gold edge (the royal vanish).
+function templeStone({ map = null, seed = 0, flat = false, veins = false, double = false, dissolve }) {
+  const m = new MeshStandardMaterial({
+    color: map ? 0xffffff : 0xd9d0c2, map, roughness: 0.55, metalness: 0, flatShading: flat,
+    side: double ? DoubleSide : 0,
+  });
   m.onBeforeCompile = (s) => {
     s.uniforms.uSeed = { value: seed };
+    s.uniforms.uDissolve = dissolve;
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vObj;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvObj = position;');
+      .replace('#include <common>', '#include <common>\nvarying vec3 vObj;\nvarying vec3 vWorld;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvObj = position;')
+      .replace('#include <project_vertex>', `#include <project_vertex>
+        vec4 wq = vec4(transformed, 1.0);
+        #ifdef USE_INSTANCING
+          wq = instanceMatrix * wq;
+        #endif
+        vWorld = (modelMatrix * wq).xyz;`);
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vObj;\nuniform float uSeed;\n${NOISE}`)
-      .replace(
-        '#include <color_fragment>',
-        `#include <color_fragment>
+      .replace('#include <common>', `#include <common>\nvarying vec3 vObj;\nvarying vec3 vWorld;\nuniform float uSeed;\nuniform float uDissolve;\n${NOISE}`)
+      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+        // burn order: from the back of the building toward the viewer, broken by noise
+        float burn = clamp((-vWorld.z + 1.2) / 7.5, 0.0, 1.0) * 0.55 + fbm(vWorld * 2.2) * 0.6 + noise(vWorld * 14.0) * 0.08;
+        float edge = burn - (1.0 - uDissolve * 1.25);
+        if (uDissolve > 0.0 && edge > 0.0) discard;
+        float glow = uDissolve > 0.0 ? smoothstep(-0.07, 0.0, edge) : 0.0;`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        ${veins ? `
         vec3 q = vObj + uSeed;
         float f = fbm(q * 1.3);
         float vv = abs(sin(q.x * 1.4 + q.y * 2.2 + q.z * 0.7 + f * 9.0));
@@ -120,11 +141,14 @@ function templeMarble(seed, flat = false) {
         float vein = (1.0 - smoothstep(0.0, 0.035, vv)) * breakUp;
         float halo = (1.0 - smoothstep(0.0, 0.35, vv)) * breakUp;
         float cloud = fbm(q * 3.5 + 1.7);
-        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.66, 0.66, 0.69), vein * 0.42 + halo * 0.1);
-        diffuseColor.rgb *= 0.92 + 0.1 * cloud + 0.03 * noise(q * 22.0);`,
-      );
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.7, 0.69, 0.71), vein * 0.4 + halo * 0.1);
+        diffuseColor.rgb *= 0.92 + 0.1 * cloud + 0.03 * noise(q * 22.0);` : ''}
+        if (!gl_FrontFacing) diffuseColor.rgb *= vec3(0.8, 0.76, 0.71); // the inside of broken stone`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        totalEmissiveRadiance += vec3(1.0, 0.52, 0.14) * glow * 1.7;
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.83, 0.62, 0.3), glow);`);
   };
-  m.customProgramCacheKey = () => (flat ? 'templeMarbleFlat' : 'templeMarble');
+  m.customProgramCacheKey = () => `stone${map ? 'M' : ''}${flat ? 'F' : ''}${veins ? 'V' : ''}${double ? 'D' : ''}`;
   return m;
 }
 
@@ -146,6 +170,7 @@ function bake(mesh, scale) {
   const g = new BufferGeometry();
   g.setAttribute('position', new BufferAttribute(p, 3));
   if (nor) g.setAttribute('normal', new BufferAttribute(n, 3));
+  if (src.attributes.uv) g.setAttribute('uv', src.attributes.uv);
   if (src.index) g.setIndex(src.index);
   if (!nor) g.computeVertexNormals();
   g.computeBoundingBox();
@@ -198,73 +223,64 @@ function track(keys) {
   };
 }
 
-// World layout (temple scaled ×10: 4.1 wide, 3.8 tall, front facing +Z).
-// The hero column stands at x 0, z 0.88. The damaged stone is in the cella
-// wall right behind it. Where the stone comes to rest for inspection:
-const STONE_AT = new Vector3(1.15, 1.5, 1.7);
+// World layout (model ×8.5: 4.1 wide, 6.3 deep, 3.1 tall; front faces +Z).
+// The hero column is the second right of the front row. It is drawn straight
+// out of the colonnade to HERO_OUT, where it stays while the building burns away.
+const HERO_X = 0.326, HERO_Z = 0.496;
+const HERO_OUT = 2.15;
+const COL_Y = 1.27;            // middle of the column
+const CAP_UP = 0.8;            // how far the capital rises when the column divides
+const CAP_Y = 2.0 + CAP_UP;    // the capital, once lifted
 
 // [p, targetX, targetY, targetZ, radius to frame, yaw, pitch]
 const CAMERA = track([
-  [0.00, 0, 1.85, 0, 2.55, 0.45, 0.03],  // I    the temple, whole
-  [0.05, 0, 1.85, 0, 2.45, 0.32, 0.05],
-  [0.16, 0, 2.5, 0, 3.6, 0.5, 0.2],      // II   layers lift away
-  [0.30, 0, 2.1, -0.2, 4.6, 0.62, 0.26], //      the exploded structure
-  [0.36, 0, 1.55, 0.88, 1.35, 0.38, 0.07], // III the column
-  [0.40, 0, 2.22, 0.88, 0.42, 0.18, 0.1],  //     capital and acanthus
-  [0.43, 0, 1.35, 0.88, 0.5, -0.1, 0.02],  //     fluting
-  [0.455, 0, 0.82, 0.88, 0.48, -0.22, 0.14], //   base
-  [0.52, 0, 1.62, 0.88, 1.75, -0.08, 0.05],  // IV the column, separated
-  [0.60, STONE_AT.x, STONE_AT.y, STONE_AT.z, 0.72, 0.3, 0.08], // V the damaged stone
-  [0.66, STONE_AT.x, STONE_AT.y, STONE_AT.z, 0.5, 0.48, 0.12],
-  [0.76, STONE_AT.x, STONE_AT.y, STONE_AT.z + 0.9, 0.45, 0.55, 0.1], // VI into the dark
-  [1.00, STONE_AT.x, STONE_AT.y, STONE_AT.z + 0.9, 0.45, 0.55, 0.1],
+  [0.00, 0, 1.25, -2.0, 3.75, 0.62, 0.14],            // I    the temple, whole
+  [0.07, 0, 1.3, -1.2, 3.2, 0.72, 0.12],
+  [0.15, HERO_X, 1.15, 1.2, 2.4, 0.72, 0.22],         // II   one column is drawn out (seen side-on)
+  [0.25, 0.2, 1.35, 0.4, 3.3, 0.78, 0.13],            //      the building burns away behind it
+  [0.34, HERO_X, COL_Y, HERO_OUT, 1.02, 0.3, 0.05],   // III  the column, alone
+  [0.41, HERO_X, COL_Y, HERO_OUT, 0.96, -0.1, 0.04],
+  [0.49, HERO_X, 1.62, HERO_OUT, 1.42, -0.26, 0.06],  // IV   it divides
+  [0.56, HERO_X, CAP_Y, HERO_OUT, 0.3, 0.04, 0.16],   // V    the capital
+  [0.64, HERO_X, CAP_Y, HERO_OUT, 0.34, 0.42, 0.2],   //      it breaks
+  [0.76, HERO_X, CAP_Y, HERO_OUT + 0.9, 0.45, 0.55, 0.12], // VI into the dark
+  [1.00, HERO_X, CAP_Y, HERO_OUT + 0.9, 0.45, 0.55, 0.12],
 ]);
+
+const DIVIDE = { hero_base: [-0.38, 0.1], hero_drum_1: [-0.06, -0.08], hero_drum_2: [0.22, 0.12], hero_drum_3: [0.5, -0.15] };
 
 // How each piece moves at progress p: returns [dx, dy, dz, rx, ry, rz].
 function choreograph(part, p, out) {
   out.fill(0);
-  const { name, rest } = part;
+  const { name } = part;
   const add = (t, dx, dy, dz, rx = 0, ry = 0, rz = 0) => {
     out[0] += dx * t; out[1] += dy * t; out[2] += dz * t; out[3] += rx * t; out[4] += ry * t; out[5] += rz * t;
   };
-  const sx = Math.sign(rest.x) || 1;
-
-  // II · controlled deconstruction, top to bottom
-  if (name === 'roof') add(seg(p, 0.05, 0.12), 0, 2.6, -0.6, -0.12);
-  else if (name === 'cornice') add(seg(p, 0.08, 0.15), 0, 1.9, 0.5);
-  else if (name === 'entablature') add(seg(p, 0.1, 0.18), 0, 1.2, 0);
-  else if (name.startsWith('column_f')) {
-    const d = Math.abs(rest.x) > 1 ? 0.012 : 0;
-    add(seg(p, 0.15 + d, 0.24 + d), sx * (1.1 + Math.abs(rest.x) * 1.1), 0.1, 0.2, 0, sx * 0.25);
-  } else if (name.startsWith('column_b')) add(seg(p, 0.17, 0.26), rest.x * 0.7, 0.1, -1.4);
-  else if (name.startsWith('wall_') || name === 'damaged_stone') {
-    const [r, k] = part.cell;
-    const d = (r * 3 + k) * 0.007;
-    add(seg(p, 0.2 + d, 0.29 + d), (k - 1) * 0.7, (r - 1.5) * 0.4, -1.9);
-  } else if (name === 'podium') add(seg(p, 0.24, 0.32), 0, -1.3, -0.3);
-  if (name === 'podium') add(seg(p, 0.5, 0.6), 0, -2, 0); // out of the close-ups
-
-  // IV · the column comes apart: capital, shaft drums, base
-  if (name.startsWith('hero_')) {
-    const t = seg(p, 0.44, 0.51);
-    if (name === 'hero_capital') add(t, 0, 0.75, 0, 0, 0.3);
-    else if (name === 'hero_drum_3') add(t, 0, 0.45, 0, 0, -0.2);
-    else if (name === 'hero_drum_2') add(t, 0, 0.2, 0, 0, 0.15);
-    else if (name === 'hero_drum_1') add(t, 0, -0.02, 0, 0, -0.08);
-    else if (name === 'hero_base') add(t, 0, -0.35, 0, 0, -0.1);
+  if (!name.startsWith('hero_')) {
+    // II · the building swipes back into the dark as it burns
+    add(seg(p, 0.2, 0.4), 0, -0.25, -2.4);
+    return;
   }
-
-  // V · the damaged stone is drawn out; everything else recedes
-  if (name === 'damaged_stone') {
-    const t = seg(p, 0.52, 0.62);
-    // from its exploded slot to the inspection point, along a gentle arc
-    const fx = rest.x + out[0], fy = rest.y + out[1], fz = rest.z + out[2];
-    out[0] += (STONE_AT.x - fx) * t;
-    out[1] += (STONE_AT.y - fy) * t + Math.sin(Math.PI * t) * 0.25;
-    out[2] += (STONE_AT.z - fz) * t;
-    add(t, 0, 0, 0, 0.1, -0.75, 0.04);
-  } else {
-    add(seg(p, 0.52, 0.64), -0.8, -0.2, -3.2);
+  // II · drawn out of the colonnade: up off its seat, forward, down again
+  const pull = seg(p, 0.08, 0.22);
+  add(pull, 0, 0, HERO_OUT - HERO_Z);
+  out[1] += Math.sin(Math.PI * pull) * 0.16;
+  // IV · the column divides
+  const t = seg(p, 0.42, 0.5);
+  const isCap = name === 'hero_capital_core' || name.startsWith('hero_shard_');
+  if (isCap) add(t, 0, CAP_UP, 0, 0, 0.35);
+  else {
+    const [dy, ry] = DIVIDE[name] || [0, 0];
+    add(t, 0, dy, 0, 0, ry);
+    add(seg(p, 0.5, 0.6), 0, -2.2, -2.6); // the rest falls away from the close-up
+  }
+  // V · the capital breaks while we look at it
+  if (name.startsWith('hero_shard_')) {
+    const b = seg(p, 0.565, 0.66);
+    const tremor = seg(p, 0.54, 0.57) * (1 - b) * Math.sin(p * 900 + part.k * 3) * 0.0035;
+    const [dx, dy, dz] = part.dir;
+    add(b, dx * 0.19, dy * 0.12 - 0.05, dz * 0.19, part.spin[0], part.spin[1], part.spin[2]);
+    out[0] += tremor; out[1] += tremor * 0.6;
   }
 }
 
@@ -349,12 +365,12 @@ export async function initScene(canvas, { reducedMotion = false, rich = true, wi
 
   const hemi = new HemisphereLight(0xfff6ec, 0x3a0c09, 1.25);
   const key = new DirectionalLight(0xfff0dc, KEY);
-  key.position.set(-4.5, 6, 4);
-  key.target.position.set(0, 1.6, 0);
+  key.position.set(-5, 7, 3.5);
+  key.target.position.set(0, 1.2, -1.6);
   key.castShadow = true;
   key.shadow.mapSize.setScalar(rich ? 2048 : 1024);
   key.shadow.radius = 3;
-  Object.assign(key.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 0.5, far: 22 });
+  Object.assign(key.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 0.5, far: 30 });
   key.shadow.bias = -0.0004;
   key.shadow.normalBias = 0.025;
   const rim = new DirectionalLight(0xc4d0ff, 1.5);
@@ -367,28 +383,73 @@ export async function initScene(canvas, { reducedMotion = false, rich = true, wi
   const temple = new Group();
   tScene.add(temple);
   const parts = [];
-  const templeGltf = withTemple
-    ? await loader.loadAsync(TEMPLE_URL, (e) => { if (onProgress && e.total) onProgress(e.loaded / e.total); })
-    : null;
+  const building = []; // everything but the hero column
+  const dissolve = { value: 0 };
+  const still = { value: 0 }; // the hero column burns only at the very end (VI)
+  const [templeGltf, tex] = withTemple
+    ? await Promise.all([
+      loader.loadAsync(TEMPLE_URL, (e) => { if (onProgress && e.total) onProgress(e.loaded / e.total); }),
+      new TextureLoader().loadAsync(TEX_URL(rich)),
+    ])
+    : [null, null];
+  if (tex) {
+    tex.flipY = false;
+    tex.colorSpace = SRGBColorSpace;
+    tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  }
   templeGltf?.scene.updateMatrixWorld(true);
   let seed = 0;
   templeGltf?.scene.traverse((o) => {
     if (!o.isMesh) return;
     const name = o.name; // node names come straight from the Blender assembly
-    const { geometry, centre } = bake(o, 10);
-    // Boxy pieces read cleaner with flat facets than with decimated smooth normals.
-    const flat = name === 'podium' || name === 'roof' || name.startsWith('wall_');
-    const mesh = new Mesh(geometry, templeMarble((seed += 3.7), flat));
+    const { geometry, centre } = bake(o, S);
+    const hero = name.startsWith('hero_');
+    const textured = name !== 'main_marble' && name !== 'cella';
+    const mat = templeStone({
+      map: textured ? tex : null, seed: (seed += 3.7), flat: name === 'cella', veins: !textured,
+      double: name.startsWith('hero_shard_') || name === 'hero_capital_core', dissolve: hero ? still : dissolve,
+    });
+    if (name === 'side_column') {
+      // The colonnade down both long sides: one column, instanced.
+      const ys = [];
+      for (let y = -0.0577 + 0.068; y < 0.6; y += 0.068) ys.push(y);
+      const im = new InstancedMesh(geometry, mat, ys.length * 2);
+      const d = new Object3D();
+      let i = 0;
+      for (const x of [-0.1735, 0.1735]) for (const y of ys) {
+        d.position.set(x * S, centre.y, -y * S);
+        d.updateMatrix();
+        im.setMatrixAt(i++, d.matrix);
+      }
+      im.castShadow = im.receiveShadow = true;
+      temple.add(im);
+      building.push(im);
+      parts.push({ name, mesh: im, rest: new Vector3(), instanced: true });
+      return;
+    }
+    const mesh = new Mesh(geometry, mat);
     mesh.position.copy(centre);
     mesh.castShadow = mesh.receiveShadow = true;
     temple.add(mesh);
     const part = { name, mesh, rest: centre.clone() };
-    const m = /^wall_(\d)(\d)$/.exec(name);
-    if (m) part.cell = [+m[1], +m[2]];
-    if (name === 'damaged_stone') part.cell = [1, 1];
+    if (!hero) building.push(mesh);
     parts.push(part);
   });
   if (withTemple && !parts.length) throw new Error('No temple parts');
+  // Shards fly out from the middle of the capital, each with its own tumble.
+  const capCentre = new Vector3();
+  const shards = parts.filter((q) => q.name.startsWith('hero_shard_'));
+  shards.forEach((q) => capCentre.add(q.rest));
+  if (shards.length) capCentre.divideScalar(shards.length);
+  shards.forEach((q, k) => {
+    const d = q.rest.clone().sub(capCentre);
+    d.y = Math.max(d.y, 0) * 2 + 0.25;
+    d.normalize();
+    q.k = k;
+    q.dir = [d.x, d.y, d.z];
+    const r = (n) => Math.sin(k * 12.9898 + n * 78.233) * 0.5;
+    q.spin = [r(1) * 0.9, r(2) * 1.2, r(3) * 0.9];
+  });
 
   // ── Bust scene ────────────────────────────────────────
   const scene = new Scene();
@@ -401,7 +462,7 @@ export async function initScene(canvas, { reducedMotion = false, rich = true, wi
     uAir: { value: new Vector3(0x4a / 255, 0x15 / 255, 0x12 / 255) },
     uLight: { value: 0 },
   };
-  const bustMaterial = new ShaderMaterial({ uniforms, vertexShader: bustVertex, fragmentShader: bustFragment, side: DoubleSide });
+  const bustMaterial = new ShaderMaterial({ uniforms, vertexShader: bustVertex, fragmentShader: bustFragment, side: DoubleSide, transparent: true });
   let bustReady = false;
   // The bust is only needed from the second half of the prologue: load it after the temple.
   const idle = () => new Promise((r) => ('requestIdleCallback' in window ? requestIdleCallback(r, { timeout: 1500 }) : setTimeout(r, 300)));
@@ -514,24 +575,39 @@ export async function initScene(canvas, { reducedMotion = false, rich = true, wi
 
   function updateTemple(p) {
     for (const part of parts) {
+      if (part.instanced) {
+        choreograph(part, p, off);
+        part.mesh.position.set(off[0], off[1], off[2]);
+        continue;
+      }
       choreograph(part, p, off);
       part.mesh.position.set(part.rest.x + off[0], part.rest.y + off[1], part.rest.z + off[2]);
       part.mesh.rotation.set(off[3], off[4], off[5]);
+    }
+    // II · the royal vanish: the building burns away in gold, back to front
+    const burn = clamp01((p - 0.165) / 0.2); // linear: the burn front advances at an even pace
+    dissolve.value = burn;
+    // VI · the broken capital goes the same way, in gold, before the bust rises
+    // (its burn values sit low, so the useful range of uDissolve is 0.42..0.74)
+    still.value = p < 0.64 ? 0 : 0.42 + 0.32 * seg(p, 0.64, 0.71);
+    for (const m of building) {
+      m.visible = burn < 0.999;
+      m.castShadow = burn < 0.35;
     }
     const [tx, ty, tz, r, yaw, pitch] = CAMERA(p);
     const dist = r / fitSin;
     camTarget.set(tx, ty, tz);
     tCam.position.set(tx + dist * Math.sin(yaw) * Math.cos(pitch), ty + dist * Math.sin(pitch), tz + dist * Math.cos(yaw) * Math.cos(pitch));
     tCam.lookAt(camTarget);
-    // VI · the temple withdraws into the atmosphere; the light goes with it.
-    // Thicker air for close-ups so the background recedes; then the temple
+    // Thicker air for close-ups so the background recedes; then the column
     // withdraws into it entirely (VI).
-    const close = seg(p, 0.3, 0.38) * 0.07 + seg(p, 0.52, 0.6) * 0.06;
+    const close = seg(p, 0.28, 0.36) * 0.06 + seg(p, 0.52, 0.6) * 0.05;
     const away = seg(p, 0.64, 0.73);
     // Scaled by the framing distance so narrow (portrait) screens are not foggier.
-    fog.density = (0.035 + close + away * away * 1.2) * (fitSin / 0.276);
+    fog.density = (0.03 + close + away * away * 1.2) * (fitSin / 0.276);
     key.intensity = KEY * (1 - away * 0.7);
-    dust.material.uniforms.uAmount.value = 1 - away;
+    // Gold motes thicken while the building burns.
+    dust.material.uniforms.uAmount.value = (1 + Math.sin(Math.PI * burn) * 2.2) * (1 - away);
   }
 
   renderer.setAnimationLoop(() => {

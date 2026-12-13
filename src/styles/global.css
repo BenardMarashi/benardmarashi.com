@@ -183,6 +183,18 @@ main { position: relative; }
 .loading span { display: block; height: 100%; background: var(--gold); transform-origin: left; transform: scaleX(var(--load, 0)); transition: transform .3s; }
 .is-loading .loading { opacity: 1; }
 
+/* ── Opening: one gold line on a darker red, then the royal vanish ─ */
+.opening {
+  position: fixed; inset: 0; z-index: 45; display: grid; place-items: center;
+  background: #240907; transition: background-color 1.2s var(--ease), opacity 1s var(--ease);
+  pointer-events: none;
+}
+.opening canvas { display: block; max-width: 96vw; height: auto; }
+.opening-out .opening { background-color: color-mix(in srgb, #240907 0%, transparent); }
+.opening-done .opening { opacity: 0; }
+.no-js .opening, html:not(.js) .opening { display: none; }
+.is-opening, .is-opening body { overflow: hidden; }
+
 /* ── Prologue ─────────────────────────────────────────── */
 /* A long scroll; its pinned layer carries the statements and the name. */
 .prologue { position: relative; height: 1300lvh; pointer-events: none; }
