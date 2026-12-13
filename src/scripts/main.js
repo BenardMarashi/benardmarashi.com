@@ -172,11 +172,11 @@ ROOMS.forEach((room, i) => {
 
 // ── Bust choreography: each section has a pose ─────────
 const POSES = {
-  // The bust alternates sides, opposite the text.
+  // The bust stays on the right, the text on the left; only the turn of the head changes.
   desktop: {
     hero: { x: 0, y: -0.05, rotY: 0, rotX: 0, scale: 1 },
     philosophy: { x: 0.38, y: 0, rotY: -0.6, rotX: 0.05, scale: 0.95 },
-    services: { x: -0.4, y: -0.05, rotY: 0.65, rotX: -0.04, scale: 0.88 },
+    services: { x: 0.4, y: -0.05, rotY: -0.25, rotX: -0.04, scale: 0.88 },
     work: { x: 0.42, y: -0.05, rotY: -0.45, rotX: -0.02, scale: 0.9 },
     contact: { x: 0.46, y: -0.05, rotY: -0.5, rotX: -0.06, scale: 0.88 },
   },
@@ -257,38 +257,6 @@ gsap.matchMedia().add({ desktop: '(min-width: 900px)', mobile: '(max-width: 899p
   });
   return () => window.removeEventListener('resize', refit);
 });
-
-// ── Desktop: text never runs over the bust ─────────────
-// While the last room's text passes as the bust changes sides, the bust steps
-// back into the dark and returns once the text has gone by. Phones need none of
-// this: there the bust has its own alcove that the text slides under.
-{
-  const texts = Array.from(document.querySelectorAll('[data-reveal], .footer'));
-  const wide = matchMedia('(min-width: 900px)');
-  let shown = 1, last = -1;
-  gsap.ticker.add(() => {
-    if (!wide.matches) {
-      if (last !== '1') { stageEl.style.opacity = ''; last = '1'; shown = 1; }
-      return;
-    }
-    const w = innerWidth, h = innerHeight;
-    const cx = w * (0.5 + 0.5 * BUST_X * stage.x), cy = h * (0.51 - 0.52 * stage.y);
-    const bw = BUST_W * h * stage.scale, bh = 0.68 * h * stage.scale;
-    const bx0 = cx - bw * 0.44, bx1 = cx + bw * 0.44, by0 = cy - bh * 0.46, by1 = cy + bh * 0.5;
-    let cover = 0;
-    for (const el of texts) {
-      const r = el.getBoundingClientRect();
-      if (r.bottom < by0 || r.top > by1 || r.right < bx0 || r.left > bx1) continue;
-      cover += (Math.min(r.right, bx1) - Math.max(r.left, bx0)) * (Math.min(r.bottom, by1) - Math.max(r.top, by0));
-    }
-    // Never half-visible behind text: the bust is either fully there or gone.
-    const target = cover > (bx1 - bx0) * (by1 - by0) * 0.005 ? 0 : 1;
-    shown += (target - shown) * (reduced ? 1 : 0.2);
-    if (Math.abs(target - shown) < 0.01) shown = target;
-    const o = shown.toFixed(3);
-    if (o !== last) { stageEl.style.opacity = o; last = o; }
-  });
-}
 
 // ── Spotlight: the light pool on the wall follows the bust ──
 {
