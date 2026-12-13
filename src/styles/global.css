@@ -120,7 +120,7 @@ cite { font-style: normal; }
 /* ── Nav ──────────────────────────────────────────────── */
 .nav {
   position: fixed; inset: 0 0 auto; z-index: 20;
-  display: flex; justify-content: space-between; align-items: baseline;
+  display: flex; justify-content: space-between; align-items: center;
   padding: calc(env(safe-area-inset-top) + 1.2rem) var(--pad) 1rem;
 }
 .nav::before {
@@ -128,7 +128,10 @@ cite { font-style: normal; }
   background: linear-gradient(var(--wall) 35%, color-mix(in srgb, var(--wall) 0%, transparent));
 }
 .mono { font-family: var(--serif); font-size: 1.5rem; letter-spacing: .04em; line-height: 1; }
-.mono span { display: inline-block; margin-left: .06em; opacity: .55; }
+/* The signature mark: gold on an oxblood tile. */
+.mono { display: block; }
+.mono img { display: block; width: 44px; height: 44px; border-radius: 9px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 28%, transparent), 0 6px 18px -8px rgb(0 0 0 / .6); transition: box-shadow .4s var(--ease); }
+.mono:hover img { box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 60%, transparent), 0 6px 18px -8px rgb(0 0 0 / .6); }
 .nav nav { display: flex; gap: clamp(1.1rem, 2.8vw, 2.6rem); }
 .nav nav a {
   display: flex; align-items: baseline; gap: .5rem; padding: .35rem 0;
