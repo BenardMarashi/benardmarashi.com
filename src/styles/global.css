@@ -130,7 +130,7 @@ cite { font-style: normal; }
 .mono { font-family: var(--serif); font-size: 1.5rem; letter-spacing: .04em; line-height: 1; }
 /* The signature mark, in gold, on its own. */
 .mono { display: block; }
-.mono img { display: block; width: 58px; height: auto; transition: opacity .4s var(--ease), filter .4s var(--ease); }
+.mono img { display: block; width: 72px; height: auto; transition: opacity .4s var(--ease), filter .4s var(--ease); }
 .mono:hover img { filter: brightness(1.15); }
 .nav nav { display: flex; gap: clamp(1.1rem, 2.8vw, 2.6rem); }
 .nav nav a {
