@@ -192,14 +192,41 @@ const POSES = {
 // The page opens on Philosophy (the hero pose belonged to the prologue).
 const ORDER = ['philosophy', 'services', 'work', 'contact'];
 
+// Where the bust lands on screen, measured from the renders: its silhouette is
+// BUST_W × viewport height × scale wide, centred at x × BUST_X in NDC.
+const BUST_W = 0.795, BUST_X = 1.17;
+
+// Desktop: keep the bust clear of the room's text column. Slide it away from the
+// text first; only if the window is too narrow, make it smaller.
+function clearPose(name, pose) {
+  const body = document.querySelector(`[data-room="${name}"] .room-body`);
+  if (!body) return pose;
+  const r = body.getBoundingClientRect();
+  const w = innerWidth, h = innerHeight, gap = Math.max(28, w * 0.03), edge = w * 0.015;
+  const right = pose.x >= 0; // the bust stands on the side opposite the text
+  let scale = pose.scale;
+  let half = (BUST_W * h * scale) / 2;
+  let c = w * (0.5 + 0.5 * BUST_X * pose.x);
+  const near = right ? r.right + gap : r.left - gap; // the text's edge, plus air
+  const far = right ? w - edge : edge;                // the window's edge
+  const room = Math.abs(far - near);
+  if (BUST_W * h * scale > room) { scale = Math.max(0.45, room / (BUST_W * h)); half = (BUST_W * h * scale) / 2; }
+  c = right ? Math.min(Math.max(c, near + half), far - half) : Math.max(Math.min(c, near - half), far + half);
+  return { ...pose, x: (c / w - 0.5) * 2 / BUST_X, scale };
+}
+
 gsap.matchMedia().add({ desktop: '(min-width: 900px)', mobile: '(max-width: 899px)' }, (ctx) => {
-  const poses = ctx.conditions.desktop ? POSES.desktop : POSES.mobile;
+  const desktop = ctx.conditions.desktop;
+  const poses = desktop ? POSES.desktop : POSES.mobile;
+  const pose = (name) => (desktop ? clearPose(name, poses[name]) : poses[name]);
   const go = (name) => {
     stage.room = name;
-    return gsap.to(stage, { ...poses[name], duration: reduced ? 0.01 : 1.6, ease: 'power3.inOut', overwrite: 'auto' });
+    return gsap.to(stage, { ...pose(name), duration: reduced ? 0.01 : 1.6, ease: 'power3.inOut', overwrite: 'auto' });
   };
   stage.room = ORDER[0];
-  gsap.set(stage, poses[ORDER[0]]);
+  gsap.set(stage, pose(ORDER[0]));
+  const refit = () => gsap.set(stage, pose(stage.room));
+  window.addEventListener('resize', refit, { passive: true });
   ORDER.slice(1).forEach((name, i) => {
     ScrollTrigger.create({
       trigger: `[data-room="${name}"]`,
@@ -208,7 +235,44 @@ gsap.matchMedia().add({ desktop: '(min-width: 900px)', mobile: '(max-width: 899p
       onLeaveBack: () => go(ORDER[i]),
     });
   });
+  return () => window.removeEventListener('resize', refit);
 });
+
+// ── Text never runs over the bust ──────────────────────
+// Wherever a line of text crosses the bust (on phones the text scrolls over it;
+// on desktop the text of the last room passes while the bust changes sides),
+// the bust steps back into the dark and returns once the text has gone by.
+{
+  const stageEl = document.querySelector('.stage');
+  const texts = Array.from(document.querySelectorAll('[data-reveal], .footer'));
+  const wide = matchMedia('(min-width: 900px)');
+  let shown = 1, last = -1;
+  gsap.ticker.add(() => {
+    const w = innerWidth, h = innerHeight;
+    let bx0, bx1, by0, by1;
+    if (wide.matches) {
+      const cx = w * (0.5 + 0.5 * BUST_X * stage.x), cy = h * (0.51 - 0.52 * stage.y);
+      const bw = BUST_W * h * stage.scale, bh = 0.68 * h * stage.scale;
+      bx0 = cx - bw * 0.44; bx1 = cx + bw * 0.44; by0 = cy - bh * 0.46; by1 = cy + bh * 0.5;
+    } else {
+      // Phones: the bust holds the top of the screen (measured: 14–41 % of the height).
+      const bw = 0.92 * w * stage.scale;
+      bx0 = w / 2 - bw * 0.44; bx1 = w / 2 + bw * 0.44; by0 = h * 0.13; by1 = h * 0.42;
+    }
+    let cover = 0;
+    for (const el of texts) {
+      const r = el.getBoundingClientRect();
+      if (r.bottom < by0 || r.top > by1 || r.right < bx0 || r.left > bx1) continue;
+      cover += (Math.min(r.right, bx1) - Math.max(r.left, bx0)) * (Math.min(r.bottom, by1) - Math.max(r.top, by0));
+    }
+    // Never half-visible behind text: the bust is either fully there or gone.
+    const target = cover > (bx1 - bx0) * (by1 - by0) * 0.005 ? 0 : 1;
+    shown += (target - shown) * (reduced ? 1 : 0.2);
+    if (Math.abs(target - shown) < 0.01) shown = target;
+    const o = shown.toFixed(3);
+    if (o !== last) { stageEl.style.opacity = o; last = o; }
+  });
+}
 
 // ── Spotlight: the light pool on the wall follows the bust ──
 {
