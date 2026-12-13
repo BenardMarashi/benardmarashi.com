@@ -24,7 +24,9 @@ function hasWebGL() {
 }
 const webgl = hasWebGL();
 // The prologue is a still when motion is unwelcome or 3D is unavailable.
-let staticIntro = reduced || !webgl;
+// The temple prologue is switched off: always the still path, no temple is loaded.
+// (Was: let staticIntro = reduced || !webgl;)
+let staticIntro = true;
 if (!webgl) root.classList.add('no-webgl');
 if (staticIntro) root.classList.add('static-intro');
 stage.staticIntro = staticIntro;
@@ -124,14 +126,10 @@ if (!staticIntro) {
   root.classList.add('in-prologue');
   gsap.matchMedia().add({ desktop: '(min-width: 900px)', mobile: '(max-width: 899px)' }, (ctx) => buildPrologue(ctx.conditions.desktop));
 } else {
-  // A still: everything is shown, the bust appears with the name.
+  // No prologue: the bust is in the room from the start.
   stage.p = 1;
-  ScrollTrigger.create({
-    trigger: '[data-ident]',
-    start: 'top 70%',
-    onEnter: () => { stage.bustOn = 1; root.classList.add('bust-on'); },
-    onLeaveBack: () => { stage.bustOn = 0; root.classList.remove('bust-on'); },
-  });
+  stage.bustOn = 1;
+  root.classList.add('bust-on');
 }
 
 // ── Sections: each repaints the walls ──────────────────
@@ -191,7 +189,8 @@ const POSES = {
     contact: { x: 0, y: 1.5, rotY: 0, rotX: 0, scale: 0.74 },
   },
 };
-const ORDER = ['hero', 'philosophy', 'services', 'work', 'contact'];
+// The page opens on Philosophy (the hero pose belonged to the prologue).
+const ORDER = ['philosophy', 'services', 'work', 'contact'];
 
 gsap.matchMedia().add({ desktop: '(min-width: 900px)', mobile: '(max-width: 899px)' }, (ctx) => {
   const poses = ctx.conditions.desktop ? POSES.desktop : POSES.mobile;
@@ -199,7 +198,8 @@ gsap.matchMedia().add({ desktop: '(min-width: 900px)', mobile: '(max-width: 899p
     stage.room = name;
     return gsap.to(stage, { ...poses[name], duration: reduced ? 0.01 : 1.6, ease: 'power3.inOut', overwrite: 'auto' });
   };
-  gsap.set(stage, poses.hero);
+  stage.room = ORDER[0];
+  gsap.set(stage, poses[ORDER[0]]);
   ORDER.slice(1).forEach((name, i) => {
     ScrollTrigger.create({
       trigger: `[data-room="${name}"]`,

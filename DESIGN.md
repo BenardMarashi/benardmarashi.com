@@ -22,6 +22,8 @@ typography:
 # Design
 
 ## World
+**Current state (2026-12-13): the temple is switched off.** The page opens on room I (Philosophy) with the marble bust; the rooms are numbered I–IV in Roman numerals. The prologue below is kept in the code, commented out, and the second temple story is in `parked/`.
+
 A museum installation after hours. A white marble Roman temple stands alone on a deep burgundy wall under one warm key light. Scrolling takes it apart in a controlled order, the way a conservator would, until one damaged stone is left in the light. Then the marble bust of Benard rises out of the same air, and the name is painted on the wall behind it.
 
 ## The prologue (scroll-scrubbed, reversible)

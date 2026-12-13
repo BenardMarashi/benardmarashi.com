@@ -2,13 +2,15 @@
 import '../styles/global.css';
 import { site } from '../data/site.js';
 
-const [prologue, ...rooms] = site.rooms;
+// The temple prologue is switched off: the rooms are the whole page.
+const rooms = site.rooms;
+const [first] = rooms;
 const room = Object.fromEntries(site.rooms.map((r) => [r.id, r]));
 const year = new Date().getFullYear();
 ---
 
 <!doctype html>
-<html lang="en" style={`--wall:${prologue.wall};--ink:${prologue.ink}`}>
+<html lang="en" style={`--wall:${first.wall};--ink:${first.ink}`}>
 	<head>
 		<meta charset="utf-8" />
 		<script is:inline>
@@ -18,14 +20,14 @@ const year = new Date().getFullYear();
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 		<title>{site.name}, {site.role}</title>
 		<meta name="description" content={site.description} />
-		<meta name="theme-color" content={prologue.wall} />
+		<meta name="theme-color" content={first.wall} />
 		<link rel="canonical" href={site.url} />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<meta property="og:type" content="website" />
 		<meta property="og:title" content={`${site.name}, ${site.role}`} />
 		<meta property="og:description" content={site.description} />
 		<meta property="og:url" content={site.url} />
-		<link rel="preload" href="/models/temple.glb" as="fetch" type="model/gltf-binary" crossorigin media="(prefers-reduced-motion: no-preference)" />
+		{/* Temple switched off: <link rel="preload" href="/models/temple.glb" as="fetch" type="model/gltf-binary" crossorigin media="(prefers-reduced-motion: no-preference)" /> */}
 	</head>
 	<body>
 		<div class="wall" aria-hidden="true"></div>
@@ -41,10 +43,10 @@ const year = new Date().getFullYear();
 		<div class="opening" data-text={site.intro.opening} aria-hidden="true"><canvas></canvas></div>
 		*/}
 
-		<a class="skip" href="#philosophy">Skip the introduction</a>
+		{/* Temple switched off: <a class="skip" href="#philosophy">Skip the introduction</a> */}
 
 		<header class="nav">
-			<a href="#top" class="mono" aria-label={`${site.name}, back to the beginning`}>B<span>M</span></a>
+			<a href="#philosophy" class="mono" aria-label={`${site.name}, back to the beginning`}>B<span>M</span></a>
 			<nav aria-label="Sections">
 				{
 					rooms.map((r) => (
@@ -58,12 +60,16 @@ const year = new Date().getFullYear();
 		</header>
 
 		<p class="room-sign" aria-hidden="true">
-			<span class="room-sign-num" data-sign-num>{prologue.numeral}</span>
-			<span class="room-sign-name" data-sign-name>{prologue.name}</span>
+			<span class="room-sign-num" data-sign-num>{first.numeral}</span>
+			<span class="room-sign-name" data-sign-name>{first.name}</span>
 		</p>
 
-		<main>
-			<!-- The prologue: one long scroll, scrubbed by main.js and scene.js. -->
+		<main id="top">
+			<h1 class="visually-hidden">{site.name}: {site.role}, {site.location}</h1>
+
+			{/* The temple prologue is switched off for now (the 3D temple, the statements, the motto
+			   and the name reveal). To restore: un-comment this section, the prologue entry in
+			   site.js rooms, the preload and skip link above, and staticIntro in main.js.
 			<section class="prologue" id="top" data-room="top" aria-labelledby="name-title">
 				<div class="prologue-pin">
 					<img class="prologue-still" src="/temple-still.webp" alt={site.intro.stillAlt} width="946" height="924" decoding="async" />
@@ -85,6 +91,7 @@ const year = new Date().getFullYear();
 					<div class="cue" data-cue aria-hidden="true"><i></i></div>
 				</div>
 			</section>
+			*/}
 
 			<section class="room" id="philosophy" data-room="philosophy" aria-labelledby="philosophy-title">
 				<div class="room-body room-body--left">
@@ -160,7 +167,7 @@ const year = new Date().getFullYear();
 				</div>
 				<footer class="footer">
 					<span>Benard made this. © {year}</span>
-					<a href="#top">Back to the beginning</a>
+					<a href="#top">Back to the top</a>
 				</footer>
 			</section>
 		</main>
