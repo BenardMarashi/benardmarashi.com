@@ -15,6 +15,10 @@ Then un-comment the opening in `src/scripts/main.js` (import and the `playOpenin
 block) and the `.opening` element in `src/pages/index.astro`. `src/scripts/opening.js`,
 the `.opening` CSS and `site.intro.opening` were left in place.
 
-Work in progress that is not in git: `.work/tf/build4.py` (the seam audit of the main
-building: mirrored back, side architrave, floor, cella, clean podium/entablature
-prisms and roof).
+`temple-full.glb` was rebuilt after parking (from `.work/tf/build4.py`, not in git) with
+every join audited: the back is the front portico mirrored, the side colonnades sit on
+the stylobate and meet a side architrave, the flanks are one six-step crepidoma that
+turns the front and back stair corners, the roof is one smooth section running up to
+both pediments (the porticoes' torn roof faces removed), the pediment rakes are capped,
+and the floor stops at the top step. `scene-temple-full.js` matches it (eight side
+columns per flank at 0.0728 spacing; the built pieces use veined marble).

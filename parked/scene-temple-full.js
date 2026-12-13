@@ -410,19 +410,22 @@ export async function initScene(canvas, { reducedMotion = false, rich = true, wi
     const name = o.name; // node names come straight from the Blender assembly
     const { geometry, centre } = bake(o, S);
     const hero = name.startsWith('hero_');
-    const textured = name !== 'main_marble' && name !== 'cella';
+    // Built pieces (the lengthened middle, roof, copings, floor, cella) carry no UVs: veined marble.
+    const plain = ['main_marble', 'back_marble', 'cella', 'floor', 'side_architrave', 'mid_podium', 'mid_upper', 'roof', 'coping_front', 'coping_back'];
+    const textured = !plain.includes(name);
+    const boxy = ['cella', 'floor', 'side_architrave', 'mid_podium', 'coping_front', 'coping_back'].includes(name);
     const mat = templeStone({
-      map: textured ? tex : null, seed: (seed += 3.7), flat: name === 'cella', veins: !textured,
+      map: textured ? tex : null, seed: (seed += 3.7), flat: boxy, veins: !textured,
       double: name.startsWith('hero_shard_') || name === 'hero_capital_core', dissolve: hero ? still : dissolve,
     });
     if (name === 'side_column') {
       // The colonnade down both long sides: one column, instanced.
       const ys = [];
-      for (let y = -0.0577 + 0.068; y < 0.6; y += 0.068) ys.push(y);
+      for (let k = 1; k <= 8; k++) ys.push(-0.0577 + k * 0.0728222); // eight bays between the porticoes
       const im = new InstancedMesh(geometry, mat, ys.length * 2);
       const d = new Object3D();
       let i = 0;
-      for (const x of [-0.1735, 0.1735]) for (const y of ys) {
+      for (const x of [-0.1732, 0.1732]) for (const y of ys) {
         d.position.set(x * S, centre.y, -y * S);
         d.updateMatrix();
         im.setMatrixAt(i++, d.matrix);
