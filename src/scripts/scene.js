@@ -376,6 +376,8 @@ export async function initScene(canvas, { reducedMotion = false, rich = true, wi
     if (!o.isMesh) return;
     const name = o.name; // node names come straight from the Blender assembly
     const { geometry, centre } = bake(o, 10);
+    // The source roof floats 3.3 mm (model units) above the entablature; seat it.
+    if (name === 'roof') centre.y -= 0.0033 * 10;
     // Boxy pieces read cleaner with flat facets than with decimated smooth normals.
     const flat = name === 'podium' || name === 'roof' || name.startsWith('wall_');
     const mesh = new Mesh(geometry, templeMarble((seed += 3.7), flat));
