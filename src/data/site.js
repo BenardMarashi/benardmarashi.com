@@ -22,13 +22,13 @@ export const site = {
   },
 
   // The sections after the prologue, in reading order.
-  // `wall` and `ink` set each section's colours; all stay in the burgundy family.
+  // `wall` and `ink` set each section's colours: every room is the same royal red.
   rooms: [
     // The temple prologue is switched off; the page opens on room I.
     // { id: 'top', numeral: '', name: 'Prologue', wall: '#4a1512', ink: '#f1e9dc' },
-    { id: 'philosophy', numeral: 'I', name: 'Philosophy', wall: '#3f120f', ink: '#f1e9dc' },
-    { id: 'services', numeral: 'II', name: 'What I do', wall: '#36100e', ink: '#f1e9dc' },
-    { id: 'work', numeral: 'III', name: 'Selected work', wall: '#2d0e0c', ink: '#f1e9dc' },
+    { id: 'philosophy', numeral: 'I', name: 'Philosophy', wall: '#4a1512', ink: '#f1e9dc' },
+    { id: 'services', numeral: 'II', name: 'What I do', wall: '#4a1512', ink: '#f1e9dc' },
+    { id: 'work', numeral: 'III', name: 'Selected work', wall: '#4a1512', ink: '#f1e9dc' },
     { id: 'contact', numeral: 'IV', name: 'Contact', wall: '#4a1512', ink: '#f1e9dc' },
   ],
 

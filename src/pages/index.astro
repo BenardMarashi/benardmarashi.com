@@ -22,8 +22,7 @@ const year = new Date().getFullYear();
 		<meta name="description" content={site.description} />
 		<meta name="theme-color" content={first.wall} />
 		<link rel="canonical" href={site.url} />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		<link rel="icon" type="image/svg+xml" href="/favicon-signature.svg" />
 		<meta property="og:type" content="website" />
 		<meta property="og:title" content={`${site.name}, ${site.role}`} />
 		<meta property="og:description" content={site.description} />
@@ -49,7 +48,7 @@ const year = new Date().getFullYear();
 		{/* Temple switched off: <a class="skip" href="#philosophy">Skip the introduction</a> */}
 
 		<header class="nav">
-			<a href="#philosophy" class="mono" aria-label={`${site.name}, back to the beginning`}><img src="/logo.svg" alt="" width="72" height="62" /></a>
+			<a href="#philosophy" class="mono" aria-label={`${site.name}, back to the beginning`}><img src="/signature.svg" alt="" width="72" height="62" /></a>
 			<nav aria-label="Sections">
 				{
 					rooms.map((r) => (
