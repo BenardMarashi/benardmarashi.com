@@ -108,9 +108,6 @@ const year = new Date().getFullYear();
 								<li class="placard placard--exhibit" data-reveal>
 									<h3 class="placard-title">{b.title}</h3>
 									<p class="placard-text">{b.text}</p>
-									<ul class="placard-skills" aria-label={`${b.title} skills`}>
-										{b.skills.map((k) => <li>{k}</li>)}
-									</ul>
 									<p class="placard-inv">{b.inv}</p>
 								</li>
 							))

@@ -6,5 +6,7 @@ export const stage = {
   rotY: 0,     // head yaw in radians
   rotX: 0,     // head pitch in radians
   scale: 1,
+  room: 'hero', // the room on screen
+  spinHover: false, // pointer is over the bust where it can be turned
   pointer: { x: 0, y: 0, active: false },
 };

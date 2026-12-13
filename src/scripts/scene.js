@@ -189,14 +189,18 @@ function createTrail() {
 }
 
 export async function initScene(canvas, { reducedMotion = false } = {}) {
-  const isMobile = matchMedia('(max-width: 899px), (pointer: coarse)').matches;
   const renderer = new WebGLRenderer({
     canvas,
     alpha: true,
-    antialias: window.devicePixelRatio < 2,
+    // Smooth edges on every screen; multisampling is cheap on phone GPUs.
+    antialias: true,
     powerPreference: 'high-performance',
   });
-  let dpr = Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2);
+  // Sharp by default (up to 2x), never below 1.5x on high-density screens.
+  const dprMax = Math.min(window.devicePixelRatio, 2);
+  const dprMin = Math.min(dprMax, window.devicePixelRatio >= 2 ? 1.5 : 1);
+  let dpr = dprMax;
+  let slow = 0, fast = 0;
   renderer.setPixelRatio(dpr);
   renderer.setClearColor(0x000000, 0);
   // If the browser drops the GL context (iOS does under memory pressure),
@@ -270,10 +274,55 @@ export async function initScene(canvas, { reducedMotion = false } = {}) {
   window.addEventListener('pointermove', onMove, { passive: true });
   window.addEventListener('pointerdown', onMove, { passive: true });
   window.addEventListener('pointerup', () => trail.lift(), { passive: true });
+
+  // ── Turning the bust by hand (last room only) ─────────
+  // Horizontal drags spin it around its vertical axis; it keeps turning a
+  // little after release, and nothing else (height, tilt) responds.
+  const spin = { angle: 0, vel: 0, drag: null };
+  const cursorEl = document.querySelector('.cursor');
+  const headPx = new Vector3();
+  const overBust = (x, y) => {
+    if (stage.room !== 'contact') return false;
+    const r = canvas.getBoundingClientRect();
+    headPx.setFromMatrixPosition(pivot.matrixWorld).project(camera);
+    const cx = r.left + (headPx.x * 0.5 + 0.5) * r.width;
+    const cy = r.top + (0.5 - headPx.y * 0.5) * r.height;
+    const unit = r.height / (2 * Math.tan(MathUtils.degToRad(FOV / 2)) * camera.position.z);
+    const rx = 1.25 * cur.scale * unit, ry = 1.45 * cur.scale * unit;
+    return ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 1;
+  };
+  window.addEventListener('pointerdown', (e) => {
+    if (e.button > 0 || e.target.closest('a, button, input, textarea') || !overBust(e.clientX, e.clientY)) return;
+    spin.drag = { id: e.pointerId, x: e.clientX, t: performance.now() };
+    spin.vel = 0;
+    document.documentElement.classList.add('is-spinning');
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!spin.drag) {
+      const hover = e.pointerType === 'mouse' && overBust(e.clientX, e.clientY);
+      if (hover !== stage.spinHover) { stage.spinHover = hover; cursorEl?.classList.toggle('is-grab', hover); }
+      return;
+    }
+    if (e.pointerId !== spin.drag.id) return;
+    const now = performance.now();
+    const d = ((e.clientX - spin.drag.x) / Math.min(window.innerWidth, 900)) * Math.PI * 1.6;
+    spin.angle += d;
+    spin.vel = d / Math.max((now - spin.drag.t) / 1000, 1 / 120);
+    spin.drag.x = e.clientX;
+    spin.drag.t = now;
+  }, { passive: true });
+  const release = (e) => {
+    if (!spin.drag || e.pointerId !== spin.drag.id) return;
+    if (performance.now() - spin.drag.t > 80) spin.vel = 0; // held still before letting go
+    spin.drag = null;
+    document.documentElement.classList.remove('is-spinning');
+  };
+  window.addEventListener('pointerup', release, { passive: true });
+  window.addEventListener('pointercancel', release, { passive: true });
   document.documentElement.addEventListener('pointerleave', () => trail.lift());
 
   // ── Loop ──────────────────────────────────────────────
-  const cur = { x: stage.x, y: stage.y, rotY: stage.rotY, rotX: stage.rotX, scale: stage.scale, px: 0, py: 0 };
+  const cur = { x: stage.x, y: stage.y, rotY: stage.rotY, rotX: stage.rotX, scale: stage.scale, px: 0, py: 0, float: 1 };
   const headNdc = new Vector3();
   let prev = performance.now();
   let time = 0;
@@ -300,16 +349,30 @@ export async function initScene(canvas, { reducedMotion = false } = {}) {
     cur.rotY += (stage.rotY - cur.rotY) * ease;
     cur.rotX += (stage.rotX - cur.rotX) * ease;
     cur.scale += (stage.scale - cur.scale) * ease;
-    cur.px += (stage.pointer.x - cur.px) * pe;
-    cur.py += (stage.pointer.y - cur.py) * pe;
+    // In the last room the bust only turns: no pointer parallax, no bobbing.
+    const still = stage.room === 'contact';
+    cur.px += ((still ? 0 : stage.pointer.x) - cur.px) * pe;
+    cur.py += ((still ? 0 : stage.pointer.y) - cur.py) * pe;
+    cur.float += ((still || reducedMotion ? 0 : 1) - cur.float) * pe;
 
-    const idleFloat = reducedMotion ? 0 : Math.sin(time * 0.8) * 0.03;
+    if (!spin.drag) {
+      if (still) {
+        spin.vel *= Math.pow(0.04, dt); // inertia after a flick
+        spin.angle += spin.vel * dt;
+      } else {
+        // Leaving the room: settle back to the nearest full turn.
+        spin.vel = 0;
+        spin.angle = Math.atan2(Math.sin(spin.angle), Math.cos(spin.angle)) * Math.pow(0.02, dt);
+      }
+    }
+
+    const idleFloat = Math.sin(time * 0.8) * 0.03 * cur.float;
     pivot.position.set(cur.x * halfW, cur.y + idleFloat, 0);
     // Pitch the bust toward the camera by the angle it is seen from, so it always
     // reads at eye level: high on a phone screen the camera would otherwise look
     // up at the flat underside, which showed as a stretched grey disc.
     const eyeLevel = Math.atan2(pivot.position.y, camera.position.z);
-    pivot.rotation.set(cur.rotX + eyeLevel + cur.py * 0.12, cur.rotY + cur.px * 0.3, 0);
+    pivot.rotation.set(cur.rotX + eyeLevel + cur.py * 0.12, cur.rotY + cur.px * 0.3 + spin.angle, 0);
     pivot.scale.setScalar(cur.scale);
 
     // Trail: real pointer, or a slow "ghost hand" while the entrance is on
@@ -337,16 +400,20 @@ export async function initScene(canvas, { reducedMotion = false } = {}) {
 
     renderer.render(scene, camera);
 
-    // Adaptive quality: every second, if frames run slower than ~45 fps, step
-    // the resolution down (to 1x at most), so weaker phones stay fluid.
+    // Adaptive quality: after two slow seconds in a row (under ~45 fps) step the
+    // resolution down a little; after five smooth seconds step it back up. A
+    // single hitch (tab switch, room change) never costs sharpness for good.
     perfFrames++;
     perfTime += dt;
     if (perfTime >= 1) {
       const avg = perfTime / perfFrames;
-      if (uniforms.uIntro.value >= 1 && avg > 1 / 45 && dpr > 1) {
-        dpr = Math.max(1, dpr - 0.25);
-        renderer.setPixelRatio(dpr);
-        resize(true);
+      if (uniforms.uIntro.value >= 1 && !document.hidden) {
+        slow = avg > 1 / 45 ? slow + 1 : 0;
+        fast = avg < 1 / 57 ? fast + 1 : 0;
+        let next = dpr;
+        if (slow >= 2 && dpr > dprMin) { next = Math.max(dprMin, dpr - 0.25); slow = 0; }
+        else if (fast >= 5 && dpr < dprMax) { next = Math.min(dprMax, dpr + 0.25); fast = 0; }
+        if (next !== dpr) { dpr = next; renderer.setPixelRatio(dpr); resize(true); }
       }
       perfFrames = 0;
       perfTime = 0;

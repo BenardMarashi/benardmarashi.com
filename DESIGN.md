@@ -201,7 +201,7 @@ Square corners everywhere: labels and the skip link. The only circles are the cu
 *The gallery's fixed room number.* Bottom right: Didot numeral at 2.6rem beside the uppercase room name (0.7rem, 0.22em). Swaps with a 0.35s fade-down and 0.8s rise when the room changes. Hidden below 900px, where the nav numeral does the job.
 
 ### Expertise labels (Room II)
-*Three branches, each fact once.* AI Engineering, Digital Transformation and Business Informatics, each an exhibit label: title, one sentence, then its four skills as a single soft line parted by Roman interpuncts, then the inventory line. Skills live only here; education labels carry degree, school and years only. Data: `site.focus.branches`.
+*Three branches, each fact once.* AI Engineering, Digital Transformation and Business Informatics, each an exhibit label: title, one sentence, then the inventory line. No skill lists; education labels carry degree, school and years only. Data: `site.focus.branches`.
 
 ### Visitor Desk (contact)
 The email address set large in Didot (clamp(1.7rem, 3.5vw, 3.4rem)) with a 1px underline in Ink Faint at 0.16em offset; on hover the underline goes to full ink and drops to 0.22em. Secondary links are uppercase labels (0.76rem, 0.22em) with an Ink Faint bottom border that goes to full ink on hover.
@@ -227,4 +227,5 @@ Focus is a 1.5px `currentColor` outline at 5px offset, so it repaints with the r
 - **Don't** round corners or add shadows other than the label hang.
 - **Don't** use Ink Faint for text; it is for hairlines and the Greek key only.
 - **Don't** set Greek letters anywhere: room names, signatures and ornament stay in English and Roman numerals.
-- **Don't** list skills as loose words; every skill sits in a collection under a field that says what it is.
+- **Don't** add skill lists or keyword rows; each branch is said in one sentence.
+- In Room III the bust can be turned by hand: horizontal drag spins it about its vertical axis, with a little inertia; it does not float or tilt there.

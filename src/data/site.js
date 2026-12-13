@@ -1,6 +1,6 @@
 // All site copy lives here. Edit freely — the layout adapts.
-// Facts follow the LinkedIn profile (education and skills only).
-// Every fact appears once: degrees in Room I, branches and their skills in Room II.
+// Facts follow the LinkedIn profile (education and focus only).
+// Every fact appears once: degrees in Room I, the three branches in Room II.
 
 export const site = {
   name: 'Benard Marashi',
@@ -66,19 +66,16 @@ export const site = {
         inv: 'Inv. BM 005',
         title: 'AI Engineering',
         text: 'Turning large language models into dependable tools: answers grounded in an organisation’s own data, in systems that can be measured and trusted.',
-        skills: ['Retrieval-augmented generation', 'Prompt engineering', 'Data science', 'Python'],
       },
       {
         inv: 'Inv. BM 006',
         title: 'Digital Transformation',
         text: 'Understanding how an organisation actually works, writing down what it needs, and steering the change through.',
-        skills: ['IT business strategy', 'Requirements engineering', 'Agile project management', 'Scrum'],
       },
       {
         inv: 'Inv. BM 007',
         title: 'Business Informatics',
         text: 'The discipline of my master’s degree: connecting business systems so that data flows between them.',
-        skills: ['ERP systems (Odoo)', 'System integration', 'REST APIs', 'PostgreSQL'],
       },
     ],
   },

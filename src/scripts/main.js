@@ -123,8 +123,10 @@ const ORDER = ['hero', 'about', 'works', 'contact'];
 
 gsap.matchMedia().add({ desktop: '(min-width: 900px)', mobile: '(max-width: 899px)' }, (ctx) => {
   const poses = ctx.conditions.desktop ? POSES.desktop : POSES.mobile;
-  const go = (name) =>
-    gsap.to(stage, { ...poses[name], duration: reduced ? 0.01 : 1.6, ease: 'power3.inOut', overwrite: 'auto' });
+  const go = (name) => {
+    stage.room = name;
+    return gsap.to(stage, { ...poses[name], duration: reduced ? 0.01 : 1.6, ease: 'power3.inOut', overwrite: 'auto' });
+  };
 
   gsap.set(stage, poses.hero);
   ORDER.slice(1).forEach((name, i) => {
