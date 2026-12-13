@@ -22,30 +22,29 @@ typography:
 # Design
 
 ## World
-A museum installation after hours. It opens on one line in gold on a darker red: "Locate your weakness.", which burns away. A long white marble Roman temple stands alone on the burgundy wall under one warm key light. Scrolling draws one column out of its colonnade, burns the rest of the building away in gold, divides the column and breaks its capital in close-up. Then the marble bust of Benard rises out of the same air, and the name is painted on the wall behind it.
+A museum installation after hours. A white marble Roman temple stands alone on a deep burgundy wall under one warm key light. Scrolling takes it apart in a controlled order, the way a conservator would, until one damaged stone is left in the light. Then the marble bust of Benard rises out of the same air, and the name is painted on the wall behind it.
 
 ## The prologue (scroll-scrubbed, reversible)
-All motion is a pure function of `stage.p` (0..1) over a 1300lvh section (1100lvh on phones); the canvas is fixed, captions live in a sticky layer.
+A second version (an opening line, "Locate your weakness.", a longer temple burned away in gold, a single column divided and its capital broken) is parked in `parked/` and on the branch `temple-full-story`; it is not live.
 
-Before it, the opening frame (time-based, about 4.7 s, skipped by any scroll, key or tap; scroll is held until it ends): "Locate your weakness." in gold Didot on #240907, revealed by a sheen, then burned away from both ends with a white-gold front and rising embers while the darker red lifts. Reduced motion: a short fade.
+All motion is a pure function of `stage.p` (0..1) over a 1300lvh section (1100lvh on phones); the canvas is fixed, captions live in a sticky layer.
 
 | p | Scene |
 |---|---|
-| 0 – 0.07 | I. The whole temple (peripteral, colonnades all round, cella inside), slow camera drift. No text on screen. |
-| 0.08 – 0.22 | II. The hero column (front row, second right) is drawn straight out of the colonnade, seen side-on. |
-| 0.165 – 0.40 | The royal vanish: the building burns away back to front with a gold edge and gold motes, drifting back into the dark. |
-| 0.30 – 0.42 | III. The column alone. |
-| 0.42 – 0.50 | IV. It divides: capital up, three drums, base down; the rest falls away. |
-| 0.52 – 0.66 | V. Close-up of the capital (full-resolution kit capital, fractured into shards); it trembles and breaks apart. |
-| 0.64 – 0.80 | VI. The broken capital burns away in gold; the bust fades up out of the wall. |
+| 0 – 0.05 | I. The whole temple, slow camera drift. No text on screen (nav and room sign hidden). |
+| 0.05 – 0.32 | II. Deconstruction top-down: roof with pediment, cornice, entablature, front and back columns, cella wall slabs, podium with stairs. |
+| 0.30 – 0.46 | III. Camera to the hero column: capital and acanthus, fluting, base. |
+| 0.44 – 0.52 | IV. The column separates: capital, three shaft drums, base. |
+| 0.52 – 0.66 | V. The damaged stone (a real broken slab from the source model, in the cella wall from frame one) is drawn out; everything else recedes. Hold. |
+| 0.64 – 0.80 | VI. The temple withdraws into the burgundy air (fog + light falloff); the bust emerges from it. |
 | 0.78 – 1 | VII. I detect. / I optimize. / I transform. / Deconstruct to transform. / BENARD MARASHI, AI Engineering & Digital Transformation, Vienna · Austria. |
 
 ## Material and light
-- Temple: MeshStandardMaterial with the source model's carved-stone texture; surfaces the source left red (roof, sides, back, the lengthened bays) and the cella get procedural veined marble; key light warm white from upper left with real shadows, burgundy-bounced hemisphere, cool rim; exponential fog in the wall colour, scaled by framing distance; sparse warm dust.
+- Temple: MeshStandardMaterial ivory marble (#f4efe7) with procedural veins, flat facets on boxy pieces; key light warm white from upper left with real shadows, burgundy-bounced hemisphere, cool rim; exponential fog in the wall colour, scaled by framing distance; sparse warm dust.
 - Bust: the matcap marble shader, pure white. No gold, no colour change, ever.
 
 ## Colour
-The wall is burgundy in every section (slightly darker per section). Ink is warm ivory. Gold (#c9a45f) only in type, UI and the burn edges of the vanish: section numbers, kickers, the motto, the identity line, the Greek key band, the loading hairline and scroll cue. Placards are ivory cards with dark ink.
+The wall is burgundy in every section (slightly darker per section). Ink is warm ivory. Gold (#c9a45f) only in type and UI: section numbers, kickers, the motto, the identity line, the Greek key band, the loading hairline and scroll cue. Placards are ivory cards with dark ink.
 
 ## Type
 Didot capitals for display (statements, name, headings), Commissioner for text and small caps labels. One type scale for all sections.

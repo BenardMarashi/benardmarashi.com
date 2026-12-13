@@ -37,7 +37,9 @@ const year = new Date().getFullYear();
 		<div class="grain" aria-hidden="true"></div>
 		<div class="cursor" aria-hidden="true"></div>
 		<div class="loading" aria-hidden="true"><span></span></div>
+		{/* Parked: the "Locate your weakness." opening frame (src/scripts/opening.js).
 		<div class="opening" data-text={site.intro.opening} aria-hidden="true"><canvas></canvas></div>
+		*/}
 
 		<a class="skip" href="#philosophy">Skip the introduction</a>
 
@@ -64,7 +66,7 @@ const year = new Date().getFullYear();
 			<!-- The prologue: one long scroll, scrubbed by main.js and scene.js. -->
 			<section class="prologue" id="top" data-room="top" aria-labelledby="name-title">
 				<div class="prologue-pin">
-					<img class="prologue-still" src="/temple-still.webp" alt={site.intro.stillAlt} width="946" height="604" decoding="async" />
+					<img class="prologue-still" src="/temple-still.webp" alt={site.intro.stillAlt} width="946" height="924" decoding="async" />
 					<ol class="beats" aria-label="Approach">
 						{site.intro.statements.map((s) => <li class="beat" data-beat>{s}</li>)}
 					</ol>

@@ -3,7 +3,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 import { stage } from './stage.js';
-import { playOpening } from './opening.js';
+// Parked with the temple-full story (see parked/README.md):
+// import { playOpening } from './opening.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -39,12 +40,13 @@ if (!reduced && !touch) {
 }
 // ── Opening frame ──────────────────────────────────────
 // Plays over the loading temple; scrolling waits until the line has burned away.
-if (scrollY < 10) {
-  lenis?.stop();
-  playOpening({ reduced }).then(() => lenis?.start());
-} else {
-  document.querySelector('.opening')?.remove();
-}
+// Parked for now; restore together with the .opening element in index.astro.
+// if (scrollY < 10) {
+//   lenis?.stop();
+//   playOpening({ reduced }).then(() => lenis?.start());
+// } else {
+//   document.querySelector('.opening')?.remove();
+// }
 
 document.querySelectorAll('a[href^="#"]').forEach((a) => {
   a.addEventListener('click', (e) => {

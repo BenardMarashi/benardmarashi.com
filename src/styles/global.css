@@ -183,7 +183,7 @@ main { position: relative; }
 .loading span { display: block; height: 100%; background: var(--gold); transform-origin: left; transform: scaleX(var(--load, 0)); transition: transform .3s; }
 .is-loading .loading { opacity: 1; }
 
-/* ── Opening: one gold line on a darker red, then the royal vanish ─ */
+/* ── Opening (parked: no .opening element is rendered at the moment) ─ */
 .opening {
   position: fixed; inset: 0; z-index: 45; display: grid; place-items: center;
   background: #240907; transition: background-color 1.2s var(--ease), opacity 1s var(--ease);

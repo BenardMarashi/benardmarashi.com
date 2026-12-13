@@ -15,7 +15,7 @@ export const site = {
 
   // The prologue: a temple taken apart to find the one stone that fails.
   intro: {
-    opening: 'Locate your weakness.', // the first frame, burned away in gold
+    opening: 'Locate your weakness.', // parked: the opening frame is switched off for now
     statements: ['I detect.', 'I optimize.', 'I transform.'],
     motto: 'Deconstruct to transform.',
     stillAlt: 'A white marble Roman temple with Corinthian columns on a stepped podium.',
