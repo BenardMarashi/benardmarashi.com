@@ -3,9 +3,9 @@
 @import 'lenis/dist/lenis.css';
 
 /*
-  A neoclassical sculpture gallery after hours.
-  Each room has its own painted wall (--wall) and lettering colour (--ink);
-  main.js tweens both as the visitor walks from room to room.
+  Deconstruct to transform: a marble temple taken apart in a burgundy gallery.
+  Each section has its own painted wall (--wall) and lettering colour (--ink);
+  main.js tweens both as the visitor moves through. Gold is used only in type and UI.
 */
 :root {
   --wall: #4b1713;
@@ -15,6 +15,7 @@
   --card: #efe9dd;
   --card-ink: #1e1a16;
   --card-soft: #5d554b;
+  --gold: #c9a45f;
   --vig: 0.38;
 
   --serif: 'GFS Didot', 'Didot', 'Bodoni 72', serif;
@@ -93,6 +94,8 @@ cite { font-style: normal; }
   width: min(68vw, 460px); height: auto; translate: -50% -50%;
 }
 .no-webgl .stage-fallback { display: block; }
+/* In the still prologue the bust appears with the name, not over the temple. */
+.static-intro:not(.bust-on) .stage-fallback { visibility: hidden; }
 
 .grain {
   position: fixed; inset: 0; z-index: 2; pointer-events: none; opacity: 0.07;
@@ -149,9 +152,10 @@ cite { font-style: normal; }
 .room-sign-name { font-size: .7rem; letter-spacing: .22em; text-transform: uppercase; line-height: 1.25; }
 
 main { position: relative; }
-/* Content sits above the bust; the painted name (z -1) sits behind it. */
-.room > *, .placard--portrait, .enter { position: relative; z-index: 3; }
-.placard--portrait, .enter { position: absolute; }
+/* Content sits above the bust; the painted name (z -1) sits behind it.
+   The statements sit above the canvas so the bust never covers them. */
+.room > * { position: relative; z-index: 3; }
+.beats, .motto, .cue { z-index: 3; }
 
 /* ── Museum placard: the one component ────────────────── */
 .placard {
@@ -170,40 +174,76 @@ main { position: relative; }
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* ── Entrance ─────────────────────────────────────────── */
-.hero { position: relative; height: 100svh; min-height: 600px; pointer-events: none; }
-.hero a { pointer-events: auto; }
+/* ── Loading: a gold hairline while the temple arrives ─ */
+.loading {
+  position: fixed; left: 50%; top: 50%; z-index: 30; width: min(14rem, 40vw); height: 1px;
+  translate: -50% 0; background: color-mix(in srgb, var(--gold) 22%, transparent);
+  opacity: 0; transition: opacity .8s var(--ease); pointer-events: none;
+}
+.loading span { display: block; height: 100%; background: var(--gold); transform-origin: left; transform: scaleX(var(--load, 0)); transition: transform .3s; }
+.is-loading .loading { opacity: 1; }
+
+/* ── Prologue ─────────────────────────────────────────── */
+/* A long scroll; its pinned layer carries the statements and the name. */
+.prologue { position: relative; height: 1300lvh; pointer-events: none; }
+.prologue-pin { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; }
+.prologue-still { display: none; }
+
+/* During the temple scenes there is no text on screen at all. */
+.nav, .room-sign { transition: opacity .8s var(--ease), visibility .8s; }
+.in-prologue .nav, .in-prologue .room-sign { opacity: 0; visibility: hidden; }
+
+.beats { position: absolute; inset: 0; }
+.beat, .motto {
+  position: absolute; left: var(--pad); top: 50%; translate: 0 -50%;
+  font-family: var(--serif); font-weight: 400; text-transform: uppercase; color: var(--ink);
+  opacity: 0;
+}
+.beat { font-size: clamp(3rem, 6.2vw, 7.5rem); line-height: .9; letter-spacing: -.01em; white-space: nowrap; }
+.motto {
+  font-size: clamp(1.1rem, 2vw, 1.9rem); letter-spacing: .22em; color: var(--gold);
+  max-width: 14ch; line-height: 1.35;
+}
 
 /* The name is painted on the wall, behind the bust. */
-.hero-title {
-  position: absolute; inset: 0; z-index: -1;
-  display: flex; flex-direction: column; justify-content: center; align-items: center;
-  padding-bottom: 4svh;
+.ident { position: absolute; inset: 0; z-index: -1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding-bottom: 4svh; }
+.ident-name {
+  display: flex; flex-direction: column; align-items: center;
   font-family: var(--serif); font-weight: 400; text-transform: uppercase;
-  font-size: clamp(4.2rem, 14vw, 18rem); line-height: .8; letter-spacing: -.005em;
-  color: var(--ink);
+  font-size: clamp(4.2rem, 14vw, 18rem); line-height: .8; letter-spacing: -.005em; color: var(--ink);
 }
-.hero-line { display: block; }
-.hero-line + .hero-line { margin-top: .04em; }
+.ident-line { display: block; }
+.ident-line + .ident-line { margin-top: .04em; }
+.ident-meta {
+  position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 2.2rem);
+  display: flex; flex-direction: column; align-items: center; gap: .55rem;
+  font-size: .72rem; letter-spacing: .3em; text-transform: uppercase; color: var(--gold); padding-left: .3em;
+}
+.js:not(.static-intro) .ident-meta span { opacity: 0; }
 
-.placard--portrait {
-  position: absolute; left: var(--pad); bottom: calc(env(safe-area-inset-bottom) + 1.6rem);
-  width: 17.5rem; pointer-events: auto;
-}
-.hint-touch { display: none; }
-@media (pointer: coarse) { .hint-pointer { display: none; } .hint-touch { display: inline; } }
+/* A thin gold line falling: scroll. No words before the temple has spoken. */
+.cue { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 1.8rem); width: 1px; height: 56px; overflow: hidden; background: color-mix(in srgb, var(--gold) 25%, transparent); }
+.cue i { position: absolute; inset: 0; background: var(--gold); animation: fall 2.4s var(--ease) infinite; }
+@keyframes fall { 0% { transform: translateY(-100%); } 60%, 100% { transform: translateY(100%); } }
 
-.enter {
-  position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 1.6rem); translate: -50% 0;
-  display: flex; flex-direction: column; align-items: center; gap: .6rem;
-  font-size: .68rem; letter-spacing: .3em; text-transform: uppercase; padding-left: .3em;
+/* ── Still prologue: reduced motion, or no 3D ─────────── */
+.static-intro .prologue { height: auto; pointer-events: auto; }
+.static-intro .prologue-pin { position: relative; height: auto; overflow: visible; }
+.static-intro .prologue-still {
+  display: block; width: min(100%, 40rem); height: auto; margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 6rem) var(--pad) 0;
 }
-.enter svg { width: 12px; height: 40px; fill: none; stroke: currentColor; stroke-width: 1; animation: cue 2.4s var(--ease) infinite; }
-@keyframes cue { 0%, 100% { transform: translateY(-4px); opacity: .5; } 50% { transform: translateY(4px); opacity: 1; } }
+.static-intro .beats { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: .2em .6em; padding: 2rem var(--pad) 0; }
+.static-intro .beat, .static-intro .motto { position: static; translate: none; opacity: 1; }
+.static-intro .beat { font-size: clamp(2rem, 4.6vw, 4.4rem); max-width: none; }
+.static-intro .motto { display: block; margin: 1.6rem auto 0; text-align: center; max-width: none; }
+.static-intro .ident { position: relative; height: 100svh; min-height: 600px; }
+.static-intro .cue { display: none; }
 
 /* ── Rooms ────────────────────────────────────────────── */
 .room { position: relative; min-height: 135svh; display: flex; align-items: center; padding: 22svh var(--pad); }
 
+h2, .exhibits h4 { font-weight: 400; }
 h2 {
   font-family: var(--serif); font-weight: 400; text-wrap: balance;
   font-size: var(--fs-heading); line-height: 1.04; letter-spacing: -.012em;
@@ -214,6 +254,30 @@ h2 {
 .room-body--right { margin-left: auto; }
 .room-intro { margin-top: 1.1rem; max-width: 44ch; font-size: var(--fs-intro); line-height: 1.6; color: var(--ink-soft); }
 .exhibits { display: grid; gap: 1.25rem; margin-top: 2.25rem; }
+
+/* Section number and name, in gold. */
+.kicker {
+  display: flex; align-items: baseline; gap: .9rem; margin-bottom: 1.4rem;
+  font-size: .72rem; letter-spacing: .26em; text-transform: uppercase; color: var(--gold);
+}
+.kicker span { font-family: var(--serif); font-size: 1.25rem; letter-spacing: .04em; }
+
+/* Philosophy: the three-step method as wall text. */
+.method { display: grid; gap: 1.6rem; margin-top: 2.6rem; }
+.method li { display: grid; grid-template-columns: 2.6rem 1fr; column-gap: 1rem; padding-top: 1.1rem; border-top: 1px solid var(--ink-faint); }
+.method-num { grid-row: span 2; font-family: var(--serif); font-size: 1.1rem; color: var(--gold); line-height: 1.5; }
+.method h3 { font-family: var(--serif); font-weight: 400; font-size: var(--fs-title); line-height: 1.2; }
+.method p { margin-top: .35rem; color: var(--ink-soft); font-size: var(--fs-intro); max-width: 46ch; }
+.sub { margin-top: 3.2rem; font-size: .72rem; font-weight: 500; letter-spacing: .26em; text-transform: uppercase; color: var(--gold); }
+.exhibits--compact { margin-top: 1.1rem; gap: .9rem; }
+.exhibits--compact .placard--exhibit { padding: 1.05rem 1.3rem .9rem; }
+.exhibits--compact .placard-title { font-size: 1.2rem; }
+
+/* Selected work: an honest empty case. */
+.placard--pending { margin-top: 2.25rem; max-width: 30rem; }
+.placard-status { font-size: .68rem; letter-spacing: .2em; text-transform: uppercase; color: #8a6a2f; font-weight: 600; }
+.placard--pending .placard-text { margin-top: .6rem; font-size: 1rem; }
+.placard-link { display: inline-block; margin-top: 1rem; padding-bottom: .2rem; border-bottom: 1px solid currentColor; font-size: .74rem; letter-spacing: .16em; text-transform: uppercase; }
 
 /* Exhibit labels: identical anatomy and sizes in every room. */
 .placard--exhibit { padding: 1.4rem 1.6rem 1.15rem; font-size: var(--fs-label); }
@@ -249,9 +313,9 @@ h2 {
   font-size: .74rem; color: var(--ink-soft);
 }
 .footer::before {
-  /* Greek key, painted in the room's ink */
+  /* Greek key, in gold */
   content: ''; position: absolute; left: 0; right: 0; top: 0; height: 12px;
-  background-color: var(--ink-faint);
+  background-color: color-mix(in srgb, var(--gold) 55%, transparent);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' fill='none' stroke='%23000'%3E%3Cpath d='M0 11.5h11.5v-11h-8.5v7.5h5v-4'/%3E%3Cpath d='M12 11.5h11.5v-11h-8.5v7.5h5v-4'/%3E%3C/svg%3E") repeat-x;
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' fill='none' stroke='%23000'%3E%3Cpath d='M0 11.5h11.5v-11h-8.5v7.5h5v-4'/%3E%3Cpath d='M12 11.5h11.5v-11h-8.5v7.5h5v-4'/%3E%3C/svg%3E") repeat-x;
 }
@@ -259,7 +323,8 @@ h2 {
 .footer a:hover { border-color: currentColor; }
 
 /* ── Intro / reveal initial states (only when JS runs) ── */
-.js [data-intro], .js [data-reveal] { opacity: 0; }
+.js [data-reveal] { opacity: 0; }
+.static-intro [data-reveal] { opacity: 1; }
 
 /* ── Mobile ───────────────────────────────────────────── */
 @media (max-width: 899px) {
@@ -267,12 +332,14 @@ h2 {
   .nav-name { display: none; }
   .nav-num { font-size: 1.15rem; padding: 0 .2rem; }
 
-  .hero-title { font-size: clamp(3.4rem, 19vw, 9rem); justify-content: flex-start; padding: calc(env(safe-area-inset-top) + 12svh) 0 0; }
-  .placard--portrait { width: min(15.5rem, calc(100% - 2 * var(--pad))); padding: .85rem 1rem .75rem; }
-  /* The painted name is right above: the phone label keeps only the work. */
-  .placard--portrait .placard-note, .placard--portrait .placard-artist, .placard--portrait .placard-meta { display: none; }
-  .placard--portrait .placard-title { margin-top: 0; }
-  .enter { display: none; }
+  .prologue { height: 1100lvh; }
+  /* Phones: the bust sits high; statements read beneath it. */
+  .beat, .motto { top: auto; bottom: calc(env(safe-area-inset-bottom) + 14svh); translate: none; }
+  .beat { font-size: clamp(2.4rem, 11.5vw, 4.6rem); white-space: normal; }
+  .ident { justify-content: flex-start; padding: calc(env(safe-area-inset-top) + 12svh) 0 0; }
+  .ident-name { font-size: clamp(3.4rem, 19vw, 9rem); }
+  .ident-meta { gap: .45rem; font-size: .62rem; letter-spacing: .24em; }
+  .method li { grid-template-columns: 2rem 1fr; }
   /* On phones the active numeral in the nav does the wayfinding. */
   .room-sign { display: none; }
 

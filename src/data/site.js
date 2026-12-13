@@ -1,83 +1,85 @@
 // All site copy lives here. Edit freely — the layout adapts.
-// Facts follow the LinkedIn profile (education and focus only).
-// Every fact appears once: degrees in Room I, the three branches in Room II.
+// Facts follow the LinkedIn profile (education and focus only). Nothing here
+// claims clients, projects or results that cannot be shown.
 
 export const site = {
   name: 'Benard Marashi',
   firstName: 'Benard',
   lastName: 'Marashi',
-  role: 'AI Engineering and Digital Transformation',
-  location: 'Vienna',
+  role: 'AI Engineering & Digital Transformation',
+  location: 'Vienna · Austria',
   email: 'dev@benardmarashi.com',
   url: 'https://benardmarashi.com',
   description:
-    'Benard Marashi, Vienna. AI engineering, digital transformation and business informatics. MSc Business Informatics, FH Technikum Wien.',
+    'Benard Marashi, Vienna. AI engineering, process intelligence and digital transformation. MSc Business Informatics, FH Technikum Wien.',
 
-  // The museum label beside the bust in the entrance.
-  portrait: {
-    title: 'Portrait of the engineer',
-    year: '2026',
-    medium: 'Marble, gold leaf, WebGL',
-    note: 'Generated from photographs of the sitter and carved in Blender.',
-    hintPointer: 'Move across the marble to uncover the gold.',
-    hintTouch: 'Touch the marble to uncover the gold.',
-    inv: 'Inv. BM 001',
+  // The prologue: a temple taken apart to find the one stone that fails.
+  intro: {
+    statements: ['I detect.', 'I optimize.', 'I transform.'],
+    motto: 'Deconstruct to transform.',
+    stillAlt: 'A white marble Roman temple with Corinthian columns on a stepped podium.',
   },
 
-  // The rooms of the gallery, in walking order. `wall` and `ink` set the room's colours.
+  // The sections after the prologue, in reading order.
+  // `wall` and `ink` set each section's colours; all stay in the burgundy family.
   rooms: [
-    { id: 'top', numeral: '', name: 'Entrance', wall: '#4b1713', ink: '#f1e9dc' },
-    { id: 'about', numeral: 'I', name: 'Education', wall: '#16302a', ink: '#ece7da' },
-    { id: 'works', numeral: 'II', name: 'Expertise', wall: '#14213a', ink: '#e9e6df' },
-    { id: 'contact', numeral: 'III', name: 'Contact', wall: '#e4ddd0', ink: '#1d1915' },
+    { id: 'top', numeral: '', name: 'Prologue', wall: '#4a1512', ink: '#f1e9dc' },
+    { id: 'philosophy', numeral: '01', name: 'Philosophy', wall: '#3f120f', ink: '#f1e9dc' },
+    { id: 'services', numeral: '02', name: 'What I do', wall: '#36100e', ink: '#f1e9dc' },
+    { id: 'work', numeral: '03', name: 'Selected work', wall: '#2d0e0c', ink: '#f1e9dc' },
+    { id: 'contact', numeral: '04', name: 'Contact', wall: '#4a1512', ink: '#f1e9dc' },
   ],
 
-  // Room I: education, newest first (from LinkedIn).
-  education: {
-    heading: 'Grounded in computer science.',
-    intro: 'From an HTL in Shkodra to a master’s degree in Vienna.',
-    entries: [
-      {
-        inv: 'Inv. BM 002',
-        title: 'Master of Science, Business Informatics',
-        school: 'FH Technikum Wien',
-        years: '2025 – 2027',
-      },
-      {
-        inv: 'Inv. BM 003',
-        title: 'Bachelor of Science, Computer Science',
-        school: 'FH Technikum Wien',
-        years: '2022 – 2025',
-      },
-      {
-        inv: 'Inv. BM 004',
-        title: 'HTL Matura, Computer Science',
-        school: 'ÖAS Shkodra HTL Peter Mahringer',
-        years: '2014 – 2020',
-      },
+  philosophy: {
+    heading: 'Understand before transforming.',
+    text: 'An organisation is built like a temple. Systems carry the load, processes are the stones, and the weak point is rarely the one on display. So I take the structure apart first, find the component that actually fails, and only then decide what to rebuild.',
+    method: [
+      { title: 'Detect', text: 'Map how the work really flows, from data rather than assumptions, until the hidden inefficiency shows.' },
+      { title: 'Optimize', text: 'Fix the component that matters: simplify the process, connect the systems, automate the repetitive.' },
+      { title: 'Transform', text: 'Rebuild together with the people who run it, so the change still holds when the project ends.' },
+    ],
+    // Education, newest first (from LinkedIn).
+    foundationsHeading: 'Foundations',
+    foundations: [
+      { inv: 'Inv. BM 002', title: 'Master of Science, Business Informatics', school: 'FH Technikum Wien', years: '2025 – 2027' },
+      { inv: 'Inv. BM 003', title: 'Bachelor of Science, Computer Science', school: 'FH Technikum Wien', years: '2022 – 2025' },
+      { inv: 'Inv. BM 004', title: 'HTL Matura, Computer Science', school: 'ÖAS Shkodra HTL Peter Mahringer', years: '2014 – 2020' },
     ],
   },
 
-  // Room II: the three branches. Each skill is listed once, under the branch it serves.
-  focus: {
-    heading: 'Three branches',
-    branches: [
+  services: {
+    heading: 'Four disciplines, one structure.',
+    items: [
       {
         inv: 'Inv. BM 005',
-        title: 'AI Engineering',
-        text: 'Turning large language models into dependable tools: answers grounded in an organisation’s own data, in systems that can be measured and trusted.',
+        title: 'Process Intelligence',
+        text: 'Reading the traces that business systems leave behind to see how processes actually run: where they wait, where they loop, where they break.',
       },
       {
         inv: 'Inv. BM 006',
-        title: 'Digital Transformation',
-        text: 'Understanding how an organisation actually works, writing down what it needs, and steering the change through.',
+        title: 'AI Integration',
+        text: 'Turning large language models into dependable tools: answers grounded in an organisation’s own data, in systems that can be measured and trusted.',
       },
       {
         inv: 'Inv. BM 007',
-        title: 'Business Informatics',
-        text: 'The discipline of my master’s degree: connecting business systems so that data flows between them.',
+        title: 'Workflow Automation',
+        text: 'Connecting business systems so that data flows between them, and handing the repetitive steps to software.',
+      },
+      {
+        inv: 'Inv. BM 008',
+        title: 'Digital Transformation',
+        text: 'Understanding how an organisation actually works, writing down what it needs, and steering the change through.',
       },
     ],
+  },
+
+  // No case studies are published yet; this section says so plainly.
+  work: {
+    heading: 'Selected work',
+    text: 'Case studies are being prepared for publication. Until they are ready, code and experiments are open on GitHub.',
+    link: { label: 'View GitHub', href: 'https://github.com/BenardMarashi' },
+    inv: 'Inv. BM 009',
+    status: 'In preparation',
   },
 
   contact: {

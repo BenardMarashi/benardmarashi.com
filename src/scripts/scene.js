@@ -1,41 +1,37 @@
-// The marble bust. Loaded lazily after first paint (see main.js).
+// The 3D stage: the temple prologue and the marble bust.
+// Loaded lazily after first paint (see main.js).
+//
+// Two passes share one canvas:
+//   1. the temple — lit marble, real shadows, atmosphere and dust;
+//   2. the bust — the same white marble, revealed out of that atmosphere.
+// Everything in the prologue is a pure function of the scroll progress
+// `stage.p` (0..1), so scrolling back replays the sequence exactly in reverse.
 import {
-  WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, ShaderMaterial,
-  BufferGeometry, BufferAttribute, CanvasTexture, LinearFilter, DoubleSide,
-  Vector2, Vector3, Matrix3, MathUtils,
+  WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, ShaderMaterial, MeshStandardMaterial,
+  BufferGeometry, BufferAttribute, DoubleSide, Vector3, Matrix3, MathUtils, Color,
+  DirectionalLight, HemisphereLight, FogExp2, ACESFilmicToneMapping,
+  PCFShadowMap, Points, AdditiveBlending, WebGLRenderTarget,
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { stage } from './stage.js';
-import { marbleMatcap, goldMatcap } from './matcaps.js';
+import { marbleMatcap } from './matcaps.js';
 
-const MODEL_URL = '/models/head.glb';
+const BUST_URL = '/models/head.glb';
+const TEMPLE_URL = '/models/temple.glb';
 const FOV = 30;
+const WALL = new Color('#4a1512'); // the burgundy wall behind the canvas
+const KEY = 8; // key light (three.js divides diffuse by π, hence the large number)
 
-const vertexShader = /* glsl */ `
-  varying vec3 vN;
-  varying vec3 vV;
-  varying vec3 vObj;
-  void main() {
-    vObj = position;
-    vec4 mv = modelViewMatrix * vec4(position, 1.0);
-    vV = -mv.xyz;
-    vN = normalize(normalMatrix * normal);
-    gl_Position = projectionMatrix * mv;
-  }
-`;
+const clamp01 = (x) => Math.min(1, Math.max(0, x));
+// Eased progress of `p` through the window [a, b].
+const seg = (p, a, b) => {
+  const t = clamp01((p - a) / (b - a));
+  return t * t * t * (t * (t * 6 - 15) + 10); // smootherstep: no velocity jump at either end
+};
 
-const fragmentShader = /* glsl */ `
-  uniform sampler2D uMarble;
-  uniform sampler2D uGold;
-  uniform sampler2D uTrail;
-  uniform vec2 uRes;
-  uniform float uTime;
-  uniform float uIntro;
-  varying vec3 vN;
-  varying vec3 vV;
-  varying vec3 vObj;
-
+// ── Shared GLSL noise ───────────────────────────────────
+const NOISE = /* glsl */ `
   float hash(vec3 p) {
     p = fract(p * 0.3183099 + 0.1);
     p *= 17.0;
@@ -55,17 +51,31 @@ const fragmentShader = /* glsl */ `
     for (int i = 0; i < 4; i++) { s += a * noise(p); p *= 2.03; a *= 0.5; }
     return s;
   }
+`;
 
+// ── The bust: matcap marble (unchanged look), no gold ───
+const bustVertex = /* glsl */ `
+  varying vec3 vN;
+  varying vec3 vV;
+  varying vec3 vObj;
   void main() {
-    // Intro: the bust materialises out of noise with a glowing gold edge.
-    // Skipped entirely once the intro has finished.
-    float edge = 0.0;
-    if (uIntro < 1.0) {
-      float d = fbm(vObj * 2.2 + 3.1) - (uIntro * 1.25 - 0.12);
-      if (d > 0.0) discard;
-      edge = smoothstep(-0.05, 0.0, d);
-    }
+    vObj = position;
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vV = -mv.xyz;
+    vN = normalize(normalMatrix * normal);
+    gl_Position = projectionMatrix * mv;
+  }
+`;
 
+const bustFragment = /* glsl */ `
+  uniform sampler2D uMarble;
+  uniform vec3 uAir;     // colour of the atmosphere the bust emerges from
+  uniform float uLight;  // 0 = lost in the atmosphere, 1 = fully lit
+  varying vec3 vN;
+  varying vec3 vV;
+  varying vec3 vObj;
+  ${NOISE}
+  void main() {
     vec3 n = normalize(vN);
     n = gl_FrontFacing ? n : -n;
     vec3 v = normalize(vV);
@@ -77,125 +87,238 @@ const fragmentShader = /* glsl */ `
     vec3 marble = texture2D(uMarble, muv).rgb;
     float f = fbm(vObj * 1.3);
     float vv = abs(sin(vObj.x * 1.4 + vObj.y * 2.2 + vObj.z * 0.7 + f * 9.0));
-    float breakUp = smoothstep(0.35, 0.65, fbm(vObj * 2.6 + 7.0));   // veins fade in and out
+    float breakUp = smoothstep(0.35, 0.65, fbm(vObj * 2.6 + 7.0));
     float vein = (1.0 - smoothstep(0.0, 0.035, vv)) * breakUp;
     float halo = (1.0 - smoothstep(0.0, 0.35, vv)) * breakUp;
-    float cloud = fbm(vObj * 3.5 + 1.7);                              // soft clouding
+    float cloud = fbm(vObj * 3.5 + 1.7);
     marble = mix(marble, marble * vec3(0.66, 0.67, 0.7), vein * 0.4 + halo * 0.1);
     marble *= 0.93 + 0.1 * cloud + 0.03 * noise(vObj * 22.0);
 
-    // Cursor trail (screen space) chips the marble away to reveal gold.
-    // The noise and the gold are only computed where the trail actually is.
-    vec3 col = marble;
-    float t = texture2D(uTrail, gl_FragCoord.xy / uRes).r;
-    if (t > 0.02) {
-      float k = t + (fbm(vObj * 3.2 + vec3(0.0, uTime * 0.12, 0.0)) - 0.5) * 0.7;
-      if (k > 0.28) {
-        vec3 gold = texture2D(uGold, muv).rgb * (0.88 + 0.24 * fbm(vObj * 7.0));
-        float m = smoothstep(0.40, 0.46, k);
-        float chip = smoothstep(0.28, 0.40, k) * (1.0 - m);
-        col = mix(marble, gold, m);
-        col *= 1.0 - chip * 0.75;
-        col += vec3(1.0, 0.78, 0.42) * smoothstep(0.36, 0.40, k) * (1.0 - m) * 0.6;
-      }
-    }
-
-    col = mix(col, vec3(1.0, 0.82, 0.5) * 1.4, edge);
-
-    gl_FragColor = vec4(col, 1.0);
+    // Emerging from the atmosphere: lower parts clear last, like light rising.
+    float k = clamp(uLight * 1.6 - (0.6 - vObj.y * 0.25) * 0.6, 0.0, 1.0);
+    gl_FragColor = vec4(mix(uAir, marble, k), 1.0);
   }
 `;
 
-// Bake the glTF node transform (incl. meshopt dequantisation) into a plain
-// float geometry, centred and scaled to a known size.
-function bakeGeometry(mesh) {
+// ── The temple: physically lit marble with the same veining ──
+function templeMarble(seed, flat = false) {
+  const m = new MeshStandardMaterial({ color: 0xf4efe7, roughness: 0.5, metalness: 0, flatShading: flat });
+  m.onBeforeCompile = (s) => {
+    s.uniforms.uSeed = { value: seed };
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vObj;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvObj = position;');
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', `#include <common>\nvarying vec3 vObj;\nuniform float uSeed;\n${NOISE}`)
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+        vec3 q = vObj + uSeed;
+        float f = fbm(q * 1.3);
+        float vv = abs(sin(q.x * 1.4 + q.y * 2.2 + q.z * 0.7 + f * 9.0));
+        float breakUp = smoothstep(0.35, 0.65, fbm(q * 2.6 + 7.0));
+        float vein = (1.0 - smoothstep(0.0, 0.035, vv)) * breakUp;
+        float halo = (1.0 - smoothstep(0.0, 0.35, vv)) * breakUp;
+        float cloud = fbm(q * 3.5 + 1.7);
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.66, 0.66, 0.69), vein * 0.42 + halo * 0.1);
+        diffuseColor.rgb *= 0.92 + 0.1 * cloud + 0.03 * noise(q * 22.0);`,
+      );
+  };
+  m.customProgramCacheKey = () => (flat ? 'templeMarbleFlat' : 'templeMarble');
+  return m;
+}
+
+// Bake a glTF mesh's node transform (incl. meshopt dequantisation) into plain
+// float geometry. Returns the geometry centred on its own bounds plus that centre,
+// so each piece turns about its own middle.
+function bake(mesh, scale) {
   const src = mesh.geometry;
   const pos = src.attributes.position;
   const nor = src.attributes.normal;
   const p = new Float32Array(pos.count * 3);
   const n = new Float32Array(pos.count * 3);
   const v = new Vector3();
-  const normalMatrix = new Matrix3().getNormalMatrix(mesh.matrixWorld);
+  const nm = new Matrix3().getNormalMatrix(mesh.matrixWorld);
   for (let i = 0; i < pos.count; i++) {
-    v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld).toArray(p, i * 3);
-    if (nor) v.fromBufferAttribute(nor, i).applyMatrix3(normalMatrix).normalize().toArray(n, i * 3);
+    v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld).multiplyScalar(scale).toArray(p, i * 3);
+    if (nor) v.fromBufferAttribute(nor, i).applyMatrix3(nm).normalize().toArray(n, i * 3);
   }
   const g = new BufferGeometry();
   g.setAttribute('position', new BufferAttribute(p, 3));
   if (nor) g.setAttribute('normal', new BufferAttribute(n, 3));
   if (src.index) g.setIndex(src.index);
   if (!nor) g.computeVertexNormals();
-
   g.computeBoundingBox();
-  const size = g.boundingBox.getSize(new Vector3());
-  g.center();
-  // Size by height: a bust is wider than it is tall, so width would shrink the head.
-  const s = 2.35 / size.y;
-  g.scale(s, s, s);
-  return g;
+  const centre = g.boundingBox.getCenter(new Vector3());
+  g.translate(-centre.x, -centre.y, -centre.z);
+  g.computeBoundingSphere();
+  return { geometry: g, centre };
 }
 
-// A small offscreen canvas that records where the pointer has been.
-function createTrail() {
-  const canvas = document.createElement('canvas');
-  const ctx = canvas.getContext('2d');
-  const texture = new CanvasTexture(canvas);
-  texture.minFilter = texture.magFilter = LinearFilter;
-  texture.generateMipmaps = false;
-  let last = null;
+function bakeBust(mesh) {
+  const { geometry } = bake(mesh, 1);
+  const size = geometry.boundingBox.getSize(new Vector3());
+  // Size by height: a bust is wider than it is tall, so width would shrink the head.
+  const s = 2.35 / size.y;
+  geometry.scale(s, s, s);
+  return geometry;
+}
 
-  return {
-    texture,
-    resize(aspect) {
-      canvas.width = 160;
-      canvas.height = Math.round(MathUtils.clamp(160 / aspect, 60, 360));
-      ctx.fillStyle = '#000';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      last = null;
-    },
-    energy: 0,
-    fade(dt) {
-      ctx.globalCompositeOperation = 'source-over';
-      this.energy *= Math.pow(0.965, dt * 60);
-      ctx.fillStyle = `rgba(0,0,0,${1 - Math.pow(0.965, dt * 60)})`;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-    },
-    // u, v in 0..1 screen space
-    stroke(u, v, strength = 1) {
-      const x = u * canvas.width;
-      const y = v * canvas.height;
-      const r = canvas.width * 0.085;
-      this.energy = 1;
-      ctx.globalCompositeOperation = 'lighter';
-      const from = last || { x, y };
-      const dist = Math.hypot(x - from.x, y - from.y);
-      const steps = Math.max(1, Math.ceil(dist / (r * 0.35)));
-      for (let s = 1; s <= steps; s++) {
-        const px = from.x + ((x - from.x) * s) / steps;
-        const py = from.y + ((y - from.y) * s) / steps;
-        const g = ctx.createRadialGradient(px, py, 0, px, py, r);
-        g.addColorStop(0, `rgba(255,255,255,${0.22 * strength})`);
-        g.addColorStop(1, 'rgba(255,255,255,0)');
-        ctx.fillStyle = g;
-        ctx.fillRect(px - r, py - r, r * 2, r * 2);
-      }
-      last = { x, y };
-    },
-    lift() { last = null; },
-    commit() { texture.needsUpdate = true; },
-    // Once a trail has fully faded the texture stays black: nothing to upload.
-    get idle() { return this.energy < 0.004; },
+// ── Camera path: monotone cubic splines (no overshoot) ──
+function track(keys) {
+  const xs = keys.map((k) => k[0]);
+  const dims = keys[0].length - 1;
+  const n = keys.length;
+  const ch = [];
+  for (let d = 0; d < dims; d++) {
+    const ys = keys.map((k) => k[d + 1]);
+    const del = [];
+    const m = new Array(n).fill(0);
+    for (let i = 0; i < n - 1; i++) del[i] = (ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]);
+    for (let i = 1; i < n - 1; i++) m[i] = del[i - 1] * del[i] <= 0 ? 0 : (del[i - 1] + del[i]) / 2;
+    for (let i = 0; i < n - 1; i++) {
+      if (del[i] === 0) { m[i] = 0; m[i + 1] = 0; continue; }
+      const a = m[i] / del[i], b = m[i + 1] / del[i], s = a * a + b * b;
+      if (s > 9) { const t = 3 / Math.sqrt(s); m[i] = t * a * del[i]; m[i + 1] = t * b * del[i]; }
+    }
+    ch.push({ ys, m });
+  }
+  const out = new Array(dims);
+  return (p) => {
+    p = Math.min(xs[n - 1], Math.max(xs[0], p));
+    let i = 0;
+    while (i < n - 2 && p > xs[i + 1]) i++;
+    const h = xs[i + 1] - xs[i];
+    const t = (p - xs[i]) / h, t2 = t * t, t3 = t2 * t;
+    for (let d = 0; d < dims; d++) {
+      const { ys, m } = ch[d];
+      out[d] = (2 * t3 - 3 * t2 + 1) * ys[i] + (t3 - 2 * t2 + t) * h * m[i] + (-2 * t3 + 3 * t2) * ys[i + 1] + (t3 - t2) * h * m[i + 1];
+    }
+    return out;
   };
 }
 
-export async function initScene(canvas, { reducedMotion = false } = {}) {
-  const renderer = new WebGLRenderer({
-    canvas,
-    alpha: true,
-    // Smooth edges on every screen; multisampling is cheap on phone GPUs.
-    antialias: true,
-    powerPreference: 'high-performance',
+// World layout (temple scaled ×10: 4.1 wide, 3.8 tall, front facing +Z).
+// The hero column stands at x 0, z 0.88. The damaged stone is in the cella
+// wall right behind it. Where the stone comes to rest for inspection:
+const STONE_AT = new Vector3(1.15, 1.5, 1.7);
+
+// [p, targetX, targetY, targetZ, radius to frame, yaw, pitch]
+const CAMERA = track([
+  [0.00, 0, 1.85, 0, 2.55, 0.45, 0.03],  // I    the temple, whole
+  [0.05, 0, 1.85, 0, 2.45, 0.32, 0.05],
+  [0.16, 0, 2.5, 0, 3.6, 0.5, 0.2],      // II   layers lift away
+  [0.30, 0, 2.1, -0.2, 4.6, 0.62, 0.26], //      the exploded structure
+  [0.36, 0, 1.55, 0.88, 1.35, 0.38, 0.07], // III the column
+  [0.40, 0, 2.22, 0.88, 0.42, 0.18, 0.1],  //     capital and acanthus
+  [0.43, 0, 1.35, 0.88, 0.5, -0.1, 0.02],  //     fluting
+  [0.455, 0, 0.82, 0.88, 0.48, -0.22, 0.14], //   base
+  [0.52, 0, 1.62, 0.88, 1.75, -0.08, 0.05],  // IV the column, separated
+  [0.60, STONE_AT.x, STONE_AT.y, STONE_AT.z, 0.72, 0.3, 0.08], // V the damaged stone
+  [0.66, STONE_AT.x, STONE_AT.y, STONE_AT.z, 0.5, 0.48, 0.12],
+  [0.76, STONE_AT.x, STONE_AT.y, STONE_AT.z + 0.9, 0.45, 0.55, 0.1], // VI into the dark
+  [1.00, STONE_AT.x, STONE_AT.y, STONE_AT.z + 0.9, 0.45, 0.55, 0.1],
+]);
+
+// How each piece moves at progress p: returns [dx, dy, dz, rx, ry, rz].
+function choreograph(part, p, out) {
+  out.fill(0);
+  const { name, rest } = part;
+  const add = (t, dx, dy, dz, rx = 0, ry = 0, rz = 0) => {
+    out[0] += dx * t; out[1] += dy * t; out[2] += dz * t; out[3] += rx * t; out[4] += ry * t; out[5] += rz * t;
+  };
+  const sx = Math.sign(rest.x) || 1;
+
+  // II · controlled deconstruction, top to bottom
+  if (name === 'roof') add(seg(p, 0.05, 0.12), 0, 2.6, -0.6, -0.12);
+  else if (name === 'cornice') add(seg(p, 0.08, 0.15), 0, 1.9, 0.5);
+  else if (name === 'entablature') add(seg(p, 0.1, 0.18), 0, 1.2, 0);
+  else if (name.startsWith('column_f')) {
+    const d = Math.abs(rest.x) > 1 ? 0.012 : 0;
+    add(seg(p, 0.15 + d, 0.24 + d), sx * (1.1 + Math.abs(rest.x) * 1.1), 0.1, 0.2, 0, sx * 0.25);
+  } else if (name.startsWith('column_b')) add(seg(p, 0.17, 0.26), rest.x * 0.7, 0.1, -1.4);
+  else if (name.startsWith('wall_') || name === 'damaged_stone') {
+    const [r, k] = part.cell;
+    const d = (r * 3 + k) * 0.007;
+    add(seg(p, 0.2 + d, 0.29 + d), (k - 1) * 0.7, (r - 1.5) * 0.4, -1.9);
+  } else if (name === 'podium') add(seg(p, 0.24, 0.32), 0, -1.3, -0.3);
+  if (name === 'podium') add(seg(p, 0.5, 0.6), 0, -2, 0); // out of the close-ups
+
+  // IV · the column comes apart: capital, shaft drums, base
+  if (name.startsWith('hero_')) {
+    const t = seg(p, 0.44, 0.51);
+    if (name === 'hero_capital') add(t, 0, 0.75, 0, 0, 0.3);
+    else if (name === 'hero_drum_3') add(t, 0, 0.45, 0, 0, -0.2);
+    else if (name === 'hero_drum_2') add(t, 0, 0.2, 0, 0, 0.15);
+    else if (name === 'hero_drum_1') add(t, 0, -0.02, 0, 0, -0.08);
+    else if (name === 'hero_base') add(t, 0, -0.35, 0, 0, -0.1);
+  }
+
+  // V · the damaged stone is drawn out; everything else recedes
+  if (name === 'damaged_stone') {
+    const t = seg(p, 0.52, 0.62);
+    // from its exploded slot to the inspection point, along a gentle arc
+    const fx = rest.x + out[0], fy = rest.y + out[1], fz = rest.z + out[2];
+    out[0] += (STONE_AT.x - fx) * t;
+    out[1] += (STONE_AT.y - fy) * t + Math.sin(Math.PI * t) * 0.25;
+    out[2] += (STONE_AT.z - fz) * t;
+    add(t, 0, 0, 0, 0.1, -0.75, 0.04);
+  } else {
+    add(seg(p, 0.52, 0.64), -0.8, -0.2, -3.2);
+  }
+}
+
+// ── Dust: slow motes in the light ───────────────────────
+function makeDust(count) {
+  const g = new BufferGeometry();
+  const pos = new Float32Array(count * 3);
+  const seed = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    pos[i * 3] = (Math.random() - 0.5) * 9;
+    pos[i * 3 + 1] = Math.random() * 6;
+    pos[i * 3 + 2] = (Math.random() - 0.5) * 7 + 0.5;
+    seed[i] = Math.random();
+  }
+  g.setAttribute('position', new BufferAttribute(pos, 3));
+  g.setAttribute('seed', new BufferAttribute(seed, 1));
+  const material = new ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: AdditiveBlending,
+    uniforms: { uTime: { value: 0 }, uAmount: { value: 1 }, uScale: { value: 1 } },
+    vertexShader: /* glsl */ `
+      attribute float seed;
+      uniform float uTime;
+      uniform float uScale;
+      varying float vA;
+      void main() {
+        vec3 p = position;
+        p.y = mod(p.y + uTime * (0.03 + seed * 0.05), 6.0);
+        p.x += sin(uTime * 0.2 + seed * 40.0) * 0.25;
+        p.z += cos(uTime * 0.17 + seed * 23.0) * 0.25;
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = uScale * (1.0 + seed * 2.0) / -mv.z;
+        vA = 0.35 + 0.65 * sin(uTime * (0.5 + seed) + seed * 10.0) * 0.5 + 0.5;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float uAmount;
+      varying float vA;
+      void main() {
+        float d = length(gl_PointCoord - 0.5);
+        float a = smoothstep(0.5, 0.0, d) * vA * uAmount * 0.5;
+        gl_FragColor = vec4(vec3(1.0, 0.86, 0.68) * a, a);
+      }
+    `,
   });
+  const points = new Points(g, material);
+  points.frustumCulled = false;
+  return points;
+}
+
+export async function initScene(canvas, { reducedMotion = false, rich = true, withTemple = true, onProgress } = {}) {
+  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
   // Sharp by default (up to 2x), never below 1.5x on high-density screens.
   const dprMax = Math.min(window.devicePixelRatio, 2);
   const dprMin = Math.min(dprMax, window.devicePixelRatio >= 2 ? 1.5 : 1);
@@ -203,77 +326,137 @@ export async function initScene(canvas, { reducedMotion = false } = {}) {
   let slow = 0, fast = 0;
   renderer.setPixelRatio(dpr);
   renderer.setClearColor(0x000000, 0);
+  renderer.autoClear = false;
+  renderer.toneMapping = ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.0;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = PCFShadowMap;
   // If the browser drops the GL context (iOS does under memory pressure),
-  // show the still of the bust instead of an empty wall.
+  // fall back to the stills instead of an empty wall.
   canvas.addEventListener('webglcontextlost', (e) => {
     e.preventDefault();
     document.documentElement.classList.add('no-webgl');
   });
   canvas.addEventListener('webglcontextrestored', () => location.reload());
 
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+
+  // ── Temple scene ──────────────────────────────────────
+  const tScene = new Scene();
+  const tCam = new PerspectiveCamera(32, 1, 0.05, 80);
+  const fog = new FogExp2(WALL.clone().multiplyScalar(1.4), 0.03);
+  tScene.fog = fog;
+
+  const hemi = new HemisphereLight(0xfff6ec, 0x3a0c09, 1.25);
+  const key = new DirectionalLight(0xfff0dc, KEY);
+  key.position.set(-4.5, 6, 4);
+  key.target.position.set(0, 1.6, 0);
+  key.castShadow = true;
+  key.shadow.mapSize.setScalar(rich ? 2048 : 1024);
+  key.shadow.radius = 3;
+  Object.assign(key.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 0.5, far: 22 });
+  key.shadow.bias = -0.0004;
+  key.shadow.normalBias = 0.025;
+  const rim = new DirectionalLight(0xc4d0ff, 1.5);
+  rim.position.set(4.5, 3.5, -5);
+  tScene.add(hemi, key, key.target, rim);
+
+  const dust = makeDust(rich ? 520 : 260);
+  tScene.add(dust);
+
+  const temple = new Group();
+  tScene.add(temple);
+  const parts = [];
+  const templeGltf = withTemple
+    ? await loader.loadAsync(TEMPLE_URL, (e) => { if (onProgress && e.total) onProgress(e.loaded / e.total); })
+    : null;
+  templeGltf?.scene.updateMatrixWorld(true);
+  let seed = 0;
+  templeGltf?.scene.traverse((o) => {
+    if (!o.isMesh) return;
+    const name = o.name; // node names come straight from the Blender assembly
+    const { geometry, centre } = bake(o, 10);
+    // Boxy pieces read cleaner with flat facets than with decimated smooth normals.
+    const flat = name === 'podium' || name === 'roof' || name.startsWith('wall_');
+    const mesh = new Mesh(geometry, templeMarble((seed += 3.7), flat));
+    mesh.position.copy(centre);
+    mesh.castShadow = mesh.receiveShadow = true;
+    temple.add(mesh);
+    const part = { name, mesh, rest: centre.clone() };
+    const m = /^wall_(\d)(\d)$/.exec(name);
+    if (m) part.cell = [+m[1], +m[2]];
+    if (name === 'damaged_stone') part.cell = [1, 1];
+    parts.push(part);
+  });
+  if (withTemple && !parts.length) throw new Error('No temple parts');
+
+  // ── Bust scene ────────────────────────────────────────
   const scene = new Scene();
   const camera = new PerspectiveCamera(FOV, 1, 0.1, 100);
   const pivot = new Group();
   scene.add(pivot);
-
-  const trail = createTrail();
   const uniforms = {
     uMarble: { value: marbleMatcap() },
-    uGold: { value: goldMatcap() },
-    uTrail: { value: trail.texture },
-    uRes: { value: new Vector2() },
-    uTime: { value: 0 },
-    uIntro: { value: reducedMotion ? 1 : 0 },
+    // The bust shader writes raw (unmanaged) colour, so the wall is given in sRGB.
+    uAir: { value: new Vector3(0x4a / 255, 0x15 / 255, 0x12 / 255) },
+    uLight: { value: 0 },
   };
-  const material = new ShaderMaterial({ uniforms, vertexShader, fragmentShader, side: DoubleSide });
-
-  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const gltf = await loader.loadAsync(MODEL_URL);
-  gltf.scene.updateMatrixWorld(true);
-  let source = null;
-  gltf.scene.traverse((o) => { if (o.isMesh && !source) source = o; });
-  if (!source) throw new Error('No mesh in model');
-  const mesh = new Mesh(bakeGeometry(source), material);
-  pivot.add(mesh);
+  const bustMaterial = new ShaderMaterial({ uniforms, vertexShader: bustVertex, fragmentShader: bustFragment, side: DoubleSide });
+  let bustReady = false;
+  // The bust is only needed from the second half of the prologue: load it after the temple.
+  const idle = () => new Promise((r) => ('requestIdleCallback' in window ? requestIdleCallback(r, { timeout: 1500 }) : setTimeout(r, 300)));
+  const bustLoad = idle().then(() => loader.loadAsync(BUST_URL)).then((gltf) => {
+    gltf.scene.updateMatrixWorld(true);
+    let source = null;
+    gltf.scene.traverse((o) => { if (o.isMesh && !source) source = o; });
+    if (!source) throw new Error('No mesh in bust model');
+    pivot.add(new Mesh(bakeBust(source), bustMaterial));
+    // Compile the shader and upload the mesh now, offscreen, so its first
+    // appearance mid-scroll does not stall a frame.
+    const warm = new WebGLRenderTarget(1, 1);
+    renderer.setRenderTarget(warm);
+    renderer.render(scene, camera);
+    renderer.setRenderTarget(null);
+    warm.dispose();
+    renderer.compile(scene, camera); // the on-screen variant too
+    bustReady = true;
+  });
 
   // ── Sizing ────────────────────────────────────────────
   let halfW = 1;
-  // Size from the canvas's real on-screen box, not window.innerWidth/innerHeight:
-  // on phones the address bar changes innerHeight without resizing the fixed
-  // canvas, and the mismatch stretched the bust vertically.
   let boxW = 0, boxH = 0;
+  let fitSin = 0.27; // sin of half the narrower field of view (temple camera)
   function resize(force) {
+    // Size from the canvas's real on-screen box: on phones the address bar
+    // changes innerHeight without resizing the fixed canvas.
     const w = Math.max(1, canvas.clientWidth);
     const h = Math.max(1, canvas.clientHeight);
     if (!force && w === boxW && h === boxH) return;
     boxW = w; boxH = h;
     const aspect = w / h;
     renderer.setSize(w, h, false);
-    camera.aspect = aspect;
-    // Keep the bust comfortably inside narrow (portrait) screens.
+    camera.aspect = tCam.aspect = aspect;
     const tanHalf = Math.tan(MathUtils.degToRad(FOV / 2));
     camera.position.z = Math.max(7, 3.1 / (2 * tanHalf * aspect));
     camera.updateProjectionMatrix();
     halfW = tanHalf * camera.position.z * aspect;
-    renderer.getDrawingBufferSize(uniforms.uRes.value);
-    trail.resize(aspect);
+    const vHalf = MathUtils.degToRad(tCam.fov / 2);
+    const hHalf = Math.atan(Math.tan(vHalf) * aspect);
+    fitSin = Math.sin(Math.min(vHalf, hHalf));
+    tCam.updateProjectionMatrix();
+    dust.material.uniforms.uScale.value = h * renderer.getPixelRatio() * 0.012;
   }
   resize(true);
   new ResizeObserver(() => resize()).observe(canvas);
 
   // ── Pointer ───────────────────────────────────────────
-  let lastMove = -Infinity;
-  let pending = null;
   const onMove = (e) => {
     const r = canvas.getBoundingClientRect();
-    pending = { u: (e.clientX - r.left) / r.width, v: (e.clientY - r.top) / r.height };
-    stage.pointer.x = pending.u * 2 - 1;
-    stage.pointer.y = pending.v * 2 - 1;
-    lastMove = performance.now();
+    stage.pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+    stage.pointer.y = ((e.clientY - r.top) / r.height) * 2 - 1;
   };
   window.addEventListener('pointermove', onMove, { passive: true });
   window.addEventListener('pointerdown', onMove, { passive: true });
-  window.addEventListener('pointerup', () => trail.lift(), { passive: true });
 
   // ── Turning the bust by hand (last room only) ─────────
   // Horizontal drags spin it around its vertical axis; it keeps turning a
@@ -282,7 +465,7 @@ export async function initScene(canvas, { reducedMotion = false } = {}) {
   const cursorEl = document.querySelector('.cursor');
   const headPx = new Vector3();
   const overBust = (x, y) => {
-    if (stage.room !== 'contact') return false;
+    if (stage.room !== 'contact' || !bustReady) return false;
     const r = canvas.getBoundingClientRect();
     headPx.setFromMatrixPosition(pivot.matrixWorld).project(camera);
     const cx = r.left + (headPx.x * 0.5 + 0.5) * r.width;
@@ -319,95 +502,102 @@ export async function initScene(canvas, { reducedMotion = false } = {}) {
   };
   window.addEventListener('pointerup', release, { passive: true });
   window.addEventListener('pointercancel', release, { passive: true });
-  document.documentElement.addEventListener('pointerleave', () => trail.lift());
 
   // ── Loop ──────────────────────────────────────────────
-  const cur = { x: stage.x, y: stage.y, rotY: stage.rotY, rotX: stage.rotX, scale: stage.scale, px: 0, py: 0, float: 1 };
-  const headNdc = new Vector3();
+  const cur = { p: stage.p, x: stage.x, y: stage.y, rotY: stage.rotY, rotX: stage.rotX, scale: stage.scale, px: 0, py: 0, float: 1 };
+  const off = new Array(6);
+  const camTarget = new Vector3();
   let prev = performance.now();
   let time = 0;
-  let wanderWasActive = false;
   let perfFrames = 0;
   let perfTime = 0;
+
+  function updateTemple(p) {
+    for (const part of parts) {
+      choreograph(part, p, off);
+      part.mesh.position.set(part.rest.x + off[0], part.rest.y + off[1], part.rest.z + off[2]);
+      part.mesh.rotation.set(off[3], off[4], off[5]);
+    }
+    const [tx, ty, tz, r, yaw, pitch] = CAMERA(p);
+    const dist = r / fitSin;
+    camTarget.set(tx, ty, tz);
+    tCam.position.set(tx + dist * Math.sin(yaw) * Math.cos(pitch), ty + dist * Math.sin(pitch), tz + dist * Math.cos(yaw) * Math.cos(pitch));
+    tCam.lookAt(camTarget);
+    // VI · the temple withdraws into the atmosphere; the light goes with it.
+    // Thicker air for close-ups so the background recedes; then the temple
+    // withdraws into it entirely (VI).
+    const close = seg(p, 0.3, 0.38) * 0.07 + seg(p, 0.52, 0.6) * 0.06;
+    const away = seg(p, 0.64, 0.73);
+    // Scaled by the framing distance so narrow (portrait) screens are not foggier.
+    fog.density = (0.035 + close + away * away * 1.2) * (fitSin / 0.276);
+    key.intensity = KEY * (1 - away * 0.7);
+    dust.material.uniforms.uAmount.value = 1 - away;
+  }
 
   renderer.setAnimationLoop(() => {
     const now = performance.now();
     const dt = Math.min((now - prev) / 1000, 0.1);
     prev = now;
     time += dt;
-    uniforms.uTime.value = time;
 
-    if (uniforms.uIntro.value < 1) {
-      uniforms.uIntro.value = Math.min(1, uniforms.uIntro.value + dt / 2.4);
-    }
+    // Scroll progress, lightly smoothed so wheel steps never read as jumps.
+    cur.p += (stage.p - cur.p) * (reducedMotion ? 1 : 1 - Math.pow(0.0025, dt));
+    if (Math.abs(stage.p - cur.p) < 1e-5) cur.p = stage.p;
+    const p = cur.p;
 
-    // Ease toward the scroll-driven targets, plus subtle pointer parallax.
-    const ease = 1 - Math.pow(0.001, dt);
+    // Ease toward the scroll-driven bust targets, plus subtle pointer parallax.
+    const ease = reducedMotion ? 1 : 1 - Math.pow(0.001, dt);
     const pe = 1 - Math.pow(0.02, dt);
-    cur.x += (stage.x - cur.x) * ease;
-    cur.y += (stage.y - cur.y) * ease;
+    cur.x += (stage.x + stage.introX - cur.x) * ease;
+    cur.y += (stage.y + stage.introY - cur.y) * ease;
     cur.rotY += (stage.rotY - cur.rotY) * ease;
     cur.rotX += (stage.rotX - cur.rotX) * ease;
     cur.scale += (stage.scale - cur.scale) * ease;
-    // In the last room the bust only turns: no pointer parallax, no bobbing.
-    const still = stage.room === 'contact';
+    const still = stage.room === 'contact' || reducedMotion;
     cur.px += ((still ? 0 : stage.pointer.x) - cur.px) * pe;
     cur.py += ((still ? 0 : stage.pointer.y) - cur.py) * pe;
-    cur.float += ((still || reducedMotion ? 0 : 1) - cur.float) * pe;
+    cur.float += ((still ? 0 : 1) - cur.float) * pe;
 
     if (!spin.drag) {
-      if (still) {
+      if (stage.room === 'contact') {
         spin.vel *= Math.pow(0.04, dt); // inertia after a flick
         spin.angle += spin.vel * dt;
       } else {
-        // Leaving the room: settle back to the nearest full turn.
         spin.vel = 0;
         spin.angle = Math.atan2(Math.sin(spin.angle), Math.cos(spin.angle)) * Math.pow(0.02, dt);
       }
     }
 
-    const idleFloat = Math.sin(time * 0.8) * 0.03 * cur.float;
-    pivot.position.set(cur.x * halfW, cur.y + idleFloat, 0);
-    // Pitch the bust toward the camera by the angle it is seen from, so it always
-    // reads at eye level: high on a phone screen the camera would otherwise look
-    // up at the flat underside, which showed as a stretched grey disc.
-    const eyeLevel = Math.atan2(pivot.position.y, camera.position.z);
-    pivot.rotation.set(cur.rotX + eyeLevel + cur.py * 0.12, cur.rotY + cur.px * 0.3 + spin.angle, 0);
-    pivot.scale.setScalar(cur.scale);
+    renderer.clear();
 
-    // Trail: real pointer, or a slow "ghost hand" while the entrance is on
-    // screen (always on touch screens, where nobody hovers).
-    const ghost = !reducedMotion && now - lastMove > 2500 && uniforms.uIntro.value > 0.85 && window.scrollY < window.innerHeight * 0.7;
-    if (pending || ghost || !trail.idle) {
-      trail.fade(dt);
-      if (pending) {
-        trail.stroke(pending.u, pending.v);
-        pending = null;
-        wanderWasActive = false;
-      } else if (ghost) {
-        headNdc.setFromMatrixPosition(pivot.matrixWorld).project(camera);
-        const cx = headNdc.x * 0.5 + 0.5;
-        const cy = 0.5 - headNdc.y * 0.5;
-        const rx = 0.16 / Math.max(camera.aspect, 0.6);
-        if (!wanderWasActive) trail.lift();
-        trail.stroke(cx + Math.sin(time * 0.9) * rx, cy + Math.sin(time * 1.3 + 1.0) * 0.16 - 0.02, 0.8);
-        wanderWasActive = true;
-      } else {
-        wanderWasActive = false;
-      }
-      trail.commit();
+    // Temple: only while it can still be seen.
+    const templeOn = withTemple && p < 0.745 && !stage.staticIntro;
+    if (templeOn) {
+      dust.material.uniforms.uTime.value = time;
+      updateTemple(p);
+      renderer.render(tScene, tCam);
     }
 
-    renderer.render(scene, camera);
+    // Bust: rises out of the atmosphere after the temple has gone.
+    const reveal = stage.staticIntro ? stage.bustOn : seg(p, 0.71, 0.8);
+    if (bustReady && reveal > 0.001) {
+      uniforms.uLight.value = reveal;
+      const idleFloat = Math.sin(time * 0.8) * 0.03 * cur.float;
+      pivot.position.set(cur.x * halfW, cur.y + idleFloat - (1 - reveal) * 0.9, 0);
+      const eyeLevel = Math.atan2(pivot.position.y, camera.position.z);
+      pivot.rotation.set(cur.rotX + eyeLevel + cur.py * 0.12, cur.rotY + cur.px * 0.3 + spin.angle + (1 - reveal) * 0.9, 0);
+      pivot.scale.setScalar(cur.scale * (0.94 + 0.06 * reveal));
+      renderer.clearDepth();
+      renderer.render(scene, camera);
+    }
 
-    // Adaptive quality: after two slow seconds in a row (under ~45 fps) step the
-    // resolution down a little; after five smooth seconds step it back up. A
-    // single hitch (tab switch, room change) never costs sharpness for good.
+    // Adaptive quality: two slow seconds (under ~45 fps) step the resolution
+    // down a little; five smooth seconds step it back up.
     perfFrames++;
     perfTime += dt;
     if (perfTime >= 1) {
       const avg = perfTime / perfFrames;
-      if (uniforms.uIntro.value >= 1 && !document.hidden) {
+      if (!document.hidden) {
         slow = avg > 1 / 45 ? slow + 1 : 0;
         fast = avg < 1 / 57 ? fast + 1 : 0;
         let next = dpr;
@@ -420,5 +610,6 @@ export async function initScene(canvas, { reducedMotion = false } = {}) {
     }
   });
 
-  return { renderer };
+  bustLoad.catch((err) => console.warn('Bust unavailable:', err));
+  return { renderer, bustLoad };
 }

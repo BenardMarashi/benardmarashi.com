@@ -2,42 +2,47 @@
 import '../styles/global.css';
 import { site } from '../data/site.js';
 
-const [entrance, ...rooms] = site.rooms;
+const [prologue, ...rooms] = site.rooms;
+const room = Object.fromEntries(site.rooms.map((r) => [r.id, r]));
 const year = new Date().getFullYear();
 ---
 
 <!doctype html>
-<html lang="en" style={`--wall:${entrance.wall};--ink:${entrance.ink}`}>
+<html lang="en" style={`--wall:${prologue.wall};--ink:${prologue.ink}`}>
 	<head>
 		<meta charset="utf-8" />
-		<script is:inline>document.documentElement.classList.add('js');</script>
+		<script is:inline>
+			document.documentElement.classList.add('js');
+			if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('static-intro');
+		</script>
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 		<title>{site.name}, {site.role}</title>
 		<meta name="description" content={site.description} />
-		<meta name="theme-color" content={entrance.wall} />
+		<meta name="theme-color" content={prologue.wall} />
 		<link rel="canonical" href={site.url} />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<meta property="og:type" content="website" />
 		<meta property="og:title" content={`${site.name}, ${site.role}`} />
 		<meta property="og:description" content={site.description} />
 		<meta property="og:url" content={site.url} />
-		<link rel="preload" href="/models/head.glb" as="fetch" type="model/gltf-binary" crossorigin fetchpriority="low" />
+		<link rel="preload" href="/models/temple.glb" as="fetch" type="model/gltf-binary" crossorigin media="(prefers-reduced-motion: no-preference)" />
 	</head>
 	<body>
 		<div class="wall" aria-hidden="true"></div>
 		<div class="spot" aria-hidden="true"></div>
 		<div class="stage" aria-hidden="true">
 			<canvas id="stage"></canvas>
-			<img class="stage-fallback" src="/bust-still.webp" alt="" width="560" height="552" loading="lazy" decoding="async" />
+			<img class="stage-fallback" src="/bust-still.webp" alt="" width="560" height="440" loading="lazy" decoding="async" />
 		</div>
 		<div class="grain" aria-hidden="true"></div>
 		<div class="cursor" aria-hidden="true"></div>
+		<div class="loading" aria-hidden="true"><span></span></div>
 
-		<a class="skip" href="#about">Skip to content</a>
+		<a class="skip" href="#philosophy">Skip the introduction</a>
 
 		<header class="nav">
-			<a href="#top" class="mono" aria-label={`${site.name}, back to the entrance`}>B<span>M</span></a>
-			<nav aria-label="Rooms">
+			<a href="#top" class="mono" aria-label={`${site.name}, back to the beginning`}>B<span>M</span></a>
+			<nav aria-label="Sections">
 				{
 					rooms.map((r) => (
 						<a href={`#${r.id}`} data-room-link={r.id}>
@@ -50,46 +55,56 @@ const year = new Date().getFullYear();
 		</header>
 
 		<p class="room-sign" aria-hidden="true">
-			<span class="room-sign-num" data-sign-num>{entrance.numeral}</span>
-			<span class="room-sign-name" data-sign-name>{entrance.name}</span>
+			<span class="room-sign-num" data-sign-num>{prologue.numeral}</span>
+			<span class="room-sign-name" data-sign-name>{prologue.name}</span>
 		</p>
 
 		<main>
-			<section class="hero" id="top" data-room="top">
-				<h1 class="hero-title">
-					<span class="visually-hidden">{site.name}: {site.role}, {site.location}</span>
-					<span class="hero-line" data-split aria-hidden="true">{site.firstName}</span>
-					<span class="hero-line" data-split aria-hidden="true">{site.lastName}</span>
-				</h1>
-
-				<figure class="placard placard--portrait" data-intro>
-					<p class="placard-artist">{site.name}</p>
-					<p class="placard-meta">{site.role}<br />{site.location}</p>
-					<p class="placard-title"><cite>{site.portrait.title}</cite>, {site.portrait.year}</p>
-					<p class="placard-medium">{site.portrait.medium}</p>
-					<p class="placard-text">
-						<span class="placard-note">{site.portrait.note}{" "}</span>
-						<span class="hint-pointer">{site.portrait.hintPointer}</span>
-						<span class="hint-touch">{site.portrait.hintTouch}</span>
-					</p>
-					<p class="placard-inv">{site.portrait.inv}</p>
-				</figure>
-
-				<a class="enter" href="#about" data-intro>
-					<span>Enter</span>
-					<svg viewBox="0 0 12 40" aria-hidden="true"><path d="M6 0v38M1 33l5 5 5-5" /></svg>
-				</a>
+			<!-- The prologue: one long scroll, scrubbed by main.js and scene.js. -->
+			<section class="prologue" id="top" data-room="top" aria-labelledby="name-title">
+				<div class="prologue-pin">
+					<img class="prologue-still" src="/temple-still.webp" alt={site.intro.stillAlt} width="946" height="924" decoding="async" />
+					<ol class="beats" aria-label="Approach">
+						{site.intro.statements.map((s) => <li class="beat" data-beat>{s}</li>)}
+					</ol>
+					<p class="motto" data-motto>{site.intro.motto}</p>
+					<div class="ident" data-ident>
+						<h1 class="ident-name" id="name-title">
+							<span class="visually-hidden">{site.name}: {site.role}, {site.location}</span>
+							<span class="ident-line" data-split aria-hidden="true">{site.firstName}</span>
+							<span class="ident-line" data-split aria-hidden="true">{site.lastName}</span>
+						</h1>
+						<p class="ident-meta" data-ident-meta aria-hidden="true">
+							<span>{site.role}</span>
+							<span>{site.location}</span>
+						</p>
+					</div>
+					<div class="cue" data-cue aria-hidden="true"><i></i></div>
+				</div>
 			</section>
 
-			<section class="room room--origin" id="about" data-room="about" aria-labelledby="edu-title">
+			<section class="room" id="philosophy" data-room="philosophy" aria-labelledby="philosophy-title">
 				<div class="room-body room-body--left">
-					<h2 id="edu-title" data-reveal>{site.education.heading}</h2>
-					<p class="room-intro" data-reveal>{site.education.intro}</p>
-					<ol class="exhibits">
+					<p class="kicker" data-reveal><span>{room.philosophy.numeral}</span>{room.philosophy.name}</p>
+					<h2 id="philosophy-title" data-reveal>{site.philosophy.heading}</h2>
+					<p class="room-intro" data-reveal>{site.philosophy.text}</p>
+					<ol class="method">
 						{
-							site.education.entries.map((e) => (
+							site.philosophy.method.map((m, i) => (
+								<li data-reveal>
+									<span class="method-num">{['I', 'II', 'III'][i]}</span>
+									<h3>{m.title}</h3>
+									<p>{m.text}</p>
+								</li>
+							))
+						}
+					</ol>
+					<h3 class="sub" data-reveal>{site.philosophy.foundationsHeading}</h3>
+					<ol class="exhibits exhibits--compact">
+						{
+							site.philosophy.foundations.map((e) => (
 								<li class="placard placard--exhibit" data-reveal>
-									<h3 class="placard-title">{e.title}</h3>
+									<h4 class="placard-title">{e.title}</h4>
 									<p class="placard-medium">{e.school}, {e.years}</p>
 									<p class="placard-inv">{e.inv}</p>
 								</li>
@@ -99,16 +114,17 @@ const year = new Date().getFullYear();
 				</div>
 			</section>
 
-			<section class="room room--works" id="works" data-room="works" aria-labelledby="works-title">
+			<section class="room" id="services" data-room="services" aria-labelledby="services-title">
 				<div class="room-body room-body--right">
-					<h2 id="works-title" data-reveal>{site.focus.heading}</h2>
+					<p class="kicker" data-reveal><span>{room.services.numeral}</span>{room.services.name}</p>
+					<h2 id="services-title" data-reveal>{site.services.heading}</h2>
 					<ol class="exhibits">
 						{
-							site.focus.branches.map((b) => (
+							site.services.items.map((s) => (
 								<li class="placard placard--exhibit" data-reveal>
-									<h3 class="placard-title">{b.title}</h3>
-									<p class="placard-text">{b.text}</p>
-									<p class="placard-inv">{b.inv}</p>
+									<h3 class="placard-title">{s.title}</h3>
+									<p class="placard-text">{s.text}</p>
+									<p class="placard-inv">{s.inv}</p>
 								</li>
 							))
 						}
@@ -116,9 +132,23 @@ const year = new Date().getFullYear();
 				</div>
 			</section>
 
-			<section class="room room--contact" id="contact" data-room="contact">
+			<section class="room" id="work" data-room="work" aria-labelledby="work-title">
+				<div class="room-body room-body--left">
+					<p class="kicker" data-reveal><span>{room.work.numeral}</span>{room.work.name}</p>
+					<h2 id="work-title" data-reveal>{site.work.heading}</h2>
+					<div class="placard placard--exhibit placard--pending" data-reveal>
+						<p class="placard-status">{site.work.status}</p>
+						<p class="placard-text">{site.work.text}</p>
+						<a class="placard-link" href={site.work.link.href} rel="noopener">{site.work.link.label}</a>
+						<p class="placard-inv">{site.work.inv}</p>
+					</div>
+				</div>
+			</section>
+
+			<section class="room room--contact" id="contact" data-room="contact" aria-labelledby="contact-title">
 				<div class="desk room-body room-body--left">
-					<h2 data-reveal>{site.contact.heading}</h2>
+					<p class="kicker" data-reveal><span>{room.contact.numeral}</span>{room.contact.name}</p>
+					<h2 id="contact-title" data-reveal>{site.contact.heading}</h2>
 					<p class="room-intro" data-reveal>{site.contact.text}</p>
 					<a class="desk-mail" href={`mailto:${site.email}`} data-reveal>{site.email}</a>
 					<ul class="desk-links" data-reveal>
@@ -127,7 +157,7 @@ const year = new Date().getFullYear();
 				</div>
 				<footer class="footer">
 					<span>Benard made this. © {year}</span>
-					<a href="#top">Back to the entrance</a>
+					<a href="#top">Back to the beginning</a>
 				</footer>
 			</section>
 		</main>

@@ -8,10 +8,6 @@ const norm = (v) => {
 };
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const sat = (x) => Math.min(1, Math.max(0, x));
-const smooth = (a, b, x) => {
-  const t = sat((x - a) / (b - a));
-  return t * t * (3 - 2 * t);
-};
 
 function paint(size, shade) {
   const canvas = document.createElement('canvas');
@@ -57,24 +53,6 @@ export function marbleMatcap(size = 256) {
       base[0] * (0.05 + 0.55 * wrap + 0.45 * diff) + 0.10 * fill + 0.22 * spec + 0.10 * rim,
       base[1] * (0.05 + 0.55 * wrap + 0.45 * diff) + 0.08 * fill + 0.22 * spec + 0.12 * rim,
       base[2] * (0.06 + 0.55 * wrap + 0.45 * diff) + 0.06 * fill + 0.21 * spec + 0.16 * rim,
-    ];
-  });
-}
-
-// Burnished gold leaf: dark body, horizon-style reflections, hot highlights.
-export function goldMatcap(size = 256) {
-  return paint(size, (n) => {
-    const diff = Math.max(dot(n, KEY), 0);
-    const spec = Math.pow(Math.max(dot(n, HALF), 0), 60);
-    const ry = 2 * n[2] * n[1]; // reflected ray's height → studio horizon
-    const env = smooth(-0.05, 0.35, ry) * 0.55 + smooth(0.75, 0.95, ry) * 0.5;
-    const rim = Math.pow(1 - n[2], 2.5);
-    const base = [1.0, 0.68, 0.26];
-    const k = 0.04 + 0.5 * Math.pow(diff, 1.6) + env;
-    return [
-      base[0] * k + 1.0 * spec + 0.45 * rim,
-      base[1] * k + 0.85 * spec + 0.26 * rim,
-      base[2] * k + 0.55 * spec + 0.08 * rim,
     ];
   });
 }
