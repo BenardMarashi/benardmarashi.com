@@ -16,9 +16,6 @@
   --card-ink: #1e1a16;
   --card-soft: #5d554b;
   --vig: 0.38;
-  --sx: 50%;
-  --sy: 46%;
-  --sr: 1;
 
   --serif: 'GFS Didot', 'Didot', 'Bodoni 72', serif;
   --sans: 'Commissioner Variable', system-ui, sans-serif;
@@ -70,19 +67,23 @@ cite { font-style: normal; }
 .skip:focus-visible { transform: none; }
 
 /* ── The room: painted wall, spotlight pool, floor shadow ─ */
+/* Fixed layers are sized to the large viewport (100lvh) so the phone toolbar
+   showing or hiding never resizes them mid-scroll. */
+.wall, .spot, .stage { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; }
 .wall {
-  position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  z-index: -3;
   background:
-    radial-gradient(
-      calc(var(--sr) * 30vmax) calc(var(--sr) * 42vmax) at var(--sx) var(--sy),
-      rgb(255 238 212 / .2), rgb(255 238 212 / .07) 42%, transparent 72%
-    ),
     linear-gradient(to top, rgb(0 0 0 / calc(var(--vig) * .8)), transparent 16vh),
     radial-gradient(130% 95% at 50% 42%, transparent 52%, rgb(0 0 0 / var(--vig)));
 }
+/* The light pool is its own layer, moved only by transform (compositor, no repaint). */
+.spot {
+  z-index: -2; width: 60vmax; height: 84vmax; will-change: transform;
+  background: radial-gradient(closest-side, rgb(255 238 212 / .2), rgb(255 238 212 / .07) 58%, transparent);
+}
 
 /* ── 3D stage ─────────────────────────────────────────── */
-.stage { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+.stage { z-index: 1; }
 #stage { width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s var(--ease); }
 .is-3d-ready #stage { opacity: 1; }
 
@@ -94,7 +95,7 @@ cite { font-style: normal; }
 .no-webgl .stage-fallback { display: block; }
 
 .grain {
-  position: fixed; inset: -50%; z-index: 2; pointer-events: none; opacity: 0.07;
+  position: fixed; inset: 0; z-index: 2; pointer-events: none; opacity: 0.07;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 

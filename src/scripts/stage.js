@@ -6,6 +6,5 @@ export const stage = {
   rotY: 0,     // head yaw in radians
   rotX: 0,     // head pitch in radians
   scale: 1,
-  lift: 0,     // extra upward shift as a fraction of the viewport height (phones)
   pointer: { x: 0, y: 0, active: false },
 };

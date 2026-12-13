@@ -58,8 +58,13 @@ const fragmentShader = /* glsl */ `
 
   void main() {
     // Intro: the bust materialises out of noise with a glowing gold edge.
-    float d = fbm(vObj * 2.2 + 3.1) - (uIntro * 1.25 - 0.12);
-    if (d > 0.0) discard;
+    // Skipped entirely once the intro has finished.
+    float edge = 0.0;
+    if (uIntro < 1.0) {
+      float d = fbm(vObj * 2.2 + 3.1) - (uIntro * 1.25 - 0.12);
+      if (d > 0.0) discard;
+      edge = smoothstep(-0.05, 0.0, d);
+    }
 
     vec3 n = normalize(vN);
     n = gl_FrontFacing ? n : -n;
@@ -79,18 +84,22 @@ const fragmentShader = /* glsl */ `
     marble = mix(marble, marble * vec3(0.66, 0.67, 0.7), vein * 0.4 + halo * 0.1);
     marble *= 0.93 + 0.1 * cloud + 0.03 * noise(vObj * 22.0);
 
-    vec3 gold = texture2D(uGold, muv).rgb * (0.88 + 0.24 * fbm(vObj * 7.0));
-
     // Cursor trail (screen space) chips the marble away to reveal gold.
+    // The noise and the gold are only computed where the trail actually is.
+    vec3 col = marble;
     float t = texture2D(uTrail, gl_FragCoord.xy / uRes).r;
-    float k = t + (fbm(vObj * 3.2 + vec3(0.0, uTime * 0.12, 0.0)) - 0.5) * 0.7;
-    float m = smoothstep(0.40, 0.46, k);
-    float chip = smoothstep(0.28, 0.40, k) * (1.0 - m);
-    vec3 col = mix(marble, gold, m);
-    col *= 1.0 - chip * 0.75;
-    col += vec3(1.0, 0.78, 0.42) * smoothstep(0.36, 0.40, k) * (1.0 - m) * 0.6;
+    if (t > 0.02) {
+      float k = t + (fbm(vObj * 3.2 + vec3(0.0, uTime * 0.12, 0.0)) - 0.5) * 0.7;
+      if (k > 0.28) {
+        vec3 gold = texture2D(uGold, muv).rgb * (0.88 + 0.24 * fbm(vObj * 7.0));
+        float m = smoothstep(0.40, 0.46, k);
+        float chip = smoothstep(0.28, 0.40, k) * (1.0 - m);
+        col = mix(marble, gold, m);
+        col *= 1.0 - chip * 0.75;
+        col += vec3(1.0, 0.78, 0.42) * smoothstep(0.36, 0.40, k) * (1.0 - m) * 0.6;
+      }
+    }
 
-    float edge = smoothstep(-0.05, 0.0, d);
     col = mix(col, vec3(1.0, 0.82, 0.5) * 1.4, edge);
 
     gl_FragColor = vec4(col, 1.0);
@@ -138,14 +147,16 @@ function createTrail() {
   return {
     texture,
     resize(aspect) {
-      canvas.width = 256;
-      canvas.height = Math.round(MathUtils.clamp(256 / aspect, 96, 560));
+      canvas.width = 160;
+      canvas.height = Math.round(MathUtils.clamp(160 / aspect, 60, 360));
       ctx.fillStyle = '#000';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       last = null;
     },
+    energy: 0,
     fade(dt) {
       ctx.globalCompositeOperation = 'source-over';
+      this.energy *= Math.pow(0.965, dt * 60);
       ctx.fillStyle = `rgba(0,0,0,${1 - Math.pow(0.965, dt * 60)})`;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     },
@@ -154,6 +165,7 @@ function createTrail() {
       const x = u * canvas.width;
       const y = v * canvas.height;
       const r = canvas.width * 0.085;
+      this.energy = 1;
       ctx.globalCompositeOperation = 'lighter';
       const from = last || { x, y };
       const dist = Math.hypot(x - from.x, y - from.y);
@@ -171,6 +183,8 @@ function createTrail() {
     },
     lift() { last = null; },
     commit() { texture.needsUpdate = true; },
+    // Once a trail has fully faded the texture stays black: nothing to upload.
+    get idle() { return this.energy < 0.004; },
   };
 }
 
@@ -185,6 +199,13 @@ export async function initScene(canvas, { reducedMotion = false } = {}) {
   let dpr = Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2);
   renderer.setPixelRatio(dpr);
   renderer.setClearColor(0x000000, 0);
+  // If the browser drops the GL context (iOS does under memory pressure),
+  // show the still of the bust instead of an empty wall.
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    document.documentElement.classList.add('no-webgl');
+  });
+  canvas.addEventListener('webglcontextrestored', () => location.reload());
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(FOV, 1, 0.1, 100);
@@ -213,13 +234,15 @@ export async function initScene(canvas, { reducedMotion = false } = {}) {
 
   // ── Sizing ────────────────────────────────────────────
   let halfW = 1;
-  let halfH = 1;
   // Size from the canvas's real on-screen box, not window.innerWidth/innerHeight:
   // on phones the address bar changes innerHeight without resizing the fixed
   // canvas, and the mismatch stretched the bust vertically.
-  function resize() {
+  let boxW = 0, boxH = 0;
+  function resize(force) {
     const w = Math.max(1, canvas.clientWidth);
     const h = Math.max(1, canvas.clientHeight);
+    if (!force && w === boxW && h === boxH) return;
+    boxW = w; boxH = h;
     const aspect = w / h;
     renderer.setSize(w, h, false);
     camera.aspect = aspect;
@@ -227,13 +250,12 @@ export async function initScene(canvas, { reducedMotion = false } = {}) {
     const tanHalf = Math.tan(MathUtils.degToRad(FOV / 2));
     camera.position.z = Math.max(7, 3.1 / (2 * tanHalf * aspect));
     camera.updateProjectionMatrix();
-    halfH = tanHalf * camera.position.z;
-    halfW = halfH * aspect;
+    halfW = tanHalf * camera.position.z * aspect;
     renderer.getDrawingBufferSize(uniforms.uRes.value);
     trail.resize(aspect);
   }
-  resize();
-  new ResizeObserver(resize).observe(canvas);
+  resize(true);
+  new ResizeObserver(() => resize()).observe(canvas);
 
   // ── Pointer ───────────────────────────────────────────
   let lastMove = -Infinity;
@@ -251,7 +273,7 @@ export async function initScene(canvas, { reducedMotion = false } = {}) {
   document.documentElement.addEventListener('pointerleave', () => trail.lift());
 
   // ── Loop ──────────────────────────────────────────────
-  const cur = { x: stage.x, y: stage.y, rotY: stage.rotY, rotX: stage.rotX, scale: stage.scale, lift: 0, px: 0, py: 0 };
+  const cur = { x: stage.x, y: stage.y, rotY: stage.rotY, rotX: stage.rotX, scale: stage.scale, px: 0, py: 0 };
   const headNdc = new Vector3();
   let prev = performance.now();
   let time = 0;
@@ -278,13 +300,11 @@ export async function initScene(canvas, { reducedMotion = false } = {}) {
     cur.rotY += (stage.rotY - cur.rotY) * ease;
     cur.rotX += (stage.rotX - cur.rotX) * ease;
     cur.scale += (stage.scale - cur.scale) * ease;
-    // Lift follows the scroll closely so the bust moves with the page on phones.
-    cur.lift += (stage.lift - cur.lift) * (1 - Math.pow(1e-6, dt));
     cur.px += (stage.pointer.x - cur.px) * pe;
     cur.py += (stage.pointer.y - cur.py) * pe;
 
     const idleFloat = reducedMotion ? 0 : Math.sin(time * 0.8) * 0.03;
-    pivot.position.set(cur.x * halfW, cur.y + idleFloat + cur.lift * 2 * halfH, 0);
+    pivot.position.set(cur.x * halfW, cur.y + idleFloat, 0);
     // Pitch the bust toward the camera by the angle it is seen from, so it always
     // reads at eye level: high on a phone screen the camera would otherwise look
     // up at the flat underside, which showed as a stretched grey disc.
@@ -292,36 +312,44 @@ export async function initScene(canvas, { reducedMotion = false } = {}) {
     pivot.rotation.set(cur.rotX + eyeLevel + cur.py * 0.12, cur.rotY + cur.px * 0.3, 0);
     pivot.scale.setScalar(cur.scale);
 
-    // Trail: real pointer, or a slow "ghost hand" when idle (always on touch screens).
-    trail.fade(dt);
-    if (pending) {
-      trail.stroke(pending.u, pending.v);
-      pending = null;
-      wanderWasActive = false;
-    } else if (!reducedMotion && now - lastMove > 2500 && uniforms.uIntro.value > 0.85) {
-      headNdc.setFromMatrixPosition(pivot.matrixWorld).project(camera);
-      const cx = headNdc.x * 0.5 + 0.5;
-      const cy = 0.5 - headNdc.y * 0.5;
-      const aspect = camera.aspect;
-      const rx = 0.16 / Math.max(aspect, 0.6);
-      const ry = 0.16;
-      if (!wanderWasActive) trail.lift();
-      trail.stroke(cx + Math.sin(time * 0.9) * rx, cy + Math.sin(time * 1.3 + 1.0) * ry - 0.02, 0.8);
-      wanderWasActive = true;
+    // Trail: real pointer, or a slow "ghost hand" while the entrance is on
+    // screen (always on touch screens, where nobody hovers).
+    const ghost = !reducedMotion && now - lastMove > 2500 && uniforms.uIntro.value > 0.85 && window.scrollY < window.innerHeight * 0.7;
+    if (pending || ghost || !trail.idle) {
+      trail.fade(dt);
+      if (pending) {
+        trail.stroke(pending.u, pending.v);
+        pending = null;
+        wanderWasActive = false;
+      } else if (ghost) {
+        headNdc.setFromMatrixPosition(pivot.matrixWorld).project(camera);
+        const cx = headNdc.x * 0.5 + 0.5;
+        const cy = 0.5 - headNdc.y * 0.5;
+        const rx = 0.16 / Math.max(camera.aspect, 0.6);
+        if (!wanderWasActive) trail.lift();
+        trail.stroke(cx + Math.sin(time * 0.9) * rx, cy + Math.sin(time * 1.3 + 1.0) * 0.16 - 0.02, 0.8);
+        wanderWasActive = true;
+      } else {
+        wanderWasActive = false;
+      }
+      trail.commit();
     }
-    trail.commit();
 
     renderer.render(scene, camera);
 
-    // Adaptive quality: if the device struggles, drop resolution once.
-    if (perfFrames < 90 && uniforms.uIntro.value >= 1) {
-      perfFrames++;
-      perfTime += dt;
-      if (perfFrames === 90 && perfTime / 90 > 1 / 40 && dpr > 1) {
-        dpr = 1;
+    // Adaptive quality: every second, if frames run slower than ~45 fps, step
+    // the resolution down (to 1x at most), so weaker phones stay fluid.
+    perfFrames++;
+    perfTime += dt;
+    if (perfTime >= 1) {
+      const avg = perfTime / perfFrames;
+      if (uniforms.uIntro.value >= 1 && avg > 1 / 45 && dpr > 1) {
+        dpr = Math.max(1, dpr - 0.25);
         renderer.setPixelRatio(dpr);
-        resize();
+        resize(true);
       }
+      perfFrames = 0;
+      perfTime = 0;
     }
   });
 

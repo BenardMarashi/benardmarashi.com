@@ -8,10 +8,14 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const root = document.documentElement;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const touch = matchMedia('(pointer: coarse)').matches;
+// The phone toolbar changing height must not re-run every scroll trigger.
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 // ── Smooth scroll ──────────────────────────────────────
+// Smooth wheel scrolling on desktop only; touch screens keep native scrolling.
 let lenis = null;
-if (!reduced) {
+if (!reduced && !touch) {
   lenis = new Lenis({ lerp: 0.1 });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => lenis.raf(t * 1000));
@@ -44,8 +48,8 @@ if (reduced) {
     onEnter: (els) =>
       gsap.fromTo(
         els,
-        { opacity: 0, y: 28, filter: 'blur(6px)' },
-        { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1.4, ease: 'expo.out', stagger: 0.12, clearProps: 'filter' },
+        { opacity: 0, y: 28 },
+        { opacity: 1, y: 0, duration: 1.2, ease: 'expo.out', stagger: 0.1, clearProps: 'transform' },
       ),
   });
 }
@@ -69,7 +73,7 @@ function enterRoom(i) {
   currentRoom = i;
   const room = ROOMS[i];
   const light = !isLight(room.ink); // dark lettering means a light wall
-  const dur = reduced ? 0 : 1.5;
+  const dur = reduced ? 0 : 1.1;
 
   gsap.to(root, { '--wall': room.wall, '--ink': room.ink, '--vig': light ? 0.1 : 0.38, duration: dur, ease: 'power2.inOut', overwrite: 'auto' });
   root.style.colorScheme = light ? 'light' : 'dark';
@@ -107,12 +111,12 @@ const POSES = {
     works: { x: -0.4, y: -0.05, rotY: 0.65, rotX: -0.04, scale: 0.88 },
     contact: { x: 0.46, y: -0.05, rotY: -0.5, rotX: -0.06, scale: 0.88 },
   },
-  // Phones: the bust stands in the empty wall at the top of each room.
+  // Phones: the bust stays at the top of the screen; labels slide over it.
   mobile: {
     hero: { x: 0, y: -0.35, rotY: 0, rotX: 0, scale: 0.95 },
-    about: { x: 0, y: 1.45, rotY: -0.5, rotX: 0, scale: 0.8 },
-    works: { x: 0, y: 1.45, rotY: 0.5, rotX: 0, scale: 0.8 },
-    contact: { x: 0, y: 1.45, rotY: 0, rotX: 0, scale: 0.8 },
+    about: { x: 0, y: 1.5, rotY: -0.5, rotX: 0, scale: 0.74 },
+    works: { x: 0, y: 1.5, rotY: 0.5, rotX: 0, scale: 0.74 },
+    contact: { x: 0, y: 1.5, rotY: 0, rotX: 0, scale: 0.74 },
   },
 };
 const ORDER = ['hero', 'about', 'works', 'contact'];
@@ -122,7 +126,7 @@ gsap.matchMedia().add({ desktop: '(min-width: 900px)', mobile: '(max-width: 899p
   const go = (name) =>
     gsap.to(stage, { ...poses[name], duration: reduced ? 0.01 : 1.6, ease: 'power3.inOut', overwrite: 'auto' });
 
-  gsap.set(stage, { ...poses.hero, lift: 0 });
+  gsap.set(stage, poses.hero);
   ORDER.slice(1).forEach((name, i) => {
     ScrollTrigger.create({
       trigger: `[data-room="${name}"]`,
@@ -131,42 +135,28 @@ gsap.matchMedia().add({ desktop: '(min-width: 900px)', mobile: '(max-width: 899p
       onLeaveBack: () => go(ORDER[i]),
     });
   });
-
-  if (ctx.conditions.mobile) {
-    // On phones the bust stands in the empty wall above each room's text and
-    // never sits behind text: it rides up with the text once the text reaches
-    // it, and only drops back in after the previous room's text has gone.
-    const SPACE = 0.46; // the bust occupies the top 46% of the screen
-    const bodies = ORDER.slice(1).map((n) => document.querySelector(`[data-room="${n}"] .room-body`));
-    const update = () => {
-      const vh = window.innerHeight;
-      let lift = 0;
-      for (const el of bodies) {
-        const r = el.getBoundingClientRect();
-        if (r.bottom > 0 && r.top < SPACE * vh) lift = Math.max(lift, SPACE - r.top / vh);
-      }
-      stage.lift = Math.min(lift, 1.2);
-    };
-    gsap.ticker.add(update);
-    return () => { gsap.ticker.remove(update); stage.lift = 0; };
-  }
 });
 
 // ── Spotlight: the light pool on the wall follows the bust ──
+// Moved by transform only, and only when it actually moves.
 {
-  const wall = document.querySelector('.wall');
+  const spot = document.querySelector('.spot');
   const tan = Math.tan((15 * Math.PI) / 180); // half of the scene's 30° FOV
   const light = { x: stage.x, y: stage.y, s: stage.scale };
+  let last = '';
+  let sw = spot.offsetWidth, sh = spot.offsetHeight;
+  window.addEventListener('resize', () => { sw = spot.offsetWidth; sh = spot.offsetHeight; }, { passive: true });
   gsap.ticker.add(() => {
     const k = reduced ? 1 : 0.06;
     light.x += (stage.x - light.x) * k;
     light.y += (stage.y - light.y) * k;
     light.s += (stage.scale - light.s) * k;
-    const aspect = innerWidth / innerHeight;
-    const halfH = tan * Math.max(7, 3.1 / (2 * tan * aspect));
-    wall.style.setProperty('--sx', `${50 + light.x * 50}%`);
-    wall.style.setProperty('--sy', `${46 - (light.y / halfH) * 50 - stage.lift * 100}%`);
-    wall.style.setProperty('--sr', light.s.toFixed(3));
+    const w = innerWidth, h = innerHeight;
+    const halfH = tan * Math.max(7, 3.1 / (2 * tan * (w / h)));
+    const cx = w * (0.5 + light.x * 0.5);
+    const cy = h * (0.46 - (light.y / halfH) * 0.5);
+    const t = `translate3d(${(cx - sw / 2).toFixed(0)}px,${(cy - sh / 2).toFixed(0)}px,0) scale(${light.s.toFixed(2)})`;
+    if (t !== last) { spot.style.transform = t; last = t; }
   });
 }
 
