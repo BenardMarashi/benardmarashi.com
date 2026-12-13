@@ -124,8 +124,18 @@ cite { font-style: normal; }
   padding: calc(env(safe-area-inset-top) + 1.2rem) var(--pad) 1rem;
 }
 .nav::before {
-  content: ''; position: absolute; inset: 0 0 -1.5rem; z-index: -1; pointer-events: none;
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: linear-gradient(var(--wall) 35%, color-mix(in srgb, var(--wall) 0%, transparent));
+}
+/* Desktop: a solid band of the wall under the nav with a crisp hairline edge,
+   so text slides cleanly under it instead of dimming away. */
+@media (min-width: 900px) {
+  .nav::before {
+    background:
+      radial-gradient(130% 95% at 50% 42%, transparent 52%, rgb(0 0 0 / var(--vig))) 0 0 / 100% 100lvh no-repeat,
+      var(--wall);
+    border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  }
 }
 .mono { font-family: var(--serif); font-size: 1.5rem; letter-spacing: .04em; line-height: 1; }
 /* The signature mark, in gold, on its own. */
@@ -342,7 +352,6 @@ body { touch-action: pan-y pinch-zoom; }
 .footer a:hover { border-color: currentColor; }
 
 /* ── Intro / reveal initial states (only when JS runs) ── */
-.js [data-reveal] { opacity: 0; }
 .static-intro [data-reveal] { opacity: 1; }
 
 /* ── Mobile ───────────────────────────────────────────── */

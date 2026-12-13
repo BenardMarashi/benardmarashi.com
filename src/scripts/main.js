@@ -62,20 +62,7 @@ document.querySelectorAll('a[href^="#"]').forEach((a) => {
 });
 
 // ── Reveals in the sections ────────────────────────────
-if (reduced) {
-  gsap.set('[data-reveal]', { opacity: 1 });
-} else {
-  ScrollTrigger.batch('[data-reveal]', {
-    start: 'top 88%',
-    once: true,
-    onEnter: (els) =>
-      gsap.fromTo(
-        els,
-        { opacity: 0, y: 28 },
-        { opacity: 1, y: 0, duration: 1.2, ease: 'expo.out', stagger: 0.1, clearProps: 'transform' },
-      ),
-  });
-}
+// Everything is simply there: no fade-ins while scrolling.
 
 // ── The prologue ───────────────────────────────────────
 // One scroll-scrubbed timeline. The 3D scene reads the same progress (stage.p),
@@ -153,11 +140,7 @@ function enterRoom(i) {
     signNum.textContent = room.numeral;
     signName.textContent = room.name;
   };
-  if (reduced) return swap();
-  gsap.timeline({ overwrite: true })
-    .to(sign, { opacity: 0, y: 8, duration: 0.35, ease: 'power2.in' })
-    .add(swap)
-    .to(sign, { opacity: 1, y: 0, duration: 0.8, ease: 'expo.out' });
+  swap(); // the label changes in place, without fading
 }
 
 ROOMS.forEach((room, i) => {
