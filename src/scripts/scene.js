@@ -460,14 +460,14 @@ export async function initScene(canvas, { reducedMotion = false, rich = true, wi
   window.addEventListener('pointermove', onMove, { passive: true });
   window.addEventListener('pointerdown', onMove, { passive: true });
 
-  // ── Turning the bust by hand (last room only) ─────────
+  // ── Turning the bust by hand (every room) ─────────────
   // Horizontal drags spin it around its vertical axis; it keeps turning a
   // little after release, and nothing else (height, tilt) responds.
   const spin = { angle: 0, vel: 0, drag: null };
   const cursorEl = document.querySelector('.cursor');
   const headPx = new Vector3();
   const overBust = (x, y) => {
-    if (stage.room !== 'contact' || !bustReady) return false;
+    if (!bustReady || parseFloat((canvas.closest('.stage') || canvas).style.opacity || '1') < 0.5) return false; // hidden while text passes
     const r = canvas.getBoundingClientRect();
     headPx.setFromMatrixPosition(pivot.matrixWorld).project(camera);
     const cx = r.left + (headPx.x * 0.5 + 0.5) * r.width;
@@ -477,7 +477,7 @@ export async function initScene(canvas, { reducedMotion = false, rich = true, wi
     return ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 1;
   };
   window.addEventListener('pointerdown', (e) => {
-    if (e.button > 0 || e.target.closest('a, button, input, textarea') || !overBust(e.clientX, e.clientY)) return;
+    if (e.button > 0 || e.target.closest('a, button, input, textarea, h1, h2, h3, p, li, .placard') || !overBust(e.clientX, e.clientY)) return;
     spin.drag = { id: e.pointerId, x: e.clientX, t: performance.now() };
     spin.vel = 0;
     document.documentElement.classList.add('is-spinning');
@@ -555,19 +555,15 @@ export async function initScene(canvas, { reducedMotion = false, rich = true, wi
     cur.rotY += (stage.rotY - cur.rotY) * ease;
     cur.rotX += (stage.rotX - cur.rotX) * ease;
     cur.scale += (stage.scale - cur.scale) * ease;
-    const still = stage.room === 'contact' || reducedMotion;
+    const still = stage.room === 'contact' || reducedMotion || !!spin.drag;
     cur.px += ((still ? 0 : stage.pointer.x) - cur.px) * pe;
     cur.py += ((still ? 0 : stage.pointer.y) - cur.py) * pe;
     cur.float += ((still ? 0 : 1) - cur.float) * pe;
 
     if (!spin.drag) {
-      if (stage.room === 'contact') {
-        spin.vel *= Math.pow(0.04, dt); // inertia after a flick
-        spin.angle += spin.vel * dt;
-      } else {
-        spin.vel = 0;
-        spin.angle = Math.atan2(Math.sin(spin.angle), Math.cos(spin.angle)) * Math.pow(0.02, dt);
-      }
+      // The visitor's turn stays where they left it, in every room.
+      spin.vel *= Math.pow(0.04, dt); // inertia after a flick
+      spin.angle += spin.vel * dt;
     }
 
     renderer.clear();

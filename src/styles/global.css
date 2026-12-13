@@ -308,9 +308,9 @@ h2 {
 /* ── Contact: the visitor desk in daylight ────────────── */
 .room--contact { flex-direction: column; justify-content: flex-end; align-items: stretch; padding-bottom: 0; min-height: 140svh; }
 /* Desktop: the desk on the left, the bust to the right. */
-/* The last room's bust can be turned by hand: horizontal swipes go to it,
+/* The bust can be turned by hand in every room: horizontal swipes go to it,
    vertical ones still scroll the page. */
-#contact { touch-action: pan-y; }
+body { touch-action: pan-y pinch-zoom; }
 .is-spinning, .is-spinning * { user-select: none; -webkit-user-select: none; cursor: grabbing; }
 .desk { margin-top: auto; width: min(100%, 44rem); display: grid; justify-items: start; }
 @media (min-width: 900px) { .desk-mail { white-space: nowrap; } }
