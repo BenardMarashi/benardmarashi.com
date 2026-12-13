@@ -83,6 +83,10 @@ cite { font-style: normal; }
   background: radial-gradient(closest-side, rgb(255 238 212 / .2), rgb(255 238 212 / .07) 58%, transparent);
 }
 
+/* Phones only: the bust's alcove. An opaque piece of the same wall, lit from
+   above, that the rooms slide under, so text never passes behind the bust. */
+.niche { display: none; }
+
 /* ── 3D stage ─────────────────────────────────────────── */
 .stage { z-index: 1; }
 #stage { width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s var(--ease); }
@@ -355,7 +359,32 @@ h2 {
   /* On phones the active numeral in the nav does the wayfinding. */
   .room-sign { display: none; }
 
-  .room { min-height: 125svh; padding: 50svh var(--pad) 16svh; align-items: flex-end; }
+  /* The bust stands in its alcove at the top; every room starts just under the
+     ledge and scrolls beneath it. The alcove repaints the wall, its light pool and
+     the vignette at viewport scale, so it is seamless with the wall below. */
+  :root { --niche: 44lvh; }
+  .spot { display: none; }
+  .niche {
+    display: block; position: fixed; left: 0; top: 0; z-index: 4; width: 100%; height: var(--niche);
+    pointer-events: none;
+    background:
+      radial-gradient(130% 95% at 50% 42%, transparent 52%, rgb(0 0 0 / var(--vig))) 0 0 / 100% 100lvh no-repeat,
+      radial-gradient(closest-side, rgb(255 238 212 / .17), rgb(255 238 212 / .06) 60%, transparent) 50% 62% / 150% 125% no-repeat,
+      var(--wall);
+    /* The ledge: a hairline lip with the soft shadow it casts on the wall below. */
+    border-bottom: 1px solid var(--ink-faint);
+    box-shadow: 0 10px 16px -8px rgb(0 0 0 / .45);
+  }
+  .stage { z-index: 5; }
+  .grain { z-index: 6; }
+  .stage-fallback { top: calc(var(--niche) * .56); width: auto; height: calc(var(--niche) * .7); max-width: 84vw; object-fit: contain; }
+
+  /* Rooms follow one another closely; only the first starts under the ledge.
+     Jumping to a room lands its numeral just below the ledge. */
+  .room { min-height: 0; padding: 10svh var(--pad); align-items: flex-start; scroll-margin-top: calc(var(--niche) - 8svh + 2.4rem); }
+  #philosophy { padding-top: calc(var(--niche) + 2.4rem); }
+  .room--contact { min-height: 0; padding-bottom: 0; }
+  .footer { margin-top: 8svh; }
   .room-body, .room-body--right { width: 100%; margin-left: 0; }
   .placard--exhibit { padding: 1.2rem 1.25rem 1rem; }
   .desk-mail { font-size: clamp(1.4rem, 7vw, 2.4rem); }

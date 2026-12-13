@@ -180,13 +180,14 @@ const POSES = {
     work: { x: 0.42, y: -0.05, rotY: -0.45, rotX: -0.02, scale: 0.9 },
     contact: { x: 0.46, y: -0.05, rotY: -0.5, rotX: -0.06, scale: 0.88 },
   },
-  // Phones: the bust stays at the top of the screen; text slides over it.
+  // Phones: the bust stands in its alcove at the top (nichePose sets y and scale);
+  // only the turn of the head changes from room to room.
   mobile: {
     hero: { x: 0, y: -0.35, rotY: 0, rotX: 0, scale: 0.95 },
-    philosophy: { x: 0, y: 1.5, rotY: -0.5, rotX: 0, scale: 0.74 },
-    services: { x: 0, y: 1.5, rotY: 0.5, rotX: 0, scale: 0.74 },
-    work: { x: 0, y: 1.5, rotY: -0.3, rotX: 0, scale: 0.74 },
-    contact: { x: 0, y: 1.5, rotY: 0, rotX: 0, scale: 0.74 },
+    philosophy: { x: 0, rotY: -0.5, rotX: 0 },
+    services: { x: 0, rotY: 0.5, rotX: 0 },
+    work: { x: 0, rotY: -0.3, rotX: 0 },
+    contact: { x: 0, rotY: 0, rotX: 0 },
   },
 };
 // The page opens on Philosophy (the hero pose belonged to the prologue).
@@ -215,10 +216,29 @@ function clearPose(name, pose) {
   return { ...pose, x: (c / w - 0.5) * 2 / BUST_X, scale };
 }
 
+// Phones: fit the bust into its alcove, between the nav and the ledge. Measured
+// at 390×844: scale 0.74 gives a silhouette 27 % of the canvas height tall and
+// 31 % wide, centred on the pivot; both shrink as the camera's half-height grows.
+const BUST_H = 1.224, BUST_WM = 1.42;
+const stageEl = document.querySelector('.stage');
+const nicheEl = document.querySelector('.niche');
+const navEl = document.querySelector('.nav');
+function nichePose(pose) {
+  const w = innerWidth, h = stageEl.clientHeight || innerHeight;
+  const tan = Math.tan((15 * Math.PI) / 180);
+  const halfH = tan * Math.max(7, 3.1 / (2 * tan * (w / h)));
+  const top = navEl.offsetHeight + h * 0.01;
+  const bottom = nicheEl.offsetHeight - h * 0.035;
+  let scale = ((bottom - top) / h) * halfH / BUST_H;
+  scale = Math.min(scale, (0.66 * w / h) * halfH / BUST_WM); // shoulders keep clear of the screen edges
+  const centre = (top + bottom) / 2 / h;
+  return { ...pose, y: (0.5 - centre) * 2 * halfH, scale };
+}
+
 gsap.matchMedia().add({ desktop: '(min-width: 900px)', mobile: '(max-width: 899px)' }, (ctx) => {
   const desktop = ctx.conditions.desktop;
   const poses = desktop ? POSES.desktop : POSES.mobile;
-  const pose = (name) => (desktop ? clearPose(name, poses[name]) : poses[name]);
+  const pose = (name) => (desktop ? clearPose(name, poses[name]) : nichePose(poses[name]));
   const go = (name) => {
     stage.room = name;
     return gsap.to(stage, { ...pose(name), duration: reduced ? 0.01 : 1.6, ease: 'power3.inOut', overwrite: 'auto' });
@@ -238,27 +258,23 @@ gsap.matchMedia().add({ desktop: '(min-width: 900px)', mobile: '(max-width: 899p
   return () => window.removeEventListener('resize', refit);
 });
 
-// ── Text never runs over the bust ──────────────────────
-// Wherever a line of text crosses the bust (on phones the text scrolls over it;
-// on desktop the text of the last room passes while the bust changes sides),
-// the bust steps back into the dark and returns once the text has gone by.
+// ── Desktop: text never runs over the bust ─────────────
+// While the last room's text passes as the bust changes sides, the bust steps
+// back into the dark and returns once the text has gone by. Phones need none of
+// this: there the bust has its own alcove that the text slides under.
 {
-  const stageEl = document.querySelector('.stage');
   const texts = Array.from(document.querySelectorAll('[data-reveal], .footer'));
   const wide = matchMedia('(min-width: 900px)');
   let shown = 1, last = -1;
   gsap.ticker.add(() => {
-    const w = innerWidth, h = innerHeight;
-    let bx0, bx1, by0, by1;
-    if (wide.matches) {
-      const cx = w * (0.5 + 0.5 * BUST_X * stage.x), cy = h * (0.51 - 0.52 * stage.y);
-      const bw = BUST_W * h * stage.scale, bh = 0.68 * h * stage.scale;
-      bx0 = cx - bw * 0.44; bx1 = cx + bw * 0.44; by0 = cy - bh * 0.46; by1 = cy + bh * 0.5;
-    } else {
-      // Phones: the bust holds the top of the screen (measured: 14–41 % of the height).
-      const bw = 0.92 * w * stage.scale;
-      bx0 = w / 2 - bw * 0.44; bx1 = w / 2 + bw * 0.44; by0 = h * 0.13; by1 = h * 0.42;
+    if (!wide.matches) {
+      if (last !== '1') { stageEl.style.opacity = ''; last = '1'; shown = 1; }
+      return;
     }
+    const w = innerWidth, h = innerHeight;
+    const cx = w * (0.5 + 0.5 * BUST_X * stage.x), cy = h * (0.51 - 0.52 * stage.y);
+    const bw = BUST_W * h * stage.scale, bh = 0.68 * h * stage.scale;
+    const bx0 = cx - bw * 0.44, bx1 = cx + bw * 0.44, by0 = cy - bh * 0.46, by1 = cy + bh * 0.5;
     let cover = 0;
     for (const el of texts) {
       const r = el.getBoundingClientRect();
