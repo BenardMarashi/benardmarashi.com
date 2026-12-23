@@ -1,14 +1,13 @@
-import { NeutralToneMapping, DirectionalLight, HemisphereLight, Mesh, PlaneGeometry, ShadowMaterial, Vector3, VSMShadowMap } from 'three';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { createStage, reduced } from '../stage3d.js';
-import { buildArch } from './arch.js';
+import { openArch, project, teeth, ring, MAX, STEP } from './arch.js';
 import { chart } from './chart.js';
 import './sections.js';
 
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 gsap.registerPlugin(ScrollTrigger);
 const $ = (s, r = document) => r.querySelector(s);
-const MODEL = '/work/models/dental.glb';
 const mouth = $('#mouth'), canvas = $('#arch'), note = $('#note'), nums = $('#nums'), ll = $('#ll'), lc = $('#lc');
 const state = { on: 14, hot: 0, line: 0 };
 
@@ -44,53 +43,68 @@ pick(14, true);
 const ease = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 
 async function hero() {
-  const s = await createStage(canvas, { fov: 22, exposure: 1.0, environment: 0.62, toneMapping: NeutralToneMapping });
-  const { scene, camera } = s;
-  s.renderer.shadowMap.type = VSMShadowMap;
-  const arch = buildArch(await s.load(MODEL), { env: scene.environment });
-  scene.add(arch.pivot);
-  const key = new DirectionalLight('#fff6ee', 2.1);
-  key.position.set(-5, 6.4, 11); key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 11; key.shadow.blurSamples = 18; key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
-  Object.assign(key.shadow.camera, { left: -5.5, right: 5.5, top: 5.5, bottom: -5.5, near: 2, far: 26 });
-  const glint = new DirectionalLight('#fff', .9); glint.position.set(5, 7, 8);
-  scene.add(glint, key, new HemisphereLight('#fff', '#f08ca0', 0.3));
-  const page = new Mesh(new PlaneGeometry(60, 60), new ShadowMaterial({ color: '#7a1736', opacity: 0.3 }));
-  page.position.z = -1.05; page.receiveShadow = true; scene.add(page);
+  const g = canvas.getContext('2d');
+  const arch = await openArch(Math.min(canvas.clientWidth, 889));
+  let W = 1, H = 1, px = 1, cx = .5, cy = .5, narrow = false, dpr = 1;
+  const pose = { a: 1, s: 1, dy: 0, tags: 1, ink: 1 };
+  let spin = 0, spinTo = 0, want = 0, down = null, busy = false, raf = 0, prev = 0, seen = true;
+  const lift = {}; for (let n = 1; n <= 16; n++) lift[n] = 0;
+  const hits = [];
+  const put = (p, t = spin) => { const [x, y] = project(p, t); return [cx * W + x * px * pose.s, cy * H - y * px * pose.s + pose.dy]; };
 
-  let W = 1, H = 1, px = 1, cx = 0.5, cy = 0.5, narrow = false;
-  s.onResize((w, h) => {
-    W = w; H = h; narrow = w < 761;
+  function size() {
+    W = canvas.clientWidth; H = canvas.clientHeight; if (!W || !H) return;
+    dpr = Math.min(devicePixelRatio, 3); narrow = innerWidth < 761;
     const stacked = innerWidth <= 1100;
     cx = stacked ? .5 : .562; cy = stacked ? .47 : .468;
-    px = stacked ? Math.min(w / 8.9, h / 7.6) : Math.min(101, w / 9.5);
-    hero.cx = cx; note.style.setProperty('--cx', cx);
-    const tall = h / px;
-    camera.position.set(0, 0, tall / 2 / Math.tan(camera.fov * Math.PI / 360));
-    camera.near = 4; camera.far = camera.position.z + 14;
-    camera.setViewOffset(w, h, (0.5 - cx) * w, (0.5 - cy) * h, w, h);
-  });
-
-  const REST = { x: 0.20, y: 0, z: 0 };
-  const pose = { x: REST.x, y: REST.y, z: 0, s: 1, sh: 1, tags: 1, ink: 1, dy: 0 };
-  let tx = 0, ty = 0, mx = 0, my = 0, spin = 0, spinTo = 0, scroll = 0, busy = false;
-
-  const v = new Vector3(), hits = [];
-  const project = (p) => { v.copy(p).applyMatrix4(arch.model.matrixWorld).project(camera); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };
-  const tmp = new Vector3();
+    px = stacked ? Math.min(W / 8.9, H / 7.6) : Math.min(101, W / 9.5);
+    note.style.setProperty('--cx', cx);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    wake();
+  }
+  // the dentist's pen: one closed shape, a little thicker where the hand slows down
+  function pen(k) {
+    const n = Math.max(2, Math.round(ring.length * k)), p = ring.slice(0, n).map((q) => { const [x, y] = project(q, spin); return [x * px, -y * px]; });
+    const l = [], r = [];
+    for (let i = 0; i < n; i++) {
+      const a = p[Math.max(0, i - 1)], b = p[Math.min(n - 1, i + 1)], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      const w = px * (.023 + .006 * Math.sin(i * .31 + 1)) * Math.min(1, .45 + i / 6, .4 + (ring.length - i) / 9), nx = -(b[1] - a[1]) / d * w, ny = (b[0] - a[0]) / d * w;
+      l.push([p[i][0] + nx, p[i][1] + ny]); r.push([p[i][0] - nx, p[i][1] - ny]);
+    }
+    g.beginPath(); for (const [x, y] of [...l, ...r.reverse()]) g.lineTo(x, y); g.closePath();
+    g.globalCompositeOperation = 'multiply'; g.fillStyle = '#2b3fe4'; g.fill('nonzero'); g.globalCompositeOperation = 'source-over';
+  }
+  function outline(n) {
+    const o = teeth[n].o, L = o.length; g.beginPath();
+    for (let i = 0; i < L; i++) { const [x, y] = o[i], [u, v] = o[(i + 1) % L]; g[i ? 'quadraticCurveTo' : 'moveTo'](...(i ? [x * px, -y * px] : []), (x + u) / 2 * px, -(y + v) / 2 * px); }
+    g.closePath();
+  }
+  function draw() {
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    g.translate(cx * W, cy * H + pose.dy); g.scale(pose.s, pose.s); g.globalAlpha = pose.a;
+    arch.draw(g, spin, px);
+    if (pose.ink > .01) pen(pose.ink);
+    // the tooth under the pointer comes forward out of the row
+    for (let n = 1; n <= 16; n++) if (lift[n] > .004) {
+      const k = lift[n], [x, y] = project(teeth[n].at, 0), s = 1 + .075 * k;
+      g.save(); g.translate(x * px, -y * px); g.scale(s, s); g.translate(-x * px, y * px);
+      outline(n); g.save(); g.shadowColor = `rgba(92,14,38,${.55 * k})`; g.shadowBlur = 16 * dpr * k; g.shadowOffsetX = 5 * dpr * k; g.shadowOffsetY = 7 * dpr * k; g.fillStyle = '#e9b9b6'; g.fill(); g.restore();
+      g.clip(); arch.draw(g, 0, px); if (n === 14 && pose.ink > .01) pen(pose.ink);
+      g.globalCompositeOperation = 'soft-light'; g.fillStyle = `rgba(255,255,255,${.3 * k})`; g.fill(); g.restore();
+    }
+  }
   function overlay() {
     const mr = mouth.getBoundingClientRect(), nr = note.getBoundingClientRect();
     for (let n = 1; n <= 16; n++) {
-      const t = arch.teeth[n];
-      const [x, y] = project(tmp.copy(t.at).addScaledVector(t.out, t.d / 2 + (narrow ? .42 : .5)));
+      const t = teeth[n], o = t.d / 2 + (narrow ? .42 : .5);
+      const [x, y] = put(t.at.map((v, i) => v + t.out[i] * o));
       tags[n].style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
-      tags[n].style.opacity = Math.max(0, Math.min(1, pose.tags * 16 - Math.abs(n - 8.5) * 1.6));
-      tmp.copy(t.at); tmp.z += .6; hits[n] = [...project(tmp), (t.w + t.d) / 4 * px];
+      tags[n].style.opacity = Math.max(0, Math.min(1, pose.tags * 18 - n));
+      hits[n] = [...put([t.at[0], t.at[1], t.at[2] + .6]), (t.w + t.d) / 4 * px];
     }
     if (narrow) return;
-    const t = arch.teeth[state.on], x0 = nr.left - mr.left, y0 = nr.top - mr.top;
-    tmp.copy(t.at).addScaledVector(t.out, -t.d * .36); tmp.z += .55;
-    const [ex, ey] = project(tmp);
+    const t = teeth[state.on], x0 = nr.left - mr.left, y0 = nr.top - mr.top;
+    const [ex, ey] = put([t.at[0] - t.out[0] * t.d * .36, t.at[1] - t.out[1] * t.d * .36, t.at[2] + .55]);
     // leave the card on the side that faces the tooth
     let sx, sy;
     if (ey > y0 + 20) { sx = ex > x0 + nr.width / 2 ? x0 + nr.width : x0; sy = Math.min(ey, y0 + nr.height - 30); } else { sx = Math.max(x0 + 34, Math.min(x0 + nr.width - 34, ex)); sy = y0; }
@@ -98,82 +112,57 @@ async function hero() {
     ll.setAttribute('d', k > .01 ? `M${sx.toFixed(1)} ${sy.toFixed(1)}L${(sx + (ex - sx) * k).toFixed(1)} ${(sy + (ey - sy) * k).toFixed(1)}` : '');
     lc.setAttribute('cx', ex.toFixed(1)); lc.setAttribute('cy', ey.toFixed(1)); lc.setAttribute('opacity', k > .96 ? 1 : 0);
   }
-  s.onFrame((dt) => {
-    mx = ease(mx, tx, 5, dt); my = ease(my, ty, 5, dt); spin = ease(spin, spinTo, 7, dt);
-    let moving = busy || Math.abs(mx - tx) + Math.abs(my - ty) + Math.abs(spin - spinTo) > .0008;
-    arch.pivot.rotation.set(pose.x + my * .16 + scroll * .75, pose.y + mx * .26 + spin, pose.z);
-    arch.pivot.scale.setScalar(pose.s); arch.pivot.position.y = pose.dy;
-    page.material.opacity = .3 * pose.sh;
+  function tick(now) {
+    raf = 0; const dt = prev ? Math.min(.05, (now - prev) / 1000) : 1 / 60; prev = now;
+    const [lo, hi] = arch.range; spinTo = Math.max(lo, Math.min(hi, Math.round(want / STEP) * STEP)); // always comes to rest on a real picture
+    spin = reduced ? spinTo : ease(spin, spinTo, down ? 16 : 7, dt);
+    let moving = busy || !!down?.moved;
+    if (Math.abs(spin - spinTo) > .0008) moving = true; else spin = spinTo;
     for (let n = 1; n <= 16; n++) {
-      const t = arch.teeth[n], want = n === state.hot ? 1 : n === state.on ? .55 : 0;
-      if (Math.abs(t.hot - want) > .004) { t.hot = reduced ? want : ease(t.hot, want, 12, dt); moving = true; } else t.hot = want;
-      t.u.uHot.value = n === 14 && state.hot !== 14 ? t.hot * .3 : t.hot; t.mesh.position.z = t.z + t.hot * .055;
+      const to = n === state.hot && !spin ? 1 : 0;
+      if (Math.abs(lift[n] - to) > .004) { lift[n] = reduced ? to : ease(lift[n], to, 14, dt); moving = true; } else lift[n] = to;
     }
-    arch.teeth[14].u.uInk.value = pose.ink;
-    arch.pivot.updateMatrixWorld(true);
-    overlay();
-    return moving;
-  });
-  wake = s.invalidate;
+    draw(); overlay();
+    // the card lies between the two rows, so it steps aside while the arch is turned
+    if (!busy && !narrow) { const o = Math.max(0, Math.min(1, 1.6 - Math.abs(spin) * 6)); note.style.opacity = ll.parentNode.style.opacity = o; note.style.visibility = o ? 'visible' : 'hidden'; }
+    else if (!busy) note.style.opacity = 1, note.style.visibility = 'visible';
+    if (moving && seen) raf = requestAnimationFrame(tick); else prev = 0;
+  }
+  wake = () => { if (!raf && seen) raf = requestAnimationFrame(tick); };
+  new ResizeObserver(size).observe(canvas); size();
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake(); }).observe(canvas);
 
-  if (!reduced) {
-    // the arch faces you like a smile, then tips up as it would in the dentist's mirror
-    Object.assign(pose, { x: 1.62, y: -.42, z: .05, s: .84, sh: 0, tags: 0, ink: 0, dy: -.5 });
-    state.line = 0;
-    gsap.set(note, { autoAlpha: 0, y: 26 });
-  } else state.line = 1;
-  await s.start();
-  if (reduced) return;
-  busy = true;
-  gsap.timeline({ onComplete: () => { busy = false; }, delay: .1 })
-    .to(pose, { x: REST.x, y: 0, z: 0, duration: 1.7, ease: 'power3.inOut' }, 0)
-    .to(pose, { s: 1, dy: 0, duration: 1.7, ease: 'power2.inOut' }, 0)
-    .to(pose, { sh: 1, duration: .6, ease: 'power1.in' }, 1.0)
-    .to(pose, { tags: 1, duration: .6, ease: 'none' }, 1.35)
-    .to(pose, { ink: 1, duration: .55, ease: 'power2.inOut' }, 1.75)
-    .to(note, { autoAlpha: 1, y: 0, duration: .5, ease: 'power3.out' }, 1.85)
-    .to(state, { line: 1, duration: .4, ease: 'power2.out' }, 2.05);
+  if (!reduced) { Object.assign(pose, { a: 0, s: .93, dy: 46, tags: 0, ink: 0 }); state.line = 0; gsap.set(note, { autoAlpha: 0, y: 26 }); busy = true; } else state.line = 1;
+  tick(performance.now()); canvas.dataset.ready = '';
+
+  // the arch is laid on the page, counted from tooth 1 to 16, and the pen finds the bad one
+  if (!reduced) gsap.timeline({ onComplete: () => { busy = false; wake(); }, delay: .1 })
+    .to(pose, { a: 1, duration: .5, ease: 'none' }, 0)
+    .to(pose, { s: 1, dy: 0, duration: 1.1, ease: 'expo.out' }, 0)
+    .to(pose, { tags: 1, duration: .9, ease: 'none' }, .45)
+    .to(pose, { ink: 1, duration: .6, ease: 'power2.inOut' }, 1.25)
+    .to(note, { autoAlpha: 1, y: 0, duration: .5, ease: 'power3.out' }, 1.5)
+    .to(state, { line: 1, duration: .4, ease: 'power2.out' }, 1.75);
 
   const near = (e) => { const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let best = 0, bd = 1e9; for (let n = 1; n <= 16; n++) { const h = hits[n]; if (!h) continue; const d = Math.hypot(x - h[0], y - h[1]); if (d < h[2] * 1.15 && d < bd) { bd = d; best = n; } } return best; };
-  let down = null;
-  $('.hero').addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'mouse' && !down) { const r = mouth.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width - cx; ty = (e.clientY - r.top) / r.height - cy; if (e.target === canvas) hover(near(e)); wake(); }
-  });
-  $('.hero').addEventListener('pointerleave', () => { tx = ty = 0; hover(0); wake(); });
-  canvas.addEventListener('pointerleave', () => { if (!down) hover(0); });
-  canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, s: spinTo, moved: false, id: e.pointerId }; });
+  let back;
   canvas.addEventListener('pointermove', (e) => {
-    if (!down) return;
+    if (!down) { if (e.pointerType === 'mouse') hover(near(e)); return; }
     const d = e.clientX - down.x;
     if (!down.moved && Math.abs(d) > 6) { down.moved = true; canvas.setPointerCapture(down.id); canvas.classList.add('drag'); hover(0); }
-    if (down.moved) { spinTo = Math.max(-.95, Math.min(.95, down.s + d / 260)); wake(); }
+    if (down.moved) { want = Math.max(-MAX, Math.min(MAX, down.s + d / 300)); wake(); }
   });
+  canvas.addEventListener('pointerleave', () => { if (!down) hover(0); });
+  canvas.addEventListener('pointerdown', (e) => { back?.kill(); want = spinTo; down = { x: e.clientX, s: want, moved: false, id: e.pointerId }; arch.reach(wake); });
   const up = (e) => {
     if (!down) return;
     if (!down.moved && e.type === 'pointerup') { const n = near(e); if (n) pick(n); }
-    else gsap.delayedCall(1.1, () => { if (!down) { spinTo = 0; wake(); } });
+    back = gsap.delayedCall(1.1, () => { want = 0; wake(); });
     down = null; canvas.classList.remove('drag');
   };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
-  ScrollTrigger.create({ trigger: '.hero', start: innerWidth > 1100 ? 'top top' : 'center center', end: 'bottom top', onUpdate: (t) => { scroll = t.progress; wake(); } });
 }
+hero().catch((e) => { console.info('Picture unavailable', e); nums.hidden = true; ll.parentNode.style.display = 'none'; gsap.set(note, { autoAlpha: 1, y: 0 }); });
 
-async function foot() {
-  const c = $('#foot');
-  const s = await createStage(c, { fov: 22, exposure: 1.05, environment: 0.4, toneMapping: NeutralToneMapping });
-  const arch = buildArch(await s.load(MODEL), { gum: '#6a1a33', gumRough: .38, env: s.scene.environment });
-  s.scene.add(arch.pivot);
-  const key = new DirectionalLight('#ffe9e4', 2.7); key.position.set(-7, 9, 7); key.castShadow = true;
-  key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 5; key.shadow.bias = -.0005; key.shadow.normalBias = .02;
-  Object.assign(key.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 2, far: 26 });
-  s.scene.add(key);
-  arch.teeth[14].u.uPit.value = 0; // it has been filled by now
-  s.onResize((w, h) => { const tall = h / Math.min(w / 8.2, 172); s.camera.position.set(0, 0, tall / 2 / Math.tan(11 * Math.PI / 180)); s.camera.near = 2; s.camera.far = 60; arch.pivot.position.y = tall / 2 - 3.5; });
-  let p = reduced ? 1 : 0, q = p;
-  s.onFrame((dt) => { q = ease(q, p, 6, dt); arch.pivot.rotation.set(1.25 - q * 1.0, 0, 0); arch.pivot.rotation.y = (1 - q) * .5; return Math.abs(p - q) > .0006; });
-  await s.start();
-  if (!reduced) ScrollTrigger.create({ trigger: 'footer', start: 'top 75%', end: 'bottom bottom', onUpdate: (t) => { p = t.progress; s.invalidate(); }, onRefresh: (t) => { p = t.progress; s.invalidate(); } });
-}
-
-hero().catch((e) => { console.info('3D unavailable', e); canvas.hidden = true; $('#still').hidden = false; nums.hidden = true; ll.parentNode.style.display = 'none'; gsap.set(note, { autoAlpha: 1, y: 0 }); });
-new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); foot().catch(() => {}); } }, { rootMargin: '900px' }).observe($('footer'));
+// the footer's arch rises into the light of the lamp; tooth 14 has been filled by now
+if (!reduced) gsap.fromTo('#foot', { y: 150, filter: 'brightness(.22)' }, { y: 0, filter: 'brightness(1)', ease: 'none', scrollTrigger: { trigger: 'footer', start: 'top 70%', end: 'bottom bottom', scrub: .4 } });

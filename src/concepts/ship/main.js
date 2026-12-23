@@ -5,10 +5,13 @@ import { DECKS, ORDER, PLOTS } from './data.js';
 import { makeDome, makeMirror, makeSea, makeSky, mixSky, PLACES, u as env } from './sky.js';
 import { clear, glow, lightTexture, makeUniforms, pool, surface, windows } from './surface.js';
 import { PLANS } from './plans.js';
+import { makePhotos } from './photo.js';
+import { focal, isTall, makeStill } from './still.js';
 import './page.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const hero = $('.ship'), stageEl = $('.stage'), canvas = $('.stage canvas'), card = $('.card'), tagBox = $('.tags'), hint = $('.hint'), live = $('.live'), here = $('.p-here');
+const still = makeStill(stageEl, reduced);
 const V = (a) => new Vector3(...a), D2R = Math.PI / 180, lerp = MathUtils.lerp;
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 const phone = () => innerWidth < 760;
@@ -67,6 +70,7 @@ build().catch((e) => { console.warn(e); canvas.remove(); });
 async function build() {
   const s = await createStage(canvas, { fov: 30, near: 0.12, far: 6000, exposure: 1.0, environment: 1, shadows: true, toneMapping: NeutralToneMapping });
   const { renderer, scene, camera } = s; const indoorEnv = scene.environment; renderer.shadowMap.autoUpdate = false; if (import.meta.env.DEV) window.__ship = { s };
+  const photos = makePhotos(scene, renderer, s.invalidate, small);
   const sky = makeSky(), sea = makeSea(), out = new Group(); out.add(sky, sea); scene.add(out);
   const sun = new DirectionalLight('#fff', 3); sun.castShadow = true; sun.shadow.mapSize.set(small ? 2048 : 4096, small ? 2048 : 4096); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.05; scene.add(sun, sun.target);
   const paintDome = makeDome(renderer); const skyScene = new Scene(); const pm = new PMREMGenerator(renderer);
@@ -149,14 +153,14 @@ async function build() {
   /* camera */
   const fit = () => { const a = canvas.clientWidth / canvas.clientHeight; return a > 1.5 ? 1 : (1.5 / a) ** (a < 0.8 ? 0.62 : 0.8); };
   const SHIP = { t: [2, 9.5, 0], r: 160, az: 40, pol: 82, fov: 34 };
-  function base(st) { const d = DECKS[st.deck]; if (st.mode === 'ship') return { ...SHIP, r: SHIP.r * fit(), az: phone() ? 24 : SHIP.az, pol: phone() ? 76 : SHIP.pol }; const v = { ...d.view, fov: 36 }; v.r *= fit(); if (st.plot) { const p = PLOTS[st.plot]; v.t = [(p.x[0] + p.x[1]) / 2, d.floor, (p.z[0] + p.z[1]) / 2]; v.r = 46 * fit(); } return v; }
+  function base(st) { const d = DECKS[st.deck]; if (st.mode === 'ship') { const h = canvas.clientHeight, fov = Math.atan(h / 2 / focal(canvas.clientWidth, h)) / D2R * 2; return isTall() ? { ...SHIP, r: 321.1, az: 24, pol: 76, fov } : { ...SHIP, fov }; } const v = { ...d.view, fov: 36 }; v.r *= fit(); if (st.plot) { const p = PLOTS[st.plot]; v.t = [(p.x[0] + p.x[1]) / 2, d.floor, (p.z[0] + p.z[1]) / 2]; v.r = 46 * fit(); } return v; }
   const place = (o) => { const sp = Math.sin(o.pol * D2R); return new Vector3(o.t.x + o.r * sp * Math.cos(o.az * D2R), o.t.y + o.r * Math.cos(o.pol * D2R), o.t.z + o.r * sp * Math.sin(o.az * D2R)); };
   const tmp = new Vector3(), tmp2 = new Vector3(); const helper = camera.clone();
   function pose(st) { // where the camera ends up
     const w = canvas.clientWidth, h = canvas.clientHeight, con = $('.console').offsetHeight;
     if (st.mode === 'room') { const r = DECKS[st.deck].rooms[st.room]; const e = V(r.eye); tmp.copy(V(r.look)).sub(e); look.y0 = Math.atan2(-tmp.x, -tmp.z); look.p0 = Math.atan2(tmp.y, Math.hypot(tmp.x, tmp.z)); look.yaw = look.y0; look.pitch = look.p0; look.vy = look.vp = 0; return { p: e, q: lookQ(), fov: r.fov + (w / h < 1 ? 14 : 0), ox: 0, oy: con * 0.5 }; }
     const b = base(st); orbit.t.copy(V(b.t)); orbit.r = b.r; orbit.az = b.az; orbit.pol = b.pol; orbit.vaz = orbit.vpol = 0; helper.position.copy(place(orbit)); helper.lookAt(orbit.t);
-    return { p: helper.position.clone(), q: helper.quaternion.clone(), fov: b.fov, ox: st.mode === 'deck' && w > 900 ? -150 : st.mode === 'ship' && w > 900 ? -w * 0.05 : 0, oy: con * (st.mode === 'ship' ? (phone() ? 0.1 : -0.34) : 0.36) - (st.mode === 'deck' && w < 760 ? 60 : 0) };
+    return { p: helper.position.clone(), q: helper.quaternion.clone(), fov: b.fov, ox: st.mode === 'deck' && w > 900 ? -150 : st.mode === 'ship' && w > 900 && !isTall() ? -w * 0.05 : 0, oy: con * (st.mode === 'ship' ? (isTall() ? 0.1 : -0.34) : 0.36) - (st.mode === 'deck' && w < 760 ? 60 : 0) };
   }
   const lookQ = () => new Quaternion().setFromAxisAngle(tmp2.set(0, 1, 0), look.yaw).multiply(new Quaternion().setFromAxisAngle(tmp.set(1, 0, 0), look.pitch));
   function apply() { const w = canvas.clientWidth, h = canvas.clientHeight; camera.position.copy(cam.p); camera.quaternion.copy(cam.q); camera.fov = cam.fov; camera.setViewOffset(w, h, cam.ox, cam.oy, w, h); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); sky.position.set(camera.position.x, 0, camera.position.z); dirtyRef = true; }
@@ -169,11 +173,14 @@ async function build() {
   function stepFlight(dt) {
     const f = flight; f.t = Math.min(1, f.t + dt / f.dur); const t = ease(f.t), i = 1 - t; cam.p.set(0, 0, 0).addScaledVector(f.a.p, i * i * i).addScaledVector(f.c1, 3 * i * i * t).addScaledVector(f.c2, 3 * i * t * t).addScaledVector(f.to.p, t * t * t); cam.q.copy(f.a.q).slerp(f.to.q, t); cam.fov = lerp(f.a.fov, f.to.fov, t); cam.ox = lerp(f.a.ox, f.to.ox, t); cam.oy = lerp(f.a.oy, f.to.oy, t); apply(); if (f.t >= 1) { flight = null; f.res(); }
   }
+  // the picture is up whenever she lies at sea, at noon, seen from the resting camera; left alone after a turn, the camera drifts back to it
+  let placeTw, atHome = true, turned = 0, bare = false;
+  function rest() { const on = state.mode === 'ship' && state.place === 'sea' && atHome && !flight && !placeTw?.isActive(); still.show(on); const b = still.covers; if (b !== bare) { bare = b; ship.visible = out.visible = !b; if (!b) dirtyRef = true; } }
   let run = 0;
   async function move(was, now) {
-    const id = ++run; if (was.place !== now.place) changePlace(now.place); hot(0); tags(); const same = was.mode === now.mode && was.deck === now.deck && was.room === now.room && was.plot === now.plot; if (same) return;
+    const id = ++run; photos.want(now); if (was.place !== now.place) changePlace(now.place); hot(0); tags(); const same = was.mode === now.mode && was.deck === now.deck && was.room === now.room && was.plot === now.plot; if (same) return;
     fadeGain(); const leaving = was.mode === 'room'; if (leaving) { openTop(true); }
-    if (now.mode === 'ship') { clearGlass(0); liftTo(0); aim(); await fly(pose(now), 1.7, leaving ? 'out' : ''); if (id !== run) return; closeDeck(); s.invalidate(); renderer.shadowMap.needsUpdate = true; tags(); return; }
+    if (now.mode === 'ship') { clearGlass(0); liftTo(0); aim(); await fly(pose(now), 1.7, leaving ? 'out' : ''); if (id !== run) return; atHome = true; closeDeck(); s.invalidate(); renderer.shadowMap.needsUpdate = true; tags(); return; }
     clearGlass(now.deck); liftTo(now.deck); mark(now.plot); const p = openDeck(now.deck);
     if (now.mode === 'deck') { aim(); await Promise.all([fly(pose(now), leaving && was.deck === now.deck ? 1.4 : 1.7, leaving ? 'out' : '')]); await p; if (id !== run) return; tags(); s.invalidate(); return; }
     // a room: if the deck is not there yet, wait above it first
@@ -195,13 +202,12 @@ async function build() {
     const step = () => { const t = w.t; mixSky(from, to, t); paintDome(); for (const k of ['amb', 'room', 'keyC']) cur[k] = from[k].clone().lerp(to[k], t); for (const k of ['key', 'lamp', 'win', 'env', 'rlamp', 'speed']) cur[k] = lerp(from[k], to[k], t); for (const k of ['top', 'mid', 'hor', 'sunC', 'deep', 'shoal', 'r1', 'r2']) cur[k] = env['u_' + k].value; for (const k of ['ridge', 'city', 'cloud', 'star', 'chop']) cur[k] = env['u_' + k].value; light(cur); if (open?.lit) open.lampT.value = cur.rlamp; dirtyRef = true; s.invalidate(); };
     placeTw?.kill(); setTimeout(() => { hero.dataset.tone = to.tone; }, reduced ? 0 : 500); if (reduced) { w.t = 1; step(); mirrorSky(); dirtyRef = true; return; } let n = 0; placeTw = gsap.to(w, { t: 1, duration: 1.8, ease: 'sine.inOut', onUpdate: () => { step(); if (++n % 24 === 0) mirrorSky(); }, onComplete: () => { step(); mirrorSky(); dirtyRef = true; } });
   }
-  let placeTw;
 
   /* labels */
   const call = document.createElement('div'); call.className = 'call'; call.innerHTML = '<b></b><span></span>'; tagBox.append(call); let tagList = [];
   function tags() { tagList.forEach((t) => t.el.remove()); tagList = []; if (state.mode !== 'deck' || !open?.ready || flight || state.plot) return; for (const [k, r] of Object.entries(DECKS[state.deck].rooms)) { const b = document.createElement('button'); b.type = 'button'; b.className = 'tag off'; b.textContent = r.name; b.onclick = () => go({ mode: 'room', room: k }); tagBox.append(b); tagList.push({ el: b, p: V(r.tag) }); } apply(); requestAnimationFrame(() => tagList.forEach((t) => t.el.classList.remove('off'))); s.invalidate(); }
   const proj = new Vector3(); function put(el, p, dx = -0.5, dy = -0.5) { proj.copy(p).project(camera); const w = canvas.clientWidth, h = canvas.clientHeight; const x = MathUtils.clamp((proj.x * 0.5 + 0.5) * w + dx * el.offsetWidth, 12, w - el.offsetWidth - 12), y = MathUtils.clamp((0.5 - proj.y * 0.5) * h + dy * el.offsetHeight, 70, h - $('.console').offsetHeight - el.offsetHeight - 12); el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; }
-  let hotDeck = 0; function hot(n) { if (n === hotDeck) return; hotDeck = n; $$('[data-deck]').forEach((a) => a.classList.toggle('hot', +a.dataset.deck === n)); for (const k of ORDER) gsap.to(U[k].uHot, { value: k === n ? 1 : 0, duration: reduced ? 0 : 0.28, onUpdate: () => s.invalidate() }); call.classList.toggle('on', !!n && state.mode === 'ship' && !phone()); if (n) { call.firstChild.textContent = `Deck ${n}: ${DECKS[n].name}`; call.lastChild.textContent = DECKS[n].short; fetchDeck(n).catch(() => {}); } s.invalidate(); }
+  let hotDeck = 0; function hot(n) { if (n === hotDeck) return; hotDeck = n; still.hot(n); $$('[data-deck]').forEach((a) => a.classList.toggle('hot', +a.dataset.deck === n)); for (const k of ORDER) gsap.to(U[k].uHot, { value: k === n ? 1 : 0, duration: reduced ? 0 : 0.28, onUpdate: () => s.invalidate() }); call.classList.toggle('on', !!n && state.mode === 'ship' && !phone()); if (n) { call.firstChild.textContent = `Deck ${n}: ${DECKS[n].name}`; call.lastChild.textContent = DECKS[n].short; fetchDeck(n).catch(() => {}); } s.invalidate(); }
   $$('.console [data-deck]').forEach((a) => { const n = +a.dataset.deck; a.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { if (state.mode === 'ship') { hotAt = null; hot(n); } else fetchDeck(n).catch(() => {}); } }); a.addEventListener('pointerleave', () => hot(0)); a.addEventListener('focus', () => { if (state.mode === 'ship') { hotAt = null; hot(n); } }); a.addEventListener('blur', () => hot(0)); });
 
   /* hands */
@@ -216,8 +222,8 @@ async function build() {
   });
   const end = (e) => { if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; if (e.type === 'pointerup' && d.moved < 7 && !flight && state.mode === 'ship') { const h = pick(e); if (h) return go({ mode: 'deck', deck: h.n, room: '', plot: '' }); } if (performance.now() - d.t > 1e5) return; s.invalidate(); };
   stageEl.addEventListener('pointerup', end); stageEl.addEventListener('pointercancel', end); stageEl.addEventListener('pointerleave', () => { if (!drag) hot(0); });
-  const clampYaw = (y) => MathUtils.clamp(y, look.y0 - 1.6, look.y0 + 1.6), clampPol = (p) => (state.mode === 'ship' ? MathUtils.clamp(p, 40, 87.5) : MathUtils.clamp(p, 18, 62));
-  function manual() { if (state.mode === 'room') cam.q.copy(lookQ()); else { helper.position.copy(place(orbit)); helper.up.set(0, 1, 0); helper.lookAt(orbit.t); cam.p.copy(helper.position); cam.q.copy(helper.quaternion); } apply(); }
+  const clampYaw = (y) => { const a = photos.reach(camera.fov, camera.aspect); return MathUtils.clamp(y, look.y0 - a, look.y0 + a); }, clampPol = (p) => (state.mode === 'ship' ? MathUtils.clamp(p, 40, 87.5) : MathUtils.clamp(p, 18, 62));
+  function manual() { if (state.mode === 'ship') { turned = clock; atHome = false; rest(); } if (state.mode === 'room') cam.q.copy(lookQ()); else { helper.position.copy(place(orbit)); helper.up.set(0, 1, 0); helper.lookAt(orbit.t); cam.p.copy(helper.position); cam.q.copy(helper.quaternion); } apply(); }
   stageEl.addEventListener('keydown', (e) => {
     const k = e.key; if (k === 'Escape') { if (state.mode !== 'ship') { e.preventDefault(); up(); } return; } if (!/^Arrow|Enter$/.test(k)) return; e.preventDefault(); usedHint();
     if (k === 'Enter') { if (state.mode === 'ship') go({ mode: 'deck', deck: hotDeck || 6, room: '', plot: '' }); else if (state.mode === 'deck') go({ mode: 'room', room: Object.keys(DECKS[state.deck].rooms)[0], plot: '' }); return; }
@@ -228,15 +234,17 @@ async function build() {
 
   /* frame */
   const mirror = makeMirror(renderer, scene, () => [sea, sky, sun, tagBox && open?.group, open?.plan, plotMesh, L[7]?.children.find((c) => c.name === 'P7')].filter((o) => o && o !== sun)); const dpr = () => renderer.getPixelRatio();
-  s.onResize((w, h) => { mirror.size(w * dpr() * (small ? 0.4 : 0.5), h * dpr() * (small ? 0.4 : 0.5)); if (!flight) { const keep = { az: orbit.az, pol: orbit.pol, yaw: look.yaw, pitch: look.pitch }; set(); if (live0) { orbit.az = keep.az; orbit.pol = keep.pol; look.yaw = keep.yaw; look.pitch = keep.pitch; manual(); } } apply(); });
+  s.onResize((w, h) => { mirror.size(w * dpr() * (small ? 0.4 : 0.5), h * dpr() * (small ? 0.4 : 0.5)); if (!flight) { const keep = { az: orbit.az, pol: orbit.pol, yaw: look.yaw, pitch: look.pitch }; set(); if (live0 && !(state.mode === 'ship' && atHome)) { orbit.az = keep.az; orbit.pol = keep.pol; look.yaw = keep.yaw; look.pitch = keep.pitch; manual(); } } apply(); });
   let live0 = false, clock = 0, refN = 0; const lx = $('.profile');
   s.onFrame((dt) => {
     if (reduced) { env.uTime.value = 12; env.uFlow.value = 40; } else { env.uTime.value += dt; env.uFlow.value += dt * 6.5 * speed; clock += dt; }
+    if (!reduced && !atHome && state.mode === 'ship' && state.place === 'sea' && !flight && !drag && Math.abs(orbit.vaz || 0) < 0.5 && clock - turned > 4) { const id = run; fly(pose(state), 2.2).then(() => { if (id === run && state.mode === 'ship') atHome = true; }); }
     if (flight) stepFlight(dt); else if (!drag && !reduced) { // carry on turning a little after letting go
       const f = Math.exp(-dt * 3.4); if (state.mode === 'room' && Math.abs(look.vy || 0) > 0.01) { look.yaw = clampYaw(look.yaw + look.vy * dt); look.vy *= f; manual(); } else if (state.mode !== 'room' && Math.abs(orbit.vaz || 0) > 0.3) { orbit.az += orbit.vaz * dt; orbit.vaz *= f; manual(); } }
+    if (live0) rest(); const inside = state.mode === 'room' && !flight && inRoom && !placeTw?.isActive() && !gsap.isTweening(open?.cu?.uGone || {}); if (photos.step(dt, state, inside, camera.position, look.y0, reduced) && inside) { const y = clampYaw(look.yaw); if (y !== look.yaw) { look.yaw = y; look.vy = 0; manual(); } }
     // the world outside heels, not the ship: that keeps her shadows still
     const roll = reduced ? 0 : Math.sin(clock * 0.62) * 0.0062 * env.u_chop.value, pitch = reduced ? 0 : Math.sin(clock * 0.47 + 1) * 0.0028 * env.u_chop.value; const k = state.mode === 'room' ? 1.7 : 0.35; out.rotation.set(roll * k, 0, pitch * k); sky.rotation.set(0, 0, 0);
-    if (dirtyRef && !inRoom && (state.mode === 'ship' || ++refN % 4 === 0 || !flight && !drag)) { mirror.draw(camera); dirtyRef = false; } env.uRefOn.value = inRoom ? 0 : 1;
+    if (dirtyRef && !bare && !inRoom && (state.mode === 'ship' || ++refN % 4 === 0 || !flight && !drag)) { mirror.draw(camera); dirtyRef = false; } env.uRefOn.value = inRoom ? 0 : 1;
     if (state.mode === 'ship') { if (call.classList.contains('on')) { if (hotAt) { const w = canvas.clientWidth; const x = Math.min(hotAt.x + 22, w - call.offsetWidth - 12), y = Math.max(70, hotAt.y - call.offsetHeight - 18); call.style.transform = `translate(${x}px,${y}px)`; } else put(call, V(DECKS[hotDeck].call), 0.05, -1.1); } }
     tagList.forEach((t) => put(t.el, t.p)); if (state.mode !== 'ship') { const p = cam.p; const ang = state.mode === 'room' ? (look.yaw * 180) / Math.PI + 90 : 0; here.setAttribute('transform', `translate(${((p.x + 69.5) * 4.4).toFixed(1)} ${((31 - p.y) * 4.4).toFixed(1)}) scale(${Math.cos(ang * D2R).toFixed(3)} 1)`); }
     return !reduced;
@@ -251,8 +259,8 @@ async function build() {
   if (st.mode !== 'ship') { liftTo(st.deck, true); const o = await openDeck(st.deck); mark(st.plot); if (st.mode === 'room') { await o.ceiling(); o.tl?.progress(1); o.plan.visible = false; o.u.uFlat.value = 0; o.lampT.value = cur.rlamp; o.lit = true; openTop(false, true); } }
   await renderer.compileAsync(ship, camera, scene); ship.visible = true; for (const o of [L[3], L[5]]) o.updateMatrixWorld(true); renderer.shadowMap.needsUpdate = true; dirtyRef = true;
   live0 = true; api = { move }; const changed = write(st) !== write(state);
-  set(); await new Promise((q) => setTimeout(q, 120)); canvas.classList.add('on');
-  if (!reduced && st.mode === 'ship' && !changed) [...ORDER].reverse().forEach((n, k) => { const show = (on) => $$(`[data-deck="${n}"]`).forEach((a) => a.classList.toggle('hot', on)); gsap.timeline({ delay: 0.5 + k * 0.26 }).call(show, [true]).to(U[n].uHot, { value: 1, duration: 0.3, ease: 'power2.out' }).to(U[n].uHot, { value: 0, duration: 0.7, ease: 'power2.in' }, '+=.15').call(show, [false]); });
+  set(); await new Promise((q) => setTimeout(q, 120)); canvas.classList.add('on'); atHome = state.mode === 'ship'; still.lights(); rest();
+  if (!reduced && st.mode === 'ship' && !changed) [...ORDER].reverse().forEach((n, k) => { const show = (on) => { $$(`[data-deck="${n}"]`).forEach((a) => a.classList.toggle('hot', on)); if (!hotDeck) still.hot(on ? n : 0); }; gsap.timeline({ delay: 0.5 + k * 0.26 }).call(show, [true]).to(U[n].uHot, { value: 1, duration: 0.3, ease: 'power2.out' }).to(U[n].uHot, { value: 0, duration: 0.7, ease: 'power2.in' }, '+=.15').call(show, [false]); });
   hero.dataset.ready = ''; if (changed) move(st, state); else tags(); s.invalidate();
   // the furniture of the pool deck is small from here, so it comes aboard after the entrance
   poolside ||= loadPool(); await poolside;

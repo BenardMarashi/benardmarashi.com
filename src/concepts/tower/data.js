@@ -29,7 +29,7 @@ for (let n = LOW; n <= LAST; n++) {
       mx: type === 'pent' ? 1 : type === 'one' ? [1, -1, -1, 1][i] : [1, -1][i], mz: type === 'one' ? [1, 1, -1, -1][i] : 1,
       face: type === 'pent' ? 'All four sides' : type === 'one' ? FACE4[i] : FACE2[i],
       status: open ? 'available' : held ? 'reserved' : 'sold', price: base + (type === 'one' && i < 2 ? 22000 : 0),
-      finish: type === 'pent' ? [1, 0, 2][n - TOP] : (n + i) % 3,
+      finish: type === 'pent' ? 2 : (n + i) % 3,
     });
   }
 }

@@ -22,7 +22,16 @@ body:has(.ship[data-tone='dark'][data-mode='ship']) .top { color: #FFF7EA; } bod
 .ship[data-tone='dark'] { color: #FFF7EA; }
 .stage { position: absolute; inset: 0; touch-action: pan-y; cursor: grab; outline: none; } .stage:active { cursor: grabbing; } .stage.point { cursor: pointer; }
 .stage:focus-visible::after { content: ''; position: absolute; inset: 4px 4px calc(var(--console) + 4px); border: 3px solid var(--boot); pointer-events: none; }
-.stage canvas, .still { position: absolute; inset: 0; width: 100%; height: 100%; display: block; } .still { object-fit: cover; } .still[hidden] { display: none; } .stage canvas { opacity: 0; transition: opacity .5s; } .stage canvas.on { opacity: 1; }
+.stage { container-type: size; overflow: hidden; isolation: isolate; }
+/* the opening picture and the lights on it: placed so that every pixel falls where the live camera puts it (see still.js) */
+.still, .glowing { position: absolute; display: block; max-width: none; pointer-events: none; z-index: 1; --m: min(100cqh, 66.667cqw); --s: 5cqw; width: calc(var(--m) * 2.3877); height: calc(var(--m) * 1.5864); left: calc(50% + var(--s) - var(--m) * 1.3083); top: calc(50% + var(--console) * .34 - var(--m) * .8668); }
+@media (max-width: 900px) { .still, .glowing { --s: 0px; } }
+@media (max-aspect-ratio: 1/1) { .still, .glowing { width: 100.74cqw; height: 255.21cqw; left: -.37cqw; top: calc(50% - var(--console) * .1 - 120.89cqw); } }
+.still { transition: opacity .9s; } .stage.turning .still { opacity: 0; transition-duration: .28s; }
+.glowing { opacity: 0; transition: opacity .45s; background: rgb(255 150 58 / .42); mask: var(--w) 0 0 / 100% 100% no-repeat; } .glowing.on { opacity: 1; transition-duration: .25s; } .stage.turning .glowing { opacity: 0; }
+@media (max-aspect-ratio: 1/1) { .glowing { mask-image: var(--t); } }
+@media (prefers-reduced-motion: reduce) { .still, .glowing { transition: none !important; } }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; } .stage canvas { opacity: 0; transition: opacity .5s; } .stage canvas.on { opacity: 1; }
 .head { position: absolute; left: 40px; top: 104px; max-width: 660px; pointer-events: none; transition: opacity .35s, transform .5s cubic-bezier(.2, .7, .2, 1), color .8s; }
 .head h1 { font-size: clamp(38px, 4.3vw, 66px); } .head p { margin-top: 18px; max-width: 26em; font-size: 19px; line-height: 1.42; font-weight: 500; }
 .ship:not([data-mode='ship']) .head { opacity: 0; transform: translateY(-14px); visibility: hidden; transition: opacity .25s, transform .3s, visibility 0s .3s; }
@@ -85,3 +94,6 @@ h2 { font-size: clamp(32px, 3.5vw, 52px); } .year h2 + p, .homes h2 + p, .enquir
   .homes li a { grid-template-columns: 1fr auto; } .h-where { grid-column: 1; grid-row: 2; } .h-bed { grid-column: 1; grid-row: 3; } .h-size { grid-column: 1; grid-row: 4; } .h-price { grid-column: 2; } .h-go { grid-column: 1 / -1; grid-row: 4; justify-self: end; white-space: nowrap; } .enquire { grid-template-columns: 1fr; gap: 36px; } .enquire form { grid-template-columns: 1fr; } .foot { padding: 36px 20px; flex-direction: column; gap: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } html { scroll-behavior: auto; } }
+@media (min-width: 761px) { .ship[data-mode=ship] .hint { left: 40px; right: auto; } }
+/* a little more sea mist behind the words where they stand over the water */
+@media (max-aspect-ratio: 1/1) { .stage::before { content: ''; position: absolute; inset: 0 0 58%; z-index: 1; pointer-events: none; background: linear-gradient(rgb(216 220 221 / .3), rgb(216 220 221 / .5) 62%, rgb(216 220 221 / 0)); transition: opacity .9s; } .stage.turning::before { opacity: 0; transition-duration: .28s; } }

@@ -1,7 +1,8 @@
 import { AdditiveBlending, BoxGeometry, CanvasTexture, Color, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, NeutralToneMapping, NoColorSpace, Raycaster, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, TextureLoader, Vector2, Vector3 } from 'three';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { createStage, reduced } from '../stage3d.js';
+import { createStage, reduced, small } from '../stage3d.js';
+import { AIM, DIST, PITCH_, YAW, makePicture } from './photo.js';
 import { lamps, bulbs } from './points.js';
 import './drawings.js';
 import './sections.js';
@@ -36,13 +37,18 @@ const ease = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 
 async function start() {
   const s = await createStage(canvas, { fov: 19, exposure: 1.0, environment: 0.16, shadows: false, toneMapping: NeutralToneMapping });
-  const { scene, camera } = s;
+  const { scene, camera, renderer } = s;
+  const pic = await makePicture({ scene, renderer, rooms: ROOMS, pitch: PITCH, small, invalidate: s.invalidate }).catch((e) => { console.info('picture unavailable', e); return null; });
+  const model = new Group(); model.visible = false; scene.add(model);
+  const mats = {}, halos = {}; let cab = null, bulbMat = null, live = null;
+  // ---- the live model: fetched the first time somebody is about to turn the building
+  const wantLive = () => live ??= build().catch((e) => { console.info('live model unavailable', e); live = null; });
+  async function build() {
   const tl = new TextureLoader();
   const names = [...ROOMS.map((r) => r[0]), 'Shell', 'Street'];
   const [gltf, ...maps] = await Promise.all([s.load('/work/models/clinic.glb'), ...names.map((n) => tl.loadAsync(`/work/clinic-tex-${n}.webp`))]);
-  const model = new Group(); scene.add(model); model.add(gltf.scene);
-  const mats = {};
-  const cab = gltf.scene.getObjectByName('Cab');
+  model.add(gltf.scene);
+  cab = gltf.scene.getObjectByName('Cab');
   for (const o of [...gltf.scene.children]) {
     const map = maps[names.indexOf(o.name)];
     if (map) { map.flipY = false; map.colorSpace = SRGBColorSpace; map.channel = 0; map.anisotropy = 8; }
@@ -63,37 +69,38 @@ async function start() {
   const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
   gr.addColorStop(0, 'rgba(255,214,140,1)'); gr.addColorStop(.18, 'rgba(255,196,110,.42)'); gr.addColorStop(.5, 'rgba(255,180,90,.1)'); gr.addColorStop(1, 'rgba(255,170,80,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
   const halo = new CanvasTexture(c); halo.colorSpace = SRGBColorSpace;
-  const halos = {};
   const glow = (key, p, size, a) => { const m = halos[key] ??= new SpriteMaterial({ map: halo, blending: AdditiveBlending, depthWrite: false, transparent: true }); m.userData.a = a; const sp = new Sprite(m); sp.position.set(...p); sp.scale.setScalar(size); model.add(sp); };
   for (const [n, x, y, z, r] of lamps) if (n !== 'R0_lab') glow(n, [x, y, z + .25], r * 5.6, .55);
   glow('street', [-1.3, 3.28, 1.6], 2.6, .9);
   for (const b of bulbs) glow('bulbs', b, .62, .8);
-  const bulbMat = new MeshBasicMaterial({ color: '#ffe2a0' }), im = new InstancedMesh(new SphereGeometry(.045, 12, 10), bulbMat, bulbs.length), M = new Matrix4();
+  bulbMat = new MeshBasicMaterial({ color: '#ffe2a0' }); const im = new InstancedMesh(new SphereGeometry(.045, 12, 10), bulbMat, bulbs.length), M = new Matrix4();
   bulbs.forEach((b, i) => im.setMatrixAt(i, M.makeTranslation(...b))); model.add(im);
+  await renderer.compileAsync(model, camera, scene); for (const m of maps) renderer.initTexture(m); s.invalidate(); return true;
+  }
 
   // what the pointer can hit
-  const hit = ROOMS.map(([n, , f, x, w]) => { const m = new Mesh(new BoxGeometry(w, 2.56, 3.3)); m.position.set(x + w / 2, f * PITCH + 1.28, -1.65); m.visible = false; m.userData.n = n; model.add(m); return m; });
+  const hit = ROOMS.map(([n, , f, x, w]) => { const m = new Mesh(new BoxGeometry(w, 2.56, 3.3)); m.position.set(x + w / 2, f * PITCH + 1.28, -1.65); m.updateMatrixWorld(true); m.userData.n = n; return m; });
 
   let W = 1, H = 1, px = 60, narrow = false, stacked = false;
   s.onResize((w, h) => {
     W = w; H = h; stacked = innerWidth <= 1100; narrow = innerWidth <= 760;
-    px = narrow ? 37 : stacked ? w / 20.4 : Math.min(64, w / 24.8);
+    px = narrow ? 37 : stacked ? w / 20.4 : Math.max(Math.min(64, w / 24.8), Math.min(72, w / 36));
     camera.position.z = 0; view();
     camera.near = 10; camera.far = 140;
   });
-  const cam = { yaw: -.085, pitch: .085, zoom: 1 };
-  let mx = 0, my = 0, tx = 0, ty = 0, spin = 0, spinTo = 0, pan = 0, panTo = 0, scroll = 0;
+  const cam = { zoom: 1 };
+  let spin = 0, spinTo = 0, pan = 0, panTo = 0, turning = false, shown = pic ? 1 : 0;
   const target = new Vector3();
   function view() {
-    // the middle of the front wall sits at (bx, by) on screen, at px pixels a metre
-    const bx = narrow ? .5 : stacked ? .5 : .5507, by = narrow ? .90 : stacked ? .87 : .888;
-    const d = (H / px / cam.zoom) / 2 / Math.tan(camera.fov * Math.PI / 360);
-    const yaw = cam.yaw + mx * -.17 + spin, pitch = cam.pitch + my * .05 + scroll * .16;
-    target.set(9.2 + pan, 4.4, -.4);
-    camera.position.set(target.x + Math.sin(yaw) * Math.cos(pitch) * d, target.y + Math.sin(pitch) * d, target.z + Math.cos(yaw) * Math.cos(pitch) * d);
+    // the middle of the front wall sits at (bx, by) on screen, at px pixels a metre; the eye keeps its distance, so picture and model agree on every screen
+    const bx = stacked ? .5 : .5507, by = narrow ? .90 : stacked ? .87 : .888, k = px * cam.zoom, yaw = YAW + spin;
+    camera.fov = 2 * Math.atan(H / k / 2 / DIST) * 180 / Math.PI;
+    target.set(AIM[0] + pan, AIM[1], AIM[2]);
+    camera.position.set(target.x + Math.sin(yaw) * Math.cos(PITCH_) * DIST, target.y + Math.sin(PITCH_) * DIST, target.z + Math.cos(yaw) * Math.cos(PITCH_) * DIST);
     camera.lookAt(target);
-    camera.setViewOffset(W, H, (.5 - bx) * W, (.5 - by) * H + 4.4 * px * cam.zoom, W, H);
+    camera.setViewOffset(W, H, (.5 - bx) * W, (.5 - by) * H + AIM[1] * k, W, H);
     camera.updateMatrixWorld(true);
+    pic?.put(bx * W - pan * Math.cos(YAW) * k, by * H - AIM[1] * k, k, W, H);
   }
   const v = new Vector3();
   function overlay() {
@@ -106,11 +113,17 @@ async function start() {
   const lift = { y: PITCH };
   let hover = '';
   s.onFrame((dt) => {
-    mx = ease(mx, tx, 4, dt); my = ease(my, ty, 4, dt); spin = ease(spin, spinTo, 6, dt); pan = ease(pan, panTo, 9, dt);
+    if (model.children.length || !turning) spin = ease(spin, spinTo, 6, dt); pan = ease(pan, panTo, 9, dt);
+    if (Math.abs(spin - spinTo) < .0004) spin = spinTo;
+    // picture at rest, model while it turns
+    const rest = pic && (!model.children.length || (!turning && Math.abs(spin) < .004)) ? 1 : 0, was = shown; shown = rest ? Math.min(1, shown + dt / .4) : Math.max(0, shown - dt / .16);
+    if (pic) { pic.opacity = shown; model.visible = shown < 1 && model.children.length > 0; } else model.visible = true;
     view(); overlay();
-    let sum = 0;
+    let sum = 0; for (const [n] of ROOMS) sum += lit[n].v / 6;
+    pic?.set(ROOMS.map(([n]) => lit[n].v), ROOMS.map(([n]) => +(hover === n && lit[n].on)), sum, amb.cab, lift.y);
+    if (model.children.length && model.visible) {
     for (const [n] of ROOMS) {
-      const r = lit[n], t = mats[n]; sum += r.v / 6;
+      const r = lit[n], t = mats[n];
       for (const m of t.lit) m.lightMapIntensity = SCALE * (.035 + .965 * r.v) * (hover === n && r.on ? 1.14 : 1);
       for (const m of t.glow) m.color.setScalar(.12 + 2.1 * r.v);
       for (const m of t.screen) m.color.setScalar(.25 + .85 * r.v);
@@ -124,21 +137,23 @@ async function start() {
     halos.street.opacity = .9 * amb.street; halos.bulbs.opacity = .8 * amb.bulbs; bulbMat.color.setRGB(.25 + 1.7 * amb.bulbs, .22 + 1.3 * amb.bulbs, .18 + .7 * amb.bulbs);
     for (const m of mats.Cab.lit) m.emissiveIntensity = .5 * amb.cab; for (const m of mats.Cab.glow) m.color.setScalar(.2 + 1.8 * amb.cab);
     cab.position.y = lift.y;
-    return Math.abs(mx - tx) + Math.abs(my - ty) + Math.abs(spin - spinTo) + Math.abs(pan - panTo) > .0006;
+    }
+    return shown !== was || shown !== rest || (model.children.length > 0 && Math.abs(spin - spinTo) > .0004) || Math.abs(pan - panTo) > .0006;
   });
   wake = s.invalidate;
 
   if (!reduced) {
     for (const [n] of ROOMS) lit[n].v = 0;
-    Object.assign(amb, { bulbs: 0, cab: 0, street: 0 }); lift.y = 0; cam.zoom = .94; cam.yaw = -.22;
+    Object.assign(amb, { bulbs: 0, cab: 0, street: 0 }); lift.y = 0; cam.zoom = .955;
     gsap.set('#labels button', { opacity: 0 });
   }
+  if (!pic) await wantLive();
   await s.start(); view(); overlay(); s.invalidate();
   if (reduced) return;
 
   const on = (n, at) => tm.call(() => setRoom(n, true), null, at).to(lit[n].tag, { opacity: 1, duration: .3 }, at + .1);
   const tm = gsap.timeline({ delay: .15, onUpdate: wake });
-  tm.to(cam, { zoom: 1, yaw: -.085, duration: 2.5, ease: 'power2.out' }, 0)
+  tm.to(cam, { zoom: 1, duration: 2.5, ease: 'power2.out' }, 0)
     .to(amb, { street: 1, duration: .15 }, .05).to(amb, { cab: 1, duration: .2 }, .3);
   on('R0_wait', .3); on('R0_desk', .52); on('R0_lab', .74);
   tm.to(lift, { y: PITCH, duration: .9, ease: 'sine.inOut' }, .7);
@@ -150,22 +165,21 @@ async function start() {
   let floor = 1;
   const call = (f) => { if (f === floor || tm.isActive()) return; floor = f; gsap.to(lift, { y: f * PITCH, duration: .7 + Math.abs(lift.y / PITCH - f) * .5, ease: 'sine.inOut', overwrite: true, onUpdate: wake }); };
   const ray = new Raycaster(), p = new Vector2();
-  const at = (e) => { const r = canvas.getBoundingClientRect(); p.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); ray.setFromCamera(p, camera); for (const h of hit) h.updateMatrixWorld(); return ray.intersectObjects(hit)[0]?.object.userData.n ?? ''; };
+  const at = (e) => { const r = canvas.getBoundingClientRect(); p.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); ray.setFromCamera(p, camera); return ray.intersectObjects(hit)[0]?.object.userData.n ?? ''; };
   const point = (n) => { if (n === hover) return; lit[hover]?.tag.classList.remove('hot'); hover = n; lit[n]?.tag.classList.add('hot'); canvas.style.cursor = n ? 'pointer' : ''; if (n) call(+n[1]); wake(); };
   let down = null;
-  hero.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || down) return; tx = e.clientX / innerWidth * 2 - 1; ty = (e.clientY / 900) * 2 - 1; point(e.target === canvas ? at(e) : ''); wake(); });
-  hero.addEventListener('pointerleave', () => { tx = ty = 0; point(''); wake(); });
-  canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, s: spinTo, p: panTo, id: e.pointerId, moved: false }; });
+  hero.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || down) return; point(e.target === canvas ? at(e) : ''); });
+  hero.addEventListener('pointerleave', () => point(''));
+  canvas.addEventListener('pointerdown', (e) => { if (!narrow) wantLive(); down = { x: e.clientX, s: spinTo, p: panTo, id: e.pointerId, moved: false }; });
   canvas.addEventListener('pointermove', (e) => {
     if (!down) return; const d = e.clientX - down.x;
-    if (!down.moved && Math.abs(d) > 6) { down.moved = true; canvas.setPointerCapture(down.id); canvas.style.cursor = 'grabbing'; }
+    if (!down.moved && Math.abs(d) > 6) { down.moved = true; canvas.setPointerCapture(down.id); canvas.style.cursor = 'grabbing'; turning = !narrow; }
     if (!down.moved) return;
     if (narrow) panTo = Math.max(-5.2, Math.min(5.2, down.p - d / px)); else spinTo = Math.max(-.42, Math.min(.42, down.s - d / 900));
     wake();
   });
-  const up = (e) => { if (!down) return; if (!down.moved && e.type === 'pointerup') { const n = at(e); if (n) { setRoom(n, !lit[n].on); call(+n[1]); } } down = null; canvas.style.cursor = ''; };
+  const up = (e) => { if (!down) return; if (!down.moved && e.type === 'pointerup') { const n = at(e); if (n) { setRoom(n, !lit[n].on); call(+n[1]); } } down = null; turning = false; spinTo = 0; canvas.style.cursor = ''; wake(); };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
-  ScrollTrigger.create({ trigger: hero, start: innerWidth > 1100 ? 'top top' : 'center center', end: 'bottom top', onUpdate: (t) => { scroll = t.progress; wake(); } });
 }
 start().catch((e) => { console.info('3D unavailable', e); canvas.hidden = labels.hidden = true; $('#still').hidden = false; });
 

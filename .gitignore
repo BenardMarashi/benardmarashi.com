@@ -43,3 +43,5 @@ models-src/*_raw.glb
 
 # raw 3D exports and work files for the concept sites stay local
 models-src/concepts/
+models-src/polyhaven/
+models-src/photo/out/

@@ -95,8 +95,8 @@ export function snowfall(n, U, px) {
     uniforms: { ...U, uPx: px }, transparent: true, depthWrite: false,
     vertexShader: /* glsl */`attribute vec2 aR; uniform float uTime,uPx; varying float a;
 void main(){vec3 p=position; p.y=mod(p.y-uTime*(.42+aR.x*.5),14.)+.15; p.x+=sin(uTime*(.3+aR.y*.5)+aR.x*40.)*.45; p.z+=cos(uTime*.4+aR.y*30.)*.25;
-bool in_=p.x>-.5&&p.x<11.3&&p.z>-.6&&p.z<5.35&&p.y<9.2; bool front=p.x>-.6&&p.x<11.4&&p.z>5.&&aR.y>.3;
-a=(in_||front)?0.:(.4+.55*aR.y)*smoothstep(.15,.8,p.y)*smoothstep(14.,12.5,p.y);
+bool in_=p.x>-.5&&p.x<11.3&&p.z>-.6&&p.z<5.35&&p.y<9.2; bool behind=p.z<-.5&&p.y<9.&&p.x+.2*p.z>-.6&&p.x+.2*p.z<11.4; bool front=p.x>-.6&&p.x<11.4&&p.z>5.&&aR.y>.3;
+a=(in_||front||behind)?0.:(.4+.55*aR.y)*smoothstep(.15,.8,p.y)*smoothstep(14.,12.5,p.y);
 gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); gl_PointSize=(1.4+aR.x*aR.x*3.6)*uPx*30./gl_Position.w*1.; if(a==0.)gl_Position=vec4(2.,2.,2.,1.);}`,
     fragmentShader: `varying float a; void main(){float d=length(gl_PointCoord-.5); gl_FragColor=vec4(.95,.98,1.,a*smoothstep(.5,.12,d));}`,
   });

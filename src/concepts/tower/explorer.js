@@ -3,12 +3,13 @@ import { createStage, reduced, small } from '../stage3d.js';
 import { LAST, LOW, PITCH, PENT_PITCH, TOP, baseY, onFloor } from './data.js';
 import { SUN, U, makeCity, makeSky, makeTower } from './world.js';
 import { createHome, prefetch } from './home.js';
+import { makePhotos } from './photo.js';
 
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), D2R = Math.PI / 180;
 export async function start({ S, bus, go, pick, eye, say }) {
   const canvas = document.querySelector('.ex-c'), st = await createStage(canvas, { fov: 30, near: 1, far: 5200, exposure: 1, environment: 0, shadows: false, toneMapping: NeutralToneMapping });
   const { scene, camera, renderer } = st; scene.environment?.dispose(); scene.environment = null; U.uEve.value = S.eve ? 1 : 0;
-  const sky = makeSky(renderer), city = makeCity(small), tower = makeTower(); scene.add(sky.dome, ...city.meshes, ...tower.meshes); const TU = tower.uniforms;
+  const sky = makeSky(renderer), city = makeCity(small), tower = makeTower(); scene.add(sky.dome, ...city.meshes, ...tower.meshes); const photo = makePhotos(scene, renderer, () => st.invalidate(), small); const TU = tower.uniforms;
   let W = 1440, H = 900, home = null, seq = 0; const phone = () => W < 760;
 
   // ------------------------------------------------------------ camera
@@ -90,9 +91,9 @@ export async function start({ S, bus, go, pick, eye, say }) {
   const walk = (a, b) => { const P = home.plan.paths, k = P[`${a}>${b}`] || P[`${b}>${a}`]; if (!k) return []; const l = P[`${a}>${b}`] ? k : [...k].reverse(); return l.map(([x, y]) => home.world(x, y, 1.5)); };
   bus.on((k, was) => {
     if (k === 'hover') { tower.setHot(S.floor); prefetchSoon(); st.invalidate(); return; }
-    if (k === 'light') { const n = home; n?.light(S.eve, false).then(() => { st.invalidate(); return n.light(S.eve); }).catch(() => {}); st.invalidate(); return; }
+    if (k === 'light') { photo.want(S); const n = home; n?.light(S.eve, false).then(() => { st.invalidate(); return n.light(S.eve); }).catch(() => {}); st.invalidate(); return; }
     if (k === 'turn') { aim.yaw += was * 0.45; st.invalidate(); return; }
-    if (k !== 'route') return; const h = S.home, room = () => home.plan.rooms.find((r) => r.id === S.room); canvas.classList.remove('hit'); hintFor();
+    if (k !== 'route') return; photo.want(S); if (S.state === 'tower') photo.drop(); const h = S.home, room = () => home.plan.rooms.find((r) => r.id === S.room); canvas.classList.remove('hit'); hintFor();
     if (S.state === 'tower') { if (home) { close(); } tower.setHot(S.floor); const o = towerView(); if (was.state !== 'tower' || fly) swing(o, 1.7); else st.invalidate(); return; }
     tower.setHot(-1); const same = home && home.home === h, sibling = home && !same && home.home.type === h.type && home.home.mx === h.mx && home.home.mz === h.mz && grow.lift > 0.9;
     if (sibling && was.room === S.room) { rideTo(h); return; }
@@ -122,7 +123,7 @@ export async function start({ S, bus, go, pick, eye, say }) {
 
   // ------------------------------------------------------------ frame
   st.onResize((w, h) => { W = w; H = h; if (!fly) { if (S.state === 'tower') settle('orbit', towerView()); else if (S.state === 'home' && home) settle('orbit', homeView(S.home)); } place(0); });
-  st.onFrame((dt) => { const a = riding(dt), b = build(dt), c = moods(dt), d = tower.step(reduced ? 1 : dt), e = place(dt); if (home) { camera.getWorldDirection(v); eye(camera.position.x * S.home.mx, camera.position.z * S.home.mz, v.x * S.home.mx, v.z * S.home.mz, S.state === 'room' && mode === 'look'); } return a || b || c || d || e; });
+  st.onFrame((dt) => { const a = riding(dt), b = build(dt), c = moods(dt), d = tower.step(reduced ? 1 : dt), e = place(dt), rm = S.state === 'room' && home?.plan.rooms.find((x) => x.id === S.room), f = photo.step(dt, S, !!rm && mode === 'look' && !fly && !ride && grow.lt >= 1 && Math.abs(eve - (S.eve ? 1 : 0)) < 0.02, camera.position, rm ? roomView(S.home, rm).yaw : 0, reduced); if (mode === 'look' && !fly) photo.limit(aim, camera.fov, W / H); if (home) { camera.getWorldDirection(v); eye(camera.position.x * S.home.mx, camera.position.z * S.home.mz, v.x * S.home.mx, v.z * S.home.mz, S.state === 'room' && mode === 'look'); } return a || b || c || d || e || f; });
   tower.setHot(S.state === 'tower' ? S.floor : -1); settle('orbit', towerView()); if (S.state !== 'tower') { S.state === 'home' && settle('orbit', homeView(S.home)); bus.emit('route', { state: 'tower', room: null }); }
-  await st.start(); canvas.classList.add('on'); hintFor(); window.__q = { get tris() { return renderer.info.render.triangles; }, get calls() { return renderer.info.render.calls; }, city: city.tris, tower: tower.tris, S, st, U, get home() { return home; }, get idle() { return !fly && !grow.on && !ride; } };
+  await st.start(); canvas.classList.add('on'); hintFor(); window.__q = { get tris() { return renderer.info.render.triangles; }, get calls() { return renderer.info.render.calls; }, city: city.tris, tower: tower.tris, S, st, U, get home() { return home; }, photo, get idle() { return !fly && !grow.on && !ride; } };
 }

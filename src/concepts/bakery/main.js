@@ -23,6 +23,7 @@ function batch() {
   gsap.timeline().to(b, { p: 1, duration: 9, ease: 'none', onUpdate: B.bakeDecks }).to(S, { od0: 1, od1: 1, od2: 1, steam: 1, duration: .9, stagger: .12, ease: 'power2.out', onUpdate: B.invalidate }).to(S, { od0: 0, od1: 0, od2: 0, steam: 0, duration: 1.1, delay: 2.6, onUpdate: B.invalidate });
   say('A batch went in. It takes nine seconds here and forty-five minutes on Lantern Street.');
 }
+for (const e of ['pointerover', 'focusin', 'pointerdown']) $('#sw').addEventListener(e, () => B?.wantLights(), { passive: true });
 $('#sw').onclick = (e) => { const b = e.target.closest('button'); if (b) flip(b.dataset.k, !want[b.dataset.k], true); };
 // ---------------------------------------------------------------- the clock
 const slider = $('#t'); let lastStock = '';
@@ -58,7 +59,7 @@ ex.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && view !== 'overview') { open('overview'); canvas.focus({ preventScroll: true }); return; } if (e.target !== canvas) return; const k = { ArrowLeft: () => B?.turn(-1), ArrowRight: () => B?.turn(1), ArrowUp: () => (view === 'walk' ? step(1) : open('walk', at)), ArrowDown: () => (view === 'walk' ? step(-1) : null), Enter: () => (view === 'walk' ? order(true) || open('walk', 'case') : open('walk', at)) }[e.key]; if (k) { e.preventDefault(); k(); }
 });
 // ---------------------------------------------------------------- the order
-const panel = $('#order'), count = () => B?.box.list.length ?? 0, total = () => (B?.box.list ?? []).reduce((a, e) => a + e.it.price, 0); let review = false, held = ''; const thumb = {};
+const panel = $('#order'), count = () => B?.box.list.length ?? 0, total = () => (B?.box.list ?? []).reduce((a, e) => a + e.it.price, 0); let review = false, held = ''; const thumb = Object.fromEntries(items.map((i) => [i.id, `/work/bakery-photo-item-${i.id}.webp`]));
 function say(s) { const el = $('#toast'); el.textContent = s; clearTimeout(say.t); el.classList.add('on'); say.t = setTimeout(() => el.classList.remove('on'), 4200); }
 function order(on) { panel.hidden = !on; if (on) renderOrder(); return false; }
 function renderOrder() {
@@ -77,7 +78,7 @@ $('#tote').onclick = () => { review = count() > 0 && view === 'walk' && at === '
 const on = {
   frame() { if (!B) return; const w = view === 'walk'; const put = [], tight = innerWidth <= 760; for (const pin of pins) { const { el, r } = pin, show = !w && !(r.hide); if (el.hidden !== !show) el.hidden = !show; if (!show) continue; const p = B.project(...r.at); if (tight) { const h = (pin.w ??= el.firstChild.offsetWidth / 2); for (const q of put) if (Math.abs(q.x - p.x) < q.h + h - 4 && Math.abs(q.y - p.y) < 30) p.y = q.y + (p.y < q.y - 12 ? -30 : 30); put.push({ x: p.x, y: p.y, h }); } el.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`; } },
   move(m) { ex.toggleAttribute('data-moving', m); }, step(s) { ex.dataset.step = s; if (s === 'ready' || s === 'shop') { ready = true; } if (s === 'ready') { pinsIn(); if (view === 'walk') B.go('walk', at, { instant: true }); renderOrder(); } },
-  thumb(id, u) { thumb[id] = u; const el = panel.querySelector(`[data-t=${id}]`); if (el) el.style.backgroundImage = `url(${u})`; }, near() { ex.dataset.near = ''; renderOrder(); }, pick(h) { if (h.box) take(h.box); else add(h.id, h.slot); }, hover(h) { const it = h?.id && items.find((i) => i.id === h.id); canvas.title = it ? `${it.name}, ${usd(it.price)}` : h?.box ? 'Take it back out' : ''; },
+  near() { ex.dataset.near = ''; renderOrder(); }, pick(h) { if (h.box) take(h.box); else add(h.id, h.slot); }, hover(h) { const it = h?.id && items.find((i) => i.id === h.id); canvas.title = it ? `${it.name}, ${usd(it.price)}` : h?.box ? 'Take it back out' : ''; },
 };
 function pinsIn() { if (!reduced) gsap.fromTo('.pin', { opacity: 0 }, { opacity: 1, duration: .3, stagger: .06 }); }
 setTime(S.t); fromHash(false);

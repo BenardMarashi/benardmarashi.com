@@ -1,5 +1,5 @@
 // The bakery itself: loading in steps, light, camera (overview, walk, plan), bread that rises and browns, and stock on the shelves.
-import { AdditiveBlending, BackSide, BufferAttribute, BufferGeometry, CanvasTexture, Color, CylinderGeometry, DirectionalLight, DoubleSide, DynamicDrawUsage, Euler, Group, InstancedBufferAttribute, InstancedMesh, LineBasicMaterial, LineSegments, MathUtils, Matrix4, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, NeutralToneMapping, PerspectiveCamera, PlaneGeometry, Quaternion, Raycaster, RingGeometry, Scene, ShaderChunk, Sprite, SpriteMaterial, SRGBColorSpace, TextureLoader, UnsignedByteType, Vector2, Vector3, WebGLRenderTarget } from 'three';
+import { AdditiveBlending, BackSide, BufferAttribute, BufferGeometry, CanvasTexture, Color, CylinderGeometry, DirectionalLight, DoubleSide, DynamicDrawUsage, Euler, Group, InstancedBufferAttribute, InstancedMesh, LineBasicMaterial, LineSegments, MathUtils, Matrix4, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, NeutralToneMapping, PerspectiveCamera, PlaneGeometry, Quaternion, Raycaster, RingGeometry, Scene, ShaderChunk, Sprite, SpriteMaterial, SRGBColorSpace, TextureLoader, Vector2, Vector3 } from 'three';
 import gsap from 'gsap';
 import { createStage, reduced, small } from '../stage3d.js';
 import { createLight } from './lightmix.js';
@@ -7,6 +7,7 @@ import { pts } from './light.js';
 import { day, tints } from './sky.js';
 import { items, links, nodes, ovenPlan, rooms, stock, views } from './data.js';
 import * as draw from './textures.js';
+import { makePhotos } from './photo.js';
 
 const V = (x, y, z) => new Vector3(x, z, -y), lerp = MathUtils.lerp, clamp = MathUtils.clamp, damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 const phone = () => innerWidth <= 760;
@@ -31,6 +32,7 @@ export async function createBakery(canvas, S, on) {
   const kinds = {
     matte: {}, satin: { roughness: .34, env: .30 }, metal: { roughness: .3, metalness: .72, env: .85 }, leafy: { side: DoubleSide, roughness: .7 }, wood: { roughness: .5, tex: 'wood', env: .14 }, tile: { roughness: .2, tex: 'tile', env: .34 }, check: { roughness: .26, tex: 'check', env: .26 }, brick: { tex: 'brick' }, cloth: { tex: 'cloth', roughness: .95 }, paving: { tex: 'paving' }, print: { tex: 'print', roughness: .6 }, terra: { roughness: .8 }, hot: { roughness: .9, color: '#c08a5a' },
   };
+  const dark = new Mesh(new PlaneGeometry(.31, .17), new MeshBasicMaterial({ color: '#0a0b0e', transparent: true, opacity: 0 })); dark.position.copy(V(5.59, 7.736, 1.835)); dark.visible = false; world.add(dark); // the oven display, when it is off
   const mats = {}, glow = {};
   function material(kind, set, node) {
     if (kind === 'glass') return (mats.glass ??= (() => { const m = new MeshPhysicalMaterial({ color: '#e9f4f8', roughness: .04, metalness: 0, transparent: true, opacity: .13, envMap: env, side: DoubleSide, depthWrite: false }); shiny.push([m, .9]); return m; })());
@@ -38,7 +40,7 @@ export async function createBakery(canvas, S, on) {
     const key = kind + set; if (mats[key]) return mats[key];
     const { env: e, tex, ...o } = kinds[kind] ?? {}, m = mats[key] = baked({ ...o, ...(tex ? maps[tex] : {}) }, set); if (e) { m.envMap = env; shiny.push([m, e]); } return m;
   }
-  const parts = {};
+  const parts = {}, board = new MeshBasicMaterial({ color: '#ffffff' }); // the menu over the tables
   async function part(file, set) {
     const url = await unpack(`/work/models/bakery-${file}.gz.glb`), g = (await st.load(url)).scene; URL.revokeObjectURL(url); maps ??= Object.fromEntries(['wood', 'tile', 'check', 'brick', 'paving', 'cloth', 'print'].map((k) => [k, draw[k](small ? 1024 : 2048)]));
     for (const o of [...g.children]) { const box = new Group(), pv = pts[o.name]; if (pv && typeof pv[0] === 'number') { box.position.copy(V(...pv)); o.position.sub(box.position); } box.add(o); parts[o.name] = box; o.traverse((m) => { if (m.isMesh) { m.material = material(m.material.name, set, o.name); if (m.material.transparent) m.renderOrder = 3; m.castShadow = m.receiveShadow = false; } }); box.userData.home = box.position.clone(); world.add(box); }
@@ -88,17 +90,8 @@ export async function createBakery(canvas, S, on) {
   function bakeGeo(o) { const g = o.geometry.clone(), p = g.attributes.position, n = g.attributes.normal, P = new Float32Array(p.count * 3), Nn = new Float32Array(p.count * 3), Uv = new Float32Array(p.count * 2), v = new Vector3(); o.updateMatrixWorld(true); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld).toArray(P, i * 3); v.fromBufferAttribute(n, i).normalize().toArray(Nn, i * 3); Uv[i * 2] = g.attributes.uv.getX(i); Uv[i * 2 + 1] = g.attributes.uv.getY(i); } const r = new BufferGeometry(); r.setAttribute('position', new BufferAttribute(P, 3)); r.setAttribute('normal', new BufferAttribute(Nn, 3)); r.setAttribute('uv', new BufferAttribute(Uv, 2)); r.setIndex(g.index); return r; }
   let nearTask; const near = () => (nearTask ??= (async () => {
     await Promise.all(items.map(async (it) => { const [t, n] = await Promise.all([L.loadAsync(`/work/bakery-tex-p-${it.id}.webp`), L.loadAsync(`/work/bakery-tex-pn-${it.id}.webp`)]); t.colorSpace = SRGBColorSpace; for (const x of [t, n]) { x.flipY = false; x.wrapS = 1000; x.anisotropy = 8; } food.mats[it.id] = crust(t, n, { cruller: .5, kringle: .15, croissant: .22, pie: .2 }[it.id] ?? 0); renderer.initTexture(t); renderer.initTexture(n); }));
-    dress('near'); await thumbs(); on.near?.();
+    dress('near'); on.near?.();
   })());
-  /** small pictures for the order list, taken from the same models */
-  async function thumbs() {
-    const Z = 160, rt = new WebGLRenderTarget(Z, Z, { type: UnsignedByteType, samples: 4, colorSpace: SRGBColorSpace }), sc = new Scene(), cam = new PerspectiveCamera(20, 1, .01, 5), k = new DirectionalLight('#fff3e0', 2.9), px = new Uint8Array(Z * Z * 4), c = document.createElement('canvas'); c.width = c.height = Z; k.position.set(-.6, 1, .5); sc.add(k); const g = c.getContext('2d');
-    for (const it of items) {
-      const s = food.mats[it.id], mat = crust(s.map, s.normalMap, s.clearcoat), geo = food.geo['hero_' + it.id].clone(); geo.setAttribute('bake', new BufferAttribute(new Float32Array(geo.attributes.position.count).fill(1), 1)); mat.userData.lit.value.setRGB(1, .98, .95); const m = new Mesh(geo, mat); sc.add(m); geo.computeBoundingSphere(); const { center: o, radius: r } = geo.boundingSphere; cam.position.set(o.x + r * .9, o.y + r * 4.3, o.z + r * 4.6); cam.lookAt(o);
-      const was = renderer.getRenderTarget(); renderer.setRenderTarget(rt); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(sc, cam); renderer.readRenderTargetPixels(rt, 0, 0, Z, Z, px); renderer.setRenderTarget(was); const im = g.createImageData(Z, Z);
-      for (let y = 0; y < Z; y++) for (let x = 0; x < Z; x++) { const a = (y * Z + x) * 4, b = ((Z - 1 - y) * Z + x) * 4, q = px[a + 3]; for (let j = 0; j < 3; j++) im.data[b + j] = q ? 255 * Math.pow(Math.min(1, px[a + j] / q), 1 / 2.2) : 0; im.data[b + 3] = q; } g.putImageData(im, 0, 0); on.thumb?.(it.id, c.toDataURL('image/webp', .9)); sc.remove(m); geo.dispose(); mat.dispose(); await new Promise((f) => setTimeout(f));
-    } rt.dispose();
-  }
   function dress(lv) { // one set for the overview, one for standing in front of it; only one is ever drawn
     const set = food.sets[lv] = {}, far = lv === 'far';
     for (const it of items) for (const k of ['', 'oven_']) { const m = set[k + it.id] = mk(food.geo[`${lv}_${it.id}`], far || k ? cloneMat(far ? food.farMat : food.mats[it.id], lv + k + it.id) : food.mats[it.id], k ? 24 : slots[it.id].length); m.userData.id = it.id; if (k) m.count = 0; world.add(m); }
@@ -123,10 +116,10 @@ export async function createBakery(canvas, S, on) {
     if (!food.level) return; const use = {};
     for (let k = 0; k < 3; k++) {
       let id = null, b = 0; const job = ovenPlan.find((o) => o[4] === k && S.t >= o[1] - .12 && S.t < o[2] + .05);
-      if (S.ovens > .5) { if (batch.on) { id = ['loaf', 'roll', 'croissant'][k]; b = batch.p; } else if (job) { id = job[3]; b = clamp((S.t - job[1]) / (job[2] - job[1]), 0, 1); } else { id = ['loaf', 'croissant', 'roll'][k]; b = [.4, .95, .7][k]; } }
+      if (S.ovens > .5) { if (batch.on) { id = ['loaf', 'croissant', 'roll'][k]; b = batch.p; } else if (job) { id = job[3]; b = clamp((S.t - job[1]) / (job[2] - job[1]), 0, 1); } else { id = ['loaf', 'croissant', 'roll'][k]; b = [.85, .95, .9][k]; } }
       if (!id) continue; const [[x0, x1], y0, y1, z] = pts.decks[k], big = id === 'loaf', cols = big ? 5 : 8, rows = big ? 2 : 3; (use[id] ??= []).push([k, b, cols, rows, x0, x1, y0, y1, z]);
     }
-    for (const it of items) { const m = food.inst['oven_' + it.id]; let i = 0; for (const [k, b, cols, rows, x0, x1, y0, y1, z] of use[it.id] ?? []) for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { if (i >= 24) break; const w = clamp(b * 1.12 - ((c * 3 + r * 5) % 7) * .018, 0, 1), up = Math.min(1, w / .5), sq = 1 - Math.pow(1 - up, 2); dummy.compose(V(lerp(x0, x1, (c + .5) / cols), lerp(y0, y1, (r + .5) / rows), z), q0.setFromEuler(e0.set(0, it.id === 'loaf' ? Math.PI / 2 * 0 + (c % 2) * .1 : c * 1.7, 0)), new Vector3(lerp(.86, 1, sq), lerp(.5, 1, sq), lerp(.86, 1, sq))); m.setMatrixAt(i, dummy); m.geometry.attributes.bake.array[i] = w; i++; } m.count = i; m.visible = i > 0; m.instanceMatrix.needsUpdate = true; m.geometry.attributes.bake.needsUpdate = true; }
+    for (const it of items) { const m = food.inst['oven_' + it.id]; let i = 0; for (const [k, b, cols, rows, x0, x1, y0, y1, z] of use[it.id] ?? []) for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { if (i >= 24) break; const w = clamp(b * 1.12 - ((c * 3 + r * 5) % 7) * .018, 0, 1), up = Math.min(1, w / .5), sq = 1 - Math.pow(1 - up, 2); dummy.compose(V(lerp(x0, x1, (c + .5) / cols), lerp(y0, y1, (r + .5) / rows), z), q0.setFromEuler(e0.set(0, it.id === 'loaf' ? 0 : it.id === 'croissant' ? .2 : c * 1.7 + r, 0)), new Vector3(lerp(.86, 1, sq), lerp(.5, 1, sq), lerp(.86, 1, sq))); m.setMatrixAt(i, dummy); m.geometry.attributes.bake.array[i] = w; i++; } m.count = i; m.visible = i > 0; m.instanceMatrix.needsUpdate = true; m.geometry.attributes.bake.needsUpdate = true; }
     st.invalidate();
   }
   // ------------------------------------------------ light state
@@ -137,15 +130,16 @@ export async function createBakery(canvas, S, on) {
     const g = (n, r, gr, b, v) => glow[n]?.color.setRGB(r * v, gr * v, b * v); g('lampsA', 1.9, 1.75, 1.5, .18 + S.lights); g('lampsB', 1.9, 1.8, 1.6, .18 + S.lights); g('caseLight', 1.8, 1.7, 1.5, .2 + S.lights); g('ovenLamp', 2.4, 1.3, .5, .05 + S.ovens); g('lampStreet', 2, 1.6, 1.1, .3 + S.sign * (1 - d)); if (glow.neon) glow.neon.color.setRGB(lerp(.28, 2.3, S.sign), lerp(.12, .42, S.sign), lerp(.12, .16, S.sign));
     ovenLit.copy(lift(z.oven, .9)); const om = (ovenLit.r + ovenLit.g + ovenLit.b) / 3; ovenLit.lerp(off.setRGB(om * 1.12, om, om * .82), .7); // the glow is orange, the crust should still read brown
     for (const lv in food.sets) for (const it of items) { food.sets[lv][it.id].material.userData.lit.value.copy(lift(z[zoneOf[it.id]])); food.sets[lv]['oven_' + it.id].material.userData.lit.value.copy(ovenLit); }
-    boxLit.copy(lift(z.box)); heroLit.copy(lift(z.box, 1.05)); mixDirty = true; st.invalidate();
+    dark.material.opacity = 1 - S.ovens; dark.visible = S.ovens < .99 && !!parts.roomBack; board.color.copy(lift(z.wall, 1.15)); boxLit.copy(lift(z.box)); heroLit.copy(lift(z.box, 1.05)); if (photo.solo) heroLit.multiply(warm); mixDirty = true; st.invalidate();
   }
   const lift = (c, k = 1) => off.copy(c).multiplyScalar(k / Math.PI), boxLit = new Color(), heroLit = new Color(), ovenLit = new Color(); let mixDirty = true;
   // ------------------------------------------------ camera
   const orb = { az: -.50, pitch: .80, tall: 13.6, fov: 24, x: 6.7, y: 3.6, z: .4, sx: 0, sy: 0 }, home = {}, eye = { p: V(...views.shop.p), q: new Quaternion(), f: 50, yaw: 0, pit: 0 }, mode = { view: 'overview', at: 'shop', k: 0, busy: false };
   let W = 1, H = 1, drag = { yaw: 0, pit: 0, y: 0, p: 0 }, ptr = { x: 0, y: 0, tx: 0, ty: 0 };
-  function fit() { const p = phone(), a = W / H; Object.assign(home, { overview: { az: p ? -.42 : -.50, pitch: p ? .86 : .78, fov: 24, tall: p ? Math.max(15.5, 19.5 / a) : Math.max(14.7, 24 / a), x: 6.9, y: 3.35, z: .5, sx: p || W <= 900 ? 0 : .15, sy: p ? -.005 : .035 }, plan: { az: 0, pitch: Math.PI / 2 - .0005, fov: 7, tall: p ? Math.max(15, 17.5 / a) : Math.max(15.4, 18 / a), x: 6.5, y: 4.0, z: 0, sx: p || W <= 900 ? 0 : .05, sy: p ? -.02 : 0 } }); }
-  const oP = new Vector3(), oQ = new Quaternion(), mm = new Matrix4(), up = new Vector3(0, 1, 0), tgt = new Vector3(), qa = new Quaternion(), ax = new Vector3(1, 0, 0);
-  function orbit() { const d = orb.tall / 2 / Math.tan(orb.fov * Math.PI / 360), az = orb.az + drag.yaw + ptr.x * -.05 * (orb.fov / 24), pi = clamp(orb.pitch + drag.pit + ptr.y * .03, .22, Math.PI / 2 - .0005); tgt.copy(V(orb.x, orb.y, orb.z)); oP.set(tgt.x + Math.sin(az) * Math.cos(pi) * d, tgt.y + Math.sin(pi) * d, tgt.z + Math.cos(az) * Math.cos(pi) * d); up.set(-Math.sin(az) * Math.sin(pi), Math.cos(pi), -Math.cos(az) * Math.sin(pi)); mm.lookAt(oP, tgt, up); oQ.setFromRotationMatrix(mm); return d; }
+  const lens = (tall) => ({ tall, fov: 2 * Math.atan(tall / 2 / 35.2847) * 180 / Math.PI }); // same place in every window, only the lens differs, so one picture fits them all
+  function fit() { const p = phone(), a = W / H; Object.assign(home, { overview: { az: -.50, pitch: .78, ...lens(p ? Math.max(15.5, 19.5 / a) : Math.max(14.7, 24 / a)), x: 6.9, y: 3.35, z: .5, sx: p || W <= 900 ? 0 : .15, sy: p ? -.005 : .035 }, plan: { az: 0, pitch: Math.PI / 2 - .0005, fov: 7, tall: p ? Math.max(15, 17.5 / a) : Math.max(15.4, 18 / a), x: 6.5, y: 4.0, z: 0, sx: p || W <= 900 ? 0 : .05, sy: p ? -.02 : 0 } }); }
+  let tilt = 1; const oP = new Vector3(), oQ = new Quaternion(), mm = new Matrix4(), up = new Vector3(0, 1, 0), tgt = new Vector3(), qa = new Quaternion(), ax = new Vector3(1, 0, 0);
+  function orbit() { const d = orb.tall / 2 / Math.tan(orb.fov * Math.PI / 360), az = orb.az + drag.yaw + ptr.x * -.05 * (orb.fov / 24) * tilt, pi = clamp(orb.pitch + drag.pit + ptr.y * .03 * tilt, .22, Math.PI / 2 - .0005); tgt.copy(V(orb.x, orb.y, orb.z)); oP.set(tgt.x + Math.sin(az) * Math.cos(pi) * d, tgt.y + Math.sin(pi) * d, tgt.z + Math.cos(az) * Math.cos(pi) * d); up.set(-Math.sin(az) * Math.sin(pi), Math.cos(pi), -Math.cos(az) * Math.sin(pi)); mm.lookAt(oP, tgt, up); oQ.setFromRotationMatrix(mm); return d; }
   const look = (p, l, q) => { up.set(0, 1, 0); mm.lookAt(p, l, up); return q.setFromRotationMatrix(mm); };
   const wide = (f) => { const a = W / H; return a > 1.25 ? f : Math.min(74, 2 * Math.atan(Math.tan(f * Math.PI / 360) * Math.min(1.75, 1.25 / a)) * 180 / Math.PI); };
   function pose() {
@@ -180,6 +174,7 @@ export async function createBakery(canvas, S, on) {
   }
   async function go(view, at, { instant = reduced } = {}) {
     const from = { view: mode.view, at: mode.at, k: mode.k }; stop(); mode.view = view; if (at) mode.at = at; mode.busy = true; on.move?.(true); show();
+    if (view === 'walk') { photo.want(at); if (at === 'case' || at === 'shop') photo.want('case'); }
     if (view === 'walk') near().catch(() => {}).then(() => light.high()).catch(() => {});
     const tl = flight = gsap.timeline({ onUpdate: st.invalidate, onComplete() { mode.busy = false; show(); on.move?.(false); st.invalidate(); } }), D = instant ? 0 : 1;
     if (view === 'walk') {
@@ -188,18 +183,26 @@ export async function createBakery(canvas, S, on) {
     tl.to(plan.material, { opacity: view === 'plan' ? .0 : 0, duration: .3 * D }, 0); tl.to(panel, { k: view === 'walk' && at === 'case' ? 1 : 0, duration: 1.1 * D, ease: 'power2.inOut' }, 0); if (instant) { tl.progress(1); pose(); }
   }
   // ------------------------------------------------ the box
-  const box = await import('./box.js').then((m) => m.createBox({ V, food, env, crust, boxLit, heroLit, slots, taken, restock, invalidate: st.invalidate, near })); world.add(box.group);
+  const box = await import('./box.js').then((m) => m.createBox({ V, food, env, crust, boxLit, heroLit, slots, taken, restock, invalidate: st.invalidate, near })); scene.add(box.group);
+  // ------------------------------------------------ pictures
+  const photo = makePhotos({ scene, renderer, invalidate: st.invalidate, V, views, small, keep: [box.group] });
+  function pictured() { // the picture for exactly this moment, if there is one
+    if (!built || mode.busy || Math.abs(S.t - 7.3333) > .045 || S.awning > .01 || S.mixer > .01 || S.door > .01 || S.sign < .99 || S.steam > .01 || S.od0 + S.od1 + S.od2 > .01) return '';
+    if (mode.view === 'overview') { tilt = photo.has('overview') ? 0 : 1; const e = .0035; return mode.k === 0 && Math.abs(drag.yaw) < e && Math.abs(drag.pit) < e && Math.abs(orb.az + .5) < e && Math.abs(orb.pitch - .78) < e ? 'overview' : ''; }
+    return mode.view === 'walk' && mode.k > .999 && !(mode.at === 'ovens' && batch.on && batch.p < 1) ? mode.at : '';
+  }
+  const warm = new Color(1, .87, .80); let built = false; const gone = () => { const o = []; if (mode.view === 'walk') for (const id in taken) for (const i of taken[id]) o.push([id, slots[id][i]]); return o; };
   // ------------------------------------------------ frame
   const mv = { bowl: 0, door: 0, steam: 0 };
   st.onFrame((dt, t) => {
-    let moving = mode.busy; const ps = [ptr.x, ptr.y]; ptr.x = damp(ptr.x, ptr.tx, 5, dt); ptr.y = damp(ptr.y, ptr.ty, 5, dt); if (Math.abs(ptr.x - ps[0]) + Math.abs(ptr.y - ps[1]) > .0004) moving = true;
-    if (mode.k < .5) { const a = drag.yaw, b = drag.pit; drag.yaw = damp(drag.yaw, drag.y, 9, dt); drag.pit = damp(drag.pit, drag.p, 9, dt); if (Math.abs(a - drag.yaw) + Math.abs(b - drag.pit) > .0003) moving = true; } else { const a = eye.yaw, b = eye.pit; if (!mode.busy) { eye.yaw = damp(eye.yaw, look2.y, 10, dt); eye.pit = damp(eye.pit, look2.p, 10, dt); } if (Math.abs(a - eye.yaw) + Math.abs(b - eye.pit) > .0002) moving = true; }
+    tilt = 1; const pic = pictured(); let moving = mode.busy; const ps = [ptr.x, ptr.y]; ptr.x = damp(ptr.x, ptr.tx, 5, dt); ptr.y = damp(ptr.y, ptr.ty, 5, dt); if (Math.abs(ptr.x - ps[0]) + Math.abs(ptr.y - ps[1]) > .0004) moving = true;
+    if (mode.k < .5) { const a = drag.yaw, b = drag.pit; drag.yaw = damp(drag.yaw, drag.y, 9, dt); drag.pit = damp(drag.pit, drag.p, 9, dt); if (Math.abs(a - drag.yaw) + Math.abs(b - drag.pit) > .0003) moving = true; } else { const a = eye.yaw, b = eye.pit; if (!mode.busy) { eye.yaw = damp(eye.yaw, look2.y, 10, dt); eye.pit = damp(eye.pit, look2.p, 10, dt); } photo.limit(look2, camera.fov, W / H, phone() ? 0 : .13 * panel.k, phone() ? .17 * panel.k : 0, Math.abs(Math.asin(2 * (camera.quaternion.w * camera.quaternion.x - camera.quaternion.y * camera.quaternion.z)))); if (Math.abs(a - eye.yaw) + Math.abs(b - eye.pit) > .0002) moving = true; }
     if (walls(dt)) moving = true;
     if (S.mixer > .01 && !reduced) { mv.bowl += dt * S.mixer; if (parts.mixBowl) { parts.mixBowl.rotation.y = mv.bowl * 1.7; parts.mixHook.rotation.y = -mv.bowl * 7.5; } moving = true; }
     if (parts.awning) { const a = S.awning; parts.awning.scale.set(1, lerp(.14, 1, a), lerp(.09, 1, a)); }
     if (parts.door) parts.door.rotation.y = S.door * 1.45; for (let k = 0; k < 3; k++) if (parts['odoor' + k]) parts['odoor' + k].rotation.x = -(S['od' + k] ?? 0) * 1.35;
     if (S.steam > .01 && !reduced) { mv.steam += dt; steam.forEach((s, i) => { const p = (mv.steam * .34 + s.userData.p) % 1, k = i % 3; s.position.copy(V(3.7 + ((i * 37) % 14) / 9, 7.6 - p * .22, pts.decks[k][3] + .42 + p * .95)); s.scale.setScalar(.18 + p * .62); s.material.opacity = S.steam * .34 * Math.sin(Math.PI * p); }); moving = true; } else for (const s of steam) s.material.opacity = 0;
-    if (box.tick(dt)) moving = true; if (mixDirty) { light.mix(); mixDirty = false; } pose(); on.frame?.(); return moving;
+    if (box.tick(dt)) moving = true; if (mixDirty) { light.mix(); mixDirty = false; } pose(); if (photo.step(dt, pic, S.lights, S.ovens, gone(), reduced)) moving = true; if (box.over(photo.solo)) relight(); on.frame?.(); return moving;
   });
   const look2 = { y: 0, p: 0 };
   // ------------------------------------------------ pointer
@@ -211,7 +214,8 @@ export async function createBakery(canvas, S, on) {
     if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; if (!down.moved && Math.hypot(dx, dy) > 6) { down.moved = true; try { canvas.setPointerCapture(down.id); } catch { /* synthetic */ } canvas.style.cursor = 'grabbing'; on.hover?.(null); } if (!down.moved) return; const touch = e.pointerType !== 'mouse';
     if (mode.k > .5) { if (mode.busy) return; look2.y = down.a + dx * .0032; if (!touch) look2.p = clamp(down.b + dy * .0026, -.55, .55); } else if (mode.view === 'overview') { drag.y = down.a - dx * .0052; if (!touch) drag.p = clamp(down.b + dy * .003, -.42, .6); } st.invalidate();
   });
-  const lift_ = (e) => { if (!down) return; const m = down.moved; down = null; canvas.style.cursor = 'grab'; if (!m && e.type === 'pointerup') { const h = pick(e); if (h) on.pick?.(h); } }; canvas.addEventListener('pointerup', lift_); canvas.addEventListener('pointercancel', lift_); canvas.addEventListener('pointerleave', () => { ptr.tx = ptr.ty = 0; on.hover?.(null); st.invalidate(); });
+  const settle = () => { if (mode.view !== 'overview' || mode.busy) return; const n = Math.round(drag.y / 6.28319) * 6.28319; if (Math.abs(drag.y - n) < .2 && Math.abs(drag.p) < .16 && Math.abs(orb.az + .5) < .01) { drag.y -= n; drag.yaw -= n; drag.y = drag.p = 0; } }; // let go near where it started and it slides home
+  const lift_ = (e) => { if (!down) return; const m = down.moved; down = null; if (m) settle(); canvas.style.cursor = 'grab'; if (!m && e.type === 'pointerup') { const h = pick(e); if (h) on.pick?.(h); } }; canvas.addEventListener('pointerup', lift_); canvas.addEventListener('pointercancel', lift_); canvas.addEventListener('pointerleave', () => { ptr.tx = ptr.ty = 0; on.hover?.(null); st.invalidate(); });
   const turn = (d) => { if (mode.k > .5) look2.y -= d * .4; else drag.y -= d * .4; st.invalidate(); };
   // ------------------------------------------------ loading, in the order you would build it
   const pv = new Vector3(), project = (x, y, z) => { pv.copy(V(x, y, z)).project(camera); return { x: (pv.x + 1) / 2 * W, y: (1 - pv.y) / 2 * H, ok: pv.z < 1 && pv.z > -1 }; };
@@ -221,8 +225,8 @@ export async function createBakery(canvas, S, on) {
     if (!reduced) { for (const w of rise) w.scale.y = .002; parts.beams.visible = false; } await renderer.compileAsync(scene, camera); st.invalidate(); on.step?.('walls');
     const run = !reduced && mode.view !== 'walk'; if (run) gsap.timeline({ onUpdate: st.invalidate }).to(rise.slice(0, 7).map((w) => w.scale), { y: 1, duration: .9, stagger: .07, ease: 'power3.out' }).call(() => { parts.beams.visible = true; parts.beams.scale.y = 1; }).to(plan.material, { opacity: 0, duration: .5 }, .3); else { for (const w of rise) w.scale.y = 1; parts.beams.visible = true; plan.material.opacity = 0; }
     const drop = (n, d = 0) => { const o = parts[n]; if (!o || !run) return; const y = o.userData.home.y; gsap.fromTo(o.position, { y: y + .9 }, { y, duration: .75, delay: d, ease: 'power3.out', onUpdate: st.invalidate }); };
-    const lit = light.low('Stuff'), jobs = [part('front', 'Stuff').then(async () => { await lit; relight(); await renderer.compileAsync(scene, camera); ['roomFront', 'lampsA', 'caseLight', 'glassF'].forEach((n) => drop(n)); await loadFar(); on.step?.('shop'); }), part('back', 'Stuff').then(async () => { await lit; relight(); ['roomBack', 'lampsB', 'mixBowl', 'mixHook', 'ovenIn', 'ovenLamp', 'odoor0', 'odoor1', 'odoor2'].forEach((n) => drop(n, .15)); ['roomSide', 'glassB'].forEach((n) => drop(n, .35)); on.step?.('bakehouse'); }), part('street', 'Stuff').then(async () => { await lit; relight(); on.step?.('street'); })];
-    await Promise.all(jobs); relight(); show(); st.invalidate(); on.step?.('ready');
+    const lit = light.low('Stuff'), jobs = [part('front', 'Stuff').then(async () => { await lit; relight(); await renderer.compileAsync(scene, camera); { const g = new PlaneGeometry(1.5, .84), uv = g.attributes.uv; for (let i = 0; i < 4; i++) uv.setXY(i, uv.getX(i) / 2, .28 * (1 - uv.getY(i))); board.map = maps.print.map; board.needsUpdate = true; const m = new Mesh(g, board); m.position.copy(V(3.05, 4.62, 1.78)).sub(parts.roomFront.position); parts.roomFront.add(m); } ['roomFront', 'lampsA', 'caseLight', 'glassF'].forEach((n) => drop(n)); await loadFar(); on.step?.('shop'); }), part('back', 'Stuff').then(async () => { await lit; relight(); ['roomBack', 'lampsB', 'mixBowl', 'mixHook', 'ovenIn', 'ovenLamp', 'odoor0', 'odoor1', 'odoor2'].forEach((n) => drop(n, .15)); ['roomSide', 'glassB'].forEach((n) => drop(n, .35)); on.step?.('bakehouse'); }), part('street', 'Stuff').then(async () => { await lit; relight(); on.step?.('street'); })];
+    await Promise.all(jobs); relight(); show(); built = true; if (mode.view === 'overview') photo.want('overview'); st.invalidate(); on.step?.('ready');
   }
-  return { st, build, go, relight, restock, bakeDecks, batch, project, turn, mode, box, near, light, resetLook: () => { look2.y = look2.p = 0; }, invalidate: st.invalidate, parts, camera, food };
+  return { photo, wantLights: () => photo.want(mode.view === 'walk' ? mode.at : 'overview', true), st, build, go, relight, restock, bakeDecks, batch, project, turn, mode, box, near, light, resetLook: () => { look2.y = look2.p = 0; }, invalidate: st.invalidate, parts, camera, food };
 }
