@@ -1,0 +1,74 @@
+---
+import '@fontsource/gfs-didot/latin-400.css';
+import '@fontsource-variable/commissioner/wght.css';
+import { site } from '../../data/site.js';
+const { portfolio } = site;
+const title = `Portfolio, ${site.name}`;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<title>{title}</title>
+		<meta name="description" content={portfolio.text} />
+		<meta name="theme-color" content="#4a1512" />
+		<link rel="canonical" href={`${site.url}/portfolio`} />
+		<link rel="icon" type="image/svg+xml" href="/favicon-signature.svg" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={portfolio.text} />
+	</head>
+	<body>
+		<header class="top">
+			<a href="/" aria-label={`${site.name}, home`}><img src="/signature.svg" alt="" width="72" height="62" /></a>
+			<a class="back" href="/">Back to the main page</a>
+		</header>
+		<main>
+			<h1>{portfolio.heading}</h1>
+			<p class="intro">{portfolio.text}</p>
+			<ul class="plates">
+				{
+					portfolio.items.map((c, i) => (
+						<li>
+							<a href={`/portfolio/${c.id}`}>
+								<img
+									src={`/work/${c.id}-960.webp`}
+									srcset={`/work/${c.id}-960.webp 960w, /work/${c.id}-1600.webp 1600w`}
+									sizes="(min-width: 900px) 45vw, 92vw"
+									width="1440" height="900" loading={i < 2 ? 'eager' : 'lazy'} decoding="async" alt=""
+								/>
+								<span class="trade">{c.trade}</span>
+								<span class="meta">{portfolio.label} {c.name}</span>
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</main>
+		<footer><a href={`mailto:${site.email}`}>{site.email}</a></footer>
+	</body>
+</html>
+
+<style is:global>
+	:root { --wall: #4a1512; --ink: #f1e9dc; --soft: color-mix(in srgb, var(--ink) 78%, var(--wall)); --gold: #c9a45f; --serif: 'GFS Didot', 'Didot', serif; --pad: clamp(1.25rem, 4vw, 3.5rem); color-scheme: dark; }
+	*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+	body { background: var(--wall); color: var(--ink); font: 380 1rem/1.55 'Commissioner Variable', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+	a { color: inherit; text-decoration: none; }
+	:focus-visible { outline: 1.5px solid currentColor; outline-offset: 5px; }
+	.top { display: flex; justify-content: space-between; align-items: center; padding: 1.2rem var(--pad) 1rem; }
+	.top img { display: block; }
+	.back, footer a { border-bottom: 1px solid var(--gold); }
+	main { max-width: 104rem; margin-inline: auto; padding: clamp(3rem, 9vh, 6rem) var(--pad) 6rem; }
+	h1 { font: 400 clamp(2.5rem, 5vw, 4.6rem)/1.04 var(--serif); letter-spacing: -.012em; text-wrap: balance; }
+	.intro { margin-top: 1.2rem; max-width: 52ch; font-size: 1.08rem; color: var(--soft); }
+	.plates { list-style: none; display: grid; gap: 3rem; margin-top: 3.5rem; }
+	@media (min-width: 900px) { .plates { grid-template-columns: 1fr 1fr; gap: 4.5rem clamp(2rem, 4vw, 4rem); } }
+	.plates a { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .2rem 1.5rem; }
+	.plates img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; margin-bottom: .9rem; background: rgb(241 233 220 / .08); box-shadow: 0 2px 3px rgb(0 0 0 / .35), 0 30px 50px -28px rgb(0 0 0 / .85); transition: transform .7s cubic-bezier(.22, 1, .36, 1); }
+	.plates a:hover img { transform: translateY(-6px); }
+	.trade { font: 400 clamp(1.35rem, 1.8vw, 1.6rem)/1.2 var(--serif); }
+	.meta { font-size: .9rem; color: var(--soft); }
+	footer { padding: 0 var(--pad) 3rem; text-align: center; }
+	@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>

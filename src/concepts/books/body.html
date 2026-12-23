@@ -1,0 +1,30 @@
+<main>
+<section class="shop" id="shop" aria-label="The shelf">
+  <canvas id="shelf" tabindex="0" role="group" aria-roledescription="shelf of books" aria-label="Shelf of books. Left and right arrows move along it, Enter opens the book in front."></canvas>
+  <header class="nav"><a class="logo" href="#">Pennifold</a><nav><a href="#list">The whole shelf</a><a href="#evenings">Evenings</a><a href="#visit">Visit</a></nav><button type="button" class="tray" id="tray" aria-expanded="false" aria-controls="aside">Put aside <b id="n">0</b></button></header>
+  <div class="top"><h1>Sixteen books, and only sixteen</h1><div class="kinds" id="kinds" role="group" aria-label="Show"></div></div>
+  <div class="card" id="card">
+    <div class="ti"><h2 id="t">The Salt Almanac</h2><p id="by">Ida Corran Vey, 1911</p></div>
+    <p class="note" id="note">Blue buckram, gold waves and moons, top edge gilt.</p>
+    <div class="buy"><span class="price" id="price">$140</span><button type="button" class="main" id="open">Open it</button><button type="button" id="keep">Put aside</button></div>
+    <div class="step"><button type="button" id="prev" aria-label="Previous book"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span id="where" aria-live="polite">9 of 16</span><button type="button" id="next" aria-label="Next book"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  </div>
+  <div class="reader" id="reader" hidden><button type="button" id="pp">Back a page</button><button type="button" id="shut">Put it back</button><button type="button" class="main" id="pn">Turn the page</button><div class="sr" id="words" aria-live="polite"></div></div>
+  <aside class="aside" id="aside" hidden aria-label="Books put aside"><h2>Put aside for you</h2><p id="empty">Nothing yet. Go back to the shelf and put a book aside. It will be stacked here on the counter.</p><ul id="held"></ul><p class="sum" id="sum"></p><form id="hold" novalidate><label>Name for the paper slip<input name="name" autocomplete="name"></label><button class="main">Hold them for a week</button></form><p id="told" role="status"></p><button type="button" class="back" id="up">Back to the shelf</button></aside>
+</section>
+
+<section class="list" id="list"><div class="w"><div class="hd"><h2>The whole shelf</h2><p>We put out sixteen at a time and change them on the first of the month. If you see it here, it is still here.</p></div><ul id="all"></ul></div></section>
+
+<section class="eve" id="evenings"><div class="w"><h2>January evenings</h2>
+  <ol>
+    <li><time datetime="2027-01-07">Thursday 7</time><div><h3>Read us the first page</h3><p>Bring a book you love. You get one page and no introduction.</p></div><span>7 pm, free</span></li>
+    <li><time datetime="2027-01-16">Saturday 16</time><div><h3>How to mend a loose hinge</h3><p>Paste, linen and patience. Bring one book that needs it. Eight places.</p></div><span>2 pm, $30 with materials</span></li>
+    <li><time datetime="2027-01-28">Thursday 28</time><div><h3>Moths in winter</h3><p>A slide show for people who miss the porch light. Cocoa.</p></div><span>7 pm, $5</span></li>
+  </ol></div></section>
+
+<section class="visit" id="visit"><div class="w g">
+  <div><h2>Come in out of the cold</h2><p>We are the lilac shopfront halfway up Tannery Hill, between the shoe repair and the bakery. There are two chairs. The better one is by the radiator.</p><p>We buy books too. Bring one box at a time, on a Tuesday or a Wednesday, and we will look through it with you.</p></div>
+  <table><caption>Hours</caption><tbody id="hours"><tr data-d="2"><th>Tuesday</th><td>11 to 6</td></tr><tr data-d="3"><th>Wednesday</th><td>11 to 6</td></tr><tr data-d="4"><th>Thursday</th><td>11 to 9</td></tr><tr data-d="5"><th>Friday</th><td>11 to 6</td></tr><tr data-d="6"><th>Saturday</th><td>10 to 6</td></tr><tr data-d="0 1"><th>Sunday and Monday</th><td>Closed, reading</td></tr></tbody></table>
+  <address><b>Pennifold Books</b>27 Tannery Hill<br>Northampton, Massachusetts<br><a href="tel:+14135550127">(413) 555-0127</a><br><a href="mailto:shop@pennifold.example">shop@pennifold.example</a></address>
+</div></section>
+</main>

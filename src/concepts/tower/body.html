@@ -1,0 +1,71 @@
+<div class="q" data-state="tower" data-light="eve">
+<section class="ex" id="explorer" aria-label="Explore The Quillon" tabindex="-1">
+  <canvas class="ex-c" aria-hidden="true"></canvas>
+  <header class="bar">
+    <a class="mark" href="#" data-home><svg viewBox="0 0 26 34" aria-hidden="true"><path d="M3 0h14v11H3zM9 13.5h17v7H9zM3 23h14v11H3z"/></svg><span>The Quillon</span></a>
+    <nav aria-label="Page"><a href="#homes">Homes</a><a href="#building">The building</a><a href="#visit">Visit</a></nav>
+    <div class="light" role="group" aria-label="Time of day"><button type="button" data-light-to="day" aria-pressed="false">Day</button><button type="button" data-light-to="eve" aria-pressed="true">Evening</button></div>
+  </header>
+
+  <div class="intro">
+    <h1>Choose a floor.<br>Walk right in.</h1>
+    <p>Ninety-nine homes above the Allegheny in Pittsburgh. <span>Point at the tower, open a home and look around every room.</span></p>
+  </div>
+
+  <div class="card" aria-live="polite">
+    <p class="num"><span data-num>30</span><i data-letter>A</i></p>
+    <div class="facts"><p class="ttl" data-title></p><p class="sub" data-sub></p><p class="st" data-status></p></div>
+    <div class="sides" role="group" aria-label="Homes on this floor" data-sides></div>
+    <button class="go" type="button" data-open><span data-open-label>Open this home</span></button>
+    <button class="back" type="button" data-back></button>
+    <div class="lift"><button type="button" data-up aria-label="Next floor up"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10l5-5 5 5"/></svg></button><button type="button" data-down aria-label="Next floor down"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button></div>
+    <a class="ask" href="#visit" data-ask>Ask to see it</a>
+    <p class="step" data-step role="status"></p>
+  </div>
+
+  <div class="ruler" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Floor" aria-valuemin="4" aria-valuemax="42" aria-valuenow="28" data-ruler><ol aria-hidden="true"></ol></div>
+
+  <div class="plan" data-plan hidden><svg aria-hidden="true"></svg></div>
+  <nav class="rooms" aria-label="Rooms" data-rooms hidden><ul></ul></nav>
+  <p class="hint" data-hint></p>
+</section>
+
+<main>
+<section class="homes" id="homes">
+  <div class="hd"><h2>What is free now</h2><p data-count></p></div>
+  <form class="filters" data-filters aria-label="Filter homes">
+    <fieldset><legend>Size</legend><label><input type="radio" name="type" value="all" checked><span>All</span></label><label><input type="radio" name="type" value="one"><span>One bedroom</span></label><label><input type="radio" name="type" value="three"><span>Three bedrooms</span></label><label><input type="radio" name="type" value="pent"><span>Penthouse</span></label></fieldset>
+    <fieldset><legend>Facing</legend><label><input type="radio" name="face" value="all" checked><span>Any</span></label><label><input type="radio" name="face" value="s"><span>River</span></label><label><input type="radio" name="face" value="n"><span>Hills</span></label></fieldset>
+    <label class="sel"><span>Sort by</span><select name="sort"><option value="up">Floor, low to high</option><option value="down">Floor, high to low</option><option value="price">Price</option></select></label>
+  </form>
+  <div class="tbl" role="region" aria-label="Homes available" tabindex="0"><table><thead><tr><th scope="col">Home</th><th scope="col">Plan</th><th scope="col">Size</th><th scope="col">Facing</th><th scope="col">Finish</th><th scope="col">Price</th><th scope="col"><span class="vh">Open</span></th></tr></thead><tbody data-rows></tbody></table></div>
+  <button class="more" type="button" data-more hidden></button>
+</section>
+
+<section class="bld" id="building">
+  <h2>From the street up</h2>
+  <ol class="stack">
+    <li><b>40 to 42</b><div><h3>Penthouses</h3><p>One home a floor, set back behind a terrace on all four sides. The lift opens into your own hall.</p></div><button type="button" data-show="41">Show me</button></li>
+    <li><b>16 to 39</b><div><h3>Three bedrooms</h3><p>Two homes a floor. Each has windows on three sides, a fireplace, and a kitchen that looks down the river.</p></div><button type="button" data-show="28">Show me</button></li>
+    <li><b>4 to 15</b><div><h3>One bedroom</h3><p>Four homes a floor, every one of them on a corner, with a dressing room and a terrace you can eat on.</p></div><button type="button" data-show="9">Show me</button></li>
+    <li><b>3</b><div><h3>Long table and workshop</h3><p>A shared dining room for twenty, a bench with tools, and two rooms for guests who stay the night.</p></div></li>
+    <li><b>2</b><div><h3>Pool, gym, laundry for big things</h3><p>A 20 metre pool on the river side. Open from five in the morning.</p></div></li>
+    <li><b>1</b><div><h3>Lobby and café</h3><p>Someone at the desk day and night, parcels, bicycles, and a café that is open to the street.</p></div></li>
+  </ol>
+  <dl class="spec"><div><dt>Frame</dt><dd>Concrete, with floors 350 mm thick so you do not hear upstairs</dd></div><div><dt>Fins</dt><dd>Copper, already green, spaced to keep high summer sun off the glass</dd></div><div><dt>Windows</dt><dd>Triple glazed, floor to ceiling, with a sliding panel to every terrace</dd></div><div><dt>Heat</dt><dd>Ground source, with your own thermostat in every room</dd></div></dl>
+</section>
+
+<section class="visit" id="visit">
+  <div><h2>See it for real</h2><p>Viewings take about forty minutes and start at the desk in the lobby, 118 Sligo Wharf, Pittsburgh.</p><p class="tel"><a href="tel:+14125550164">(412) 555-0164</a><a href="mailto:homes@thequillon.example">homes@thequillon.example</a></p></div>
+  <form data-visit novalidate>
+    <label>Home<select name="home" data-pick></select></label>
+    <label>Your name<input name="name" autocomplete="name" required></label>
+    <label>Email<input name="email" type="email" autocomplete="email" required></label>
+    <fieldset><legend>When suits you</legend><label><input type="radio" name="when" value="weekday mornings" checked><span>Weekday mornings</span></label><label><input type="radio" name="when" value="after work"><span>After work</span></label><label><input type="radio" name="when" value="Saturdays"><span>Saturdays</span></label></fieldset>
+    <button type="submit">Request a viewing</button>
+    <p class="say" role="status" data-say></p>
+  </form>
+</section>
+</main>
+<footer class="ft"><p class="mark"><svg viewBox="0 0 26 34" aria-hidden="true"><path d="M3 0h14v11H3zM9 13.5h17v7H9zM3 23h14v11H3z"/></svg><span>The Quillon</span></p><p>Plans, sizes and finishes are as drawn and may change while the building is finished.</p><p>118 Sligo Wharf, Pittsburgh, PA</p></footer>
+</div>

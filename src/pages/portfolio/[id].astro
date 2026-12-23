@@ -1,0 +1,45 @@
+---
+// One shell for every concept: src/concepts/<id>/body.html, style.css and main.js.
+// main.js is its own bundle and is fetched only on its own page.
+import { site } from '../../data/site.js';
+const bodies = import.meta.glob('../../concepts/*/body.html', { query: '?raw', import: 'default', eager: true });
+const styles = import.meta.glob('../../concepts/*/style.css', { query: '?inline', import: 'default', eager: true });
+
+export function getStaticPaths() {
+	const { items } = site.portfolio;
+	return items.map((item, i) => ({ params: { id: item.id }, props: { item, next: items[(i + 1) % items.length] } }));
+}
+const { item, next } = Astro.props;
+const at = (name) => `../../concepts/${item.id}/${name}`;
+---
+
+<!doctype html>
+<html lang="en" data-concept={item.id}>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{`${item.trade}, concept design by ${site.name}`}</title>
+		<meta name="robots" content="noindex" />
+		<link rel="icon" type="image/svg+xml" href="/favicon-signature.svg" />
+		<style is:inline set:html={styles[at('style.css')]} />
+		<style is:inline>
+			.bm-bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; height: 44px; padding: 0 clamp(1rem, 3vw, 2rem); background: #4a1512; color: #f1e9dc; font: 400 14px/1 system-ui, sans-serif; letter-spacing: 0; }
+			.bm-bar a { color: inherit; text-decoration: underline; text-decoration-color: #c9a45f; text-underline-offset: 4px; white-space: nowrap; }
+			.bm-bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+			@media (max-width: 640px) { .bm-bar { font-size: 13px; } .bm-bar i { display: none; } }
+			.bm-bar i { font-style: normal; }
+		</style>
+	</head>
+	<body>
+		<div class="bm-bar">
+			<a href="/portfolio">Portfolio</a>
+			<span>Concept design<i> for a fictional company, by {site.name}</i></span>
+			<a href={`/portfolio/${next.id}`}>Next<i>: {next.trade}</i></a>
+		</div>
+		<Fragment set:html={bodies[at('body.html')]} />
+		<script>
+			const mains = import.meta.glob('../../concepts/*/main.js');
+			mains[`../../concepts/${document.documentElement.dataset.concept}/main.js`]?.();
+		</script>
+	</body>
+</html>

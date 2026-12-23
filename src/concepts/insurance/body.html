@@ -1,0 +1,103 @@
+<section class="hero">
+  <div class="model" id="model">
+    <canvas id="house" role="img" aria-label="Cutaway model of a house showing five ways water gets in"></canvas>
+    <svg class="leads" id="leads" aria-hidden="true"></svg>
+    <div class="spots" id="spots">
+      <button type="button"><b>Wind opens the roof, rain follows</b><i class="yes">Usually covered</i></button>
+      <button type="button"><b>A pipe bursts in the wall</b><i class="yes">Usually covered</i></button>
+      <button type="button"><b>The sink drips for months</b><i>Not covered</i></button>
+      <button type="button"><b>The sewer backs up through the drain</b><i>Needs an add-on</i></button>
+      <button type="button"><b>The creek rises into the house</b><i>Needs a flood policy</i></button>
+    </div>
+  </div>
+  <div class="wrap">
+    <nav>
+      <a class="logo" href="#"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M17 2a15 15 0 1 0 0 30h15V17A15 15 0 0 0 17 2z" fill="#10233F"/><path d="M9 18.5c2.7-2.6 5.3-2.6 8 0s5.300 2.600 8 0" fill="none" stroke="#F9BC15" stroke-width="3.400"/></svg>Quarrow</a>
+      <a href="#read">How we read a policy</a><a href="#cover">What we insure</a><a href="#claim">Claims</a><a class="tel" href="tel:+14235550118">(423) 555-0118</a>
+    </nav>
+    <h1>Five ways water gets in. A home policy covers two.</h1>
+    <p>We are an independent insurance agency in Chattanooga. We read the policy before you buy it, so you find the gaps on paper and not on the kitchen floor.</p>
+    <a class="btn" href="#send">Have us read your policy</a>
+    <small>Based on a common homeowners form. Yours may differ, which is why we ask to see it.</small>
+  </div>
+</section>
+
+<section class="read" id="read"><div class="wrap">
+  <div class="lead">
+    <h2>The page nobody reads is the one we start with.</h2>
+    <p>Every policy has a front page with your name and the price. The part that decides a claim is further back, under exclusions and conditions.</p>
+    <p>We go through it with a highlighter, write down what it means for your house, and send you the marked-up copy. You keep it whether or not you buy from us.</p>
+  </div>
+  <div class="sheet">
+    <header><span>Homeowners policy, sample wording</span><span>Page 14 of 32</span></header>
+    <h3>Losses we do not insure</h3>
+    <p><b>c.</b> Loss caused by <mark>continuous or repeated seepage of water</mark> over a period of weeks, months or years from a plumbing, heating or cooling system.</p>
+    <p><b>d.</b> Loss caused by water which <mark>backs up through sewers or drains</mark> or overflows from a sump, unless an endorsement is shown on your declarations page.</p>
+    <p><b>e.</b> Flood, surface water, and overflow of a body of water, <mark>whether or not driven by wind.</mark></p>
+    <h3 style="margin-top:32px">How we settle a loss</h3>
+    <p><b>4.</b> Roof surfacing damaged by wind or hail will be paid at <mark>actual cash value</mark> at the time of the loss, less the deductible that applies.</p>
+    <div class="note" style="top:128px"><svg width="40" height="20"><path d="M34 8C22 2 10 4-14 13m9-9-9 9 12 3" fill="none" stroke="#10233F" stroke-width="2"/></svg>The slow leak under the sink. Check it twice a year.</div>
+    <div class="note" style="top:248px"><svg width="40" height="20"><path d="M34 8C22 2 10 4-14 13m9-9-9 9 12 3" fill="none" stroke="#10233F" stroke-width="2"/></svg>Not on your front page. You have a finished basement, so add this.</div>
+    <div class="note" style="top:372px"><svg width="40" height="20"><path d="M34 8C22 2 10 4-14 13m9-9-9 9 12 3" fill="none" stroke="#10233F" stroke-width="2"/></svg>Needs its own flood policy. Often a 30 day wait!</div>
+    <div class="note" style="top:530px"><svg width="40" height="20"><path d="M34 8C22 2 10 4-14 13m9-9-9 9 12 3" fill="none" stroke="#10233F" stroke-width="2"/></svg>Your roof is 12 years old. They would pay for an old roof, not a new one.</div>
+  </div>
+</div></section>
+
+<section class="cmp"><div class="wrap">
+  <div class="top"><h2>The cheapest quote can be the most expensive roof.</h2><p>We are not tied to one insurance company. We ask several for a price, then put the answers next to each other in the same words.</p></div>
+  <div class="age"><label for="age">Age of the roof <output id="ageOut">12 years</output></label><input type="range" id="age" min="0" max="24" value="12"></div>
+  <table>
+    <caption>Worked example: a $320,000 house. Prices are illustrative.</caption>
+    <thead><tr><th></th><th>Quote A</th><th class="pick">Quote B</th><th>Quote C</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Price for the year</th><td>$1,812</td><td class="pick">$2,064</td><td>$2,390</td></tr>
+      <tr><th scope="row">Wind and hail deductible</th><td class="warn">2% of the house, $6,400</td><td class="pick">$1,000</td><td>$1,000</td></tr>
+      <tr><th scope="row">Roof is paid at</th><td class="warn" id="pays">Its value today, about half</td><td class="pick">The cost of a new one</td><td>The cost of a new one</td></tr>
+      <tr><th scope="row">Sewer and drain backup</th><td>Not included</td><td class="pick">Up to $10,000</td><td>Up to $25,000</td></tr>
+      <tr><th scope="row">What you pay if hail ruins a $14,000 roof</th><td><b id="youPay">$13,400</b><span class="bar" id="barA"></span></td><td class="pick"><b>$1,000</b><span class="bar b1"></span></td><td><b>$1,000</b><span class="bar b1"></span></td></tr>
+    </tbody>
+  </table>
+  <p class="verdict" id="verdict" aria-live="polite">Quote A saves $252 a year. It would take 49 years without a hailstorm to come out ahead.</p>
+</div></section>
+
+<section class="street" id="cover">
+  <div class="wrap"><h2>If it is on your street, we can probably insure it.</h2><p>Most people come to us for a house or a car. Some stay for the shop, the rental next door and the boat that never gets used enough.</p></div>
+  <div class="stage"><svg id="row" viewBox="0 0 1440 700" role="img" aria-label="A street with a house, a pickup, a shop, a rental building and a boat"></svg>
+    <p class="need" id="need" aria-live="polite">Extra liability sits on top of all of it, for the lawsuit bigger than any one policy.</p>
+    <div class="things" id="things">
+      <button type="button" aria-pressed="false"><svg viewBox="0 0 10 10" aria-hidden="true"></svg><b>Home</b><span>House, contents, liability. Flood is written separately.</span></button>
+      <button type="button" aria-pressed="false"><svg viewBox="0 0 10 10" aria-hidden="true"></svg><b>Cars and trucks</b><span>Including the one you use for side jobs.</span></button>
+      <button type="button" aria-pressed="false"><svg viewBox="0 0 10 10" aria-hidden="true"></svg><b>Business</b><span>Stock, tools, signs and days you can’t open.</span></button>
+      <button type="button" aria-pressed="false"><svg viewBox="0 0 10 10" aria-hidden="true"></svg><b>Rentals</b><span>For owners: the building, lost rent, liability.</span></button>
+      <button type="button" aria-pressed="false"><svg viewBox="0 0 10 10" aria-hidden="true"></svg><b>Boats and trailers</b><span>On the water, on the road or in the yard.</span></button>
+    </div></div>
+</section>
+
+<section class="claim" id="claim">
+  <div class="wrap"><h2>A pipe bursts at ten past two in the morning.</h2><p>Here is the order to do things in. Keep it on the fridge. The first two steps do not need us, and they matter most.</p></div>
+  <div class="run"><svg id="pipe" viewBox="0 0 1440 220" aria-hidden="true"></svg><button type="button" class="valve" id="valve" aria-pressed="false">Turn off the valve</button></div>
+  <ol class="steps" id="steps">
+    <li><h3>2:10 am</h3>Turn off the main valve. In most houses here it is by the front wall or in the crawl space.</li>
+    <li><h3>2:25 am</h3>Take photos before you move anything. Then lift rugs and furniture out of the water.</li>
+    <li><h3>8:00 am</h3>Call us. We check what your policy says and tell you if a claim is worth filing.</li>
+    <li><h3>Same day</h3>We file it with you on the phone. Keep the receipts for fans, towels and a plumber.</li>
+    <li><h3>Adjuster visit</h3>We go through the estimate with you line by line before you agree to it.</li>
+  </ol>
+</section>
+
+<section class="send" id="send"><div class="wrap">
+  <div class="l"><svg class="pages" id="pages" viewBox="0 0 560 236" aria-hidden="true"></svg><h2>Send us the policy you have now.</h2><p>A person in our Chattanooga office reads it and sends back a marked-up copy with the gaps written in the margin. It costs nothing. If your policy is fine, we will say so.</p></div>
+  <form id="sendForm" novalidate>
+    <label class="drop"><input type="file" id="file" accept=".pdf,image/*" multiple><svg width="44" height="54" viewBox="0 0 44 54" aria-hidden="true"><path d="M2 2h28l12 12v38H2z" fill="#fff" stroke="#10233F" stroke-width="2.500"/><path d="M30 2v12h12" fill="none" stroke="#10233F" stroke-width="2.500"/><path d="M10 25h24M10 33h24M10 41h14" stroke="#10233F" stroke-width="2.500"/><path d="M9 33h26" stroke="#F9BC15" stroke-width="7" style="mix-blend-mode:multiply"/></svg><span><b id="fileName">Add your policy</b><span id="fileNote">PDF or phone photos. All the pages, if you can.</span></span></label>
+    <div class="two"><label>Your name<input name="name" autocomplete="name" required placeholder="First and last"></label><label>Phone<input type="tel" name="phone" autocomplete="tel" required placeholder="(423) 555-0100"></label></div>
+    <label>What worries you about it?<input placeholder="The roof, the creek, the price"></label>
+    <button class="btn">Send my policy</button><p class="said" id="said" role="status"></p>
+  </form>
+</div></section>
+<footer><div class="wrap">
+  <div><div class="logo">Quarrow</div>Independent insurance agency<br>Chattanooga, Tennessee</div>
+  <div><b>Talk to us</b><a href="#">(423) 555-0118</a><a href="#">desk@quarrow.example</a>Monday to Friday, 8 to 5:30</div>
+  <div><b>Visit</b>214 Tannery Street<br>Chattanooga, TN<br>Parking behind the building</div>
+  <div><b>Insurance</b><a href="#">Home and flood</a><a href="#">Cars and trucks</a><a href="#">Business</a><a href="#">Rentals</a></div>
+  <p class="legal">Coverage depends on the policy you buy, its limits and its exclusions. Nothing on this page changes the terms of a policy.</p>
+</div></footer>

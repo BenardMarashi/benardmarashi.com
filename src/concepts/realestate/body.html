@@ -1,0 +1,74 @@
+<section class="hero">
+  <canvas id="street" role="img" aria-label="A Baltimore street of brick rowhouses in late sun. One is for sale, one is being moved into, one is being repainted."></canvas>
+  <div class="wrap">
+    <nav><div><a href="#sale">For sale</a><a href="#sale">For rent</a><a href="#manage">Management</a></div><a class="logo" href="#">Dunmarrow</a><div><a href="#fees">What we charge</a><a class="t" href="tel:+14105550142">(410) 555-0142</a></div></nav>
+    <h1>Sold, leased and<br>looked after.</h1>
+    <div class="side"><p>Dunmarrow sells and rents rowhouses in Baltimore. If you keep yours as a rental, we also run it: the rent, the repairs and the call at eleven at night.</p><a class="pill" href="#ask">Find out what yours is worth</a></div>
+  </div>
+</section>
+
+<section class="house" id="sale"><div class="wrap">
+  <div class="grid">
+    <svg class="elev" id="el" viewBox="0 0 372 830" role="img" aria-label="Front elevation of 1918 Lathrop Street"></svg>
+    <div>
+      <div class="head"><h2>1918 Lathrop Street</h2><div class="big price">$389,000</div></div>
+      <div class="desc"><p>Fourteen feet wide and forty-two deep, with the original stair and pine floors. The kitchen was moved to the back in 2019 so it gets the garden light. The roof was recoated last spring and we have the invoice.</p><p>3 bedrooms, 1.5 baths<br>1,640 square feet<br>Open Saturday, 11 to 1</p></div>
+      <svg class="plans" id="pl" viewBox="0 0 868 500" role="img" aria-label="Floor plans of the first, second and third floors"></svg>
+      <div class="tri" id="tri" aria-hidden="true"></div>
+      <div class="rooms" id="rooms"></div>
+      <p class="room" id="room" aria-live="polite">Pick a room to see its size and what we noticed in it.</p>
+    </div>
+  </div>
+  <div class="filter" id="filter" role="group" aria-label="Show"><button type="button" aria-pressed="true" data-f="">Everything</button><button type="button" aria-pressed="false" data-f="sale">For sale</button><button type="button" aria-pressed="false" data-f="rent">For rent</button></div>
+  <div class="rows">
+    <a href="#ask"><svg aria-hidden="true" data-h="0" viewBox="0 0 92 103"></svg><span class="big">2207 Orrin Street</span><span>2 bedrooms, 1 bath, roof deck. Tenant leaves in May.</span><span class="st">For sale</span><span class="big">$312,000</span></a>
+    <a href="#ask"><svg aria-hidden="true" data-h="1" viewBox="0 0 92 103"></svg><span class="big">41 Vesper Court, unit 3</span><span>1 bedroom on the top floor, washer in the unit. Cats are fine.</span><span class="st">For rent, May 1</span><span class="big">$1,475</span></a>
+    <a href="#ask"><svg aria-hidden="true" data-h="2" viewBox="0 0 92 103"></svg><span class="big">630 Cable Street</span><span>Corner shop with a 2 bedroom apartment above it.</span><span class="st">For sale</span><span class="big">$465,000</span></a>
+  </div>
+</div></section>
+
+<section class="manage" id="manage"><div class="wrap">
+  <div><h2>One house, one month, nothing for you to do.</h2>
+    <p class="intro">This is what March looks like for an owner with one rental. The leak is there because in a hundred-year-old house there is usually something.</p>
+    <div class="cal" id="cal"></div><p class="day" id="day" aria-live="polite"></p></div>
+  <div class="slip">
+    <h3>Owner statement</h3><div class="m">Example for a three-bedroom rowhouse, March</div>
+    <div class="rent"><label for="rent">Your rent <output id="rentOut">$2,150</output></label><input type="range" id="rent" min="1100" max="3600" step="25" value="2150"></div>
+    <dl><div data-e="1"><dt>Rent received<small>Paid online on March 1</small></dt><dd id="d1">$2,150.00</dd></div>
+    <div data-e="31"><dt>Management, 8%<small>Charged only on rent we collect</small></dt><dd id="d2">−$172.00</dd></div>
+    <div data-e="14"><dt>Plumber, bathroom trap<small>Invoice and two photos attached</small></dt><dd>−$185.00</dd></div>
+    <div data-e="14"><dt>Our markup on the plumber<small>We pass repairs on at cost</small></dt><dd>$0.00</dd></div></dl>
+    <div class="tot"><span>Sent to your bank March 31</span><div class="big" id="net">$1,793</div></div>
+    <div class="foot">Repairs under $300 we approve and report. Anything above that, we call you first with a price.</div>
+  </div>
+</div></section>
+
+<section class="fees" id="fees"><div class="wrap">
+  <div class="l"><h2>What we charge, all of it.</h2><p>There is no setup fee, no charge for an empty house and no fee for renewing a lease with the same tenant.</p><p><a href="#">Read the agreement before you call</a></p></div>
+  <div>
+    <div class="fee"><div class="big">5%</div><div><h3>To sell it</h3><p>Of the sale price, paid at closing. It covers photos, measured floor plans, showings and the buyer’s agent if there is one.</p><p class="eg">On 1918 Lathrop Street that is $19,450.</p></div></div>
+    <div class="fee"><div class="big">1 <small>month’s rent</small></div><div><h3>To find a tenant</h3><p>Paid when the lease is signed. We show it, check references and income, and meet the tenant at the door with the keys.</p><p class="eg" id="eg2">At $2,150 a month that is $2,150, once.</p></div></div>
+    <div class="fee"><div class="big">8%</div><div><h3>To look after it</h3><p>Of the rent we collect each month. If the tenant does not pay, neither do you.</p><p class="eg" id="eg3">At $2,150 a month that is $172.</p></div></div>
+  </div>
+</div></section>
+
+<section class="map">
+  <svg id="mp" viewBox="0 80 1440 710" role="img" aria-label="Lot map of the blocks around the Dunmarrow office"></svg>
+  <div class="wrap"><div class="card"><h2>We can walk<br>to every house<br>we run.</h2><p>Our office is on the corner of Pell and Cable. We take on houses within about twenty minutes on foot, so somebody can be there the same day.</p>
+  <div class="key" id="key" role="group" aria-label="Show on the map"><button type="button" data-k="run" aria-pressed="true"><b style="background:#FFD07A"></b>Houses we look after</button><button type="button" data-k="open" aria-pressed="true"><b style="background:#EFB8AC"></b>For sale or for rent now</button><span><b style="background:#fff"></b>Our office</span></div></div></div>
+</section>
+
+<section class="door" id="ask">
+  <svg id="dr" viewBox="0 0 1440 716" aria-hidden="true"></svg>
+  <div class="wrap"><form class="ask" id="askForm" novalidate><h2>What would yours sell or rent for?</h2><p>Give us the address. We look at what has closed and leased on the blocks around it, and send you both numbers within two working days.</p>
+  <label>Address<input name="address" id="addr" autocomplete="street-address" required placeholder="House number and street"></label>
+  <div class="two"><label>Your name<input name="name" autocomplete="name" required placeholder="First and last"></label><label>Email<input type="email" name="email" autocomplete="email" required placeholder="you@mail.example"></label></div>
+  <button class="pill">Send me both numbers</button><p class="said" id="said" role="status"></p></form></div>
+</section>
+<footer><div class="wrap">
+  <div class="logo">Dunmarrow</div>
+  <div><a href="#">Houses for sale</a><a href="#">Houses for rent</a><a href="#">Management</a><a href="#">Tenant repairs</a></div>
+  <div><a href="#">(410) 555-0142</a><a href="#">Repairs: (410) 555-0143</a><a href="#">office@dunmarrow.example</a></div>
+  <div>1700 Pell Street, on the corner<br>Baltimore, Maryland<br>Monday to Saturday, 9 to 6</div>
+  <p class="end">Dunmarrow Realty and Management. We support equal housing opportunity.</p>
+</div></footer>

@@ -1,0 +1,84 @@
+<header class="hero">
+  <canvas id="hero" role="img" aria-label="A planetary gearhead that comes apart along its shaft. Bought-in parts are red."></canvas>
+  <svg id="ball" aria-hidden="true"></svg>
+  <nav class="nav w">
+    <a class="logo" href="#"><svg width="38" height="38" viewBox="0 0 38 38"><circle cx="19" cy="19" r="19" fill="#15302a"/><path d="M7 11h6.2L19 26.5 24.8 11H31L22 32h-6z" fill="#bccbc0"/><circle cx="19" cy="11.5" r="3.2" fill="#d4351c"/></svg>Varnum Creek Machine Co.</a>
+    <ul><li><a href="#fit">What we make</a></li><li><a href="#how">How a job runs</a></li><li><a href="#insp">Inspection</a></li><li><a href="#stock">Materials</a></li><li class="tel"><a href="tel:+18155550142">(815) 555-0142</a></li></ul>
+  </nav>
+  <div class="w"><h1>We make every part of this gearhead except the red ones.</h1></div>
+  <div class="gap"></div>
+  <div class="run"><button type="button" id="run">Put it together</button><span>Four turns in, one turn out.</span></div>
+  <div class="plist">
+    <table id="pl">
+      <tr data-part="0"><td>1</td><td>Cover</td><td>6061 aluminum, milled and bored</td></tr>
+      <tr data-part="1" class="b"><td>2</td><td>O-ring</td><td>Silicone, bought</td></tr>
+      <tr data-part="2"><td>3</td><td>Sun shaft</td><td>8620 steel, hobbed and ground</td></tr>
+      <tr data-part="3"><td>4</td><td>Planet gears</td><td>8620 steel, three per unit</td></tr>
+      <tr data-part="4"><td>5</td><td>Planet carrier</td><td>4140 steel, pins pressed in</td></tr>
+      <tr data-part="5"><td>6</td><td>Ring gear</td><td>4140 steel, internal teeth shaped</td></tr>
+      <tr data-part="6" class="b"><td>7</td><td>Bearing</td><td>Bought to your specification</td></tr>
+      <tr data-part="7"><td>8</td><td>Housing</td><td>6061 aluminum, one piece</td></tr>
+      <tr data-part="8" class="b"><td>9</td><td>Cap screws</td><td>Standard hardware, bought</td></tr>
+    </table>
+    <div class="cta"><a class="btn" href="#rfq">Send us a drawing</a><span>Turned, milled and ground metal parts from our shop in Rockford, Illinois.</span></div>
+  </div>
+</header>
+
+<section class="fit" id="fit"><div class="w g">
+  <div><h2>Good work for us, and work we will turn down</h2>
+  <p>We suit companies that need the same part every month and need it to fit every time: gear blanks, shafts, housings, manifolds, valve bodies.</p>
+  <p>We are the wrong shop for one-off hobby parts, sheet metal, castings, or runs above fifty thousand. If your part is one of those we will say so the same day, and tell you what kind of shop to call.</p></div>
+  <table class="spec">
+    <tr><th>Batch size</th><td class="v">25 to 50,000</td><td class="n">Prototypes are fine when a production run follows.</td></tr>
+    <tr><th>Turned diameter</th><td class="v">1/8 to 14 in.</td><td class="n">Bar-fed up to 3 in., chucked above that.</td></tr>
+    <tr><th>Milled envelope</th><td class="v">40 × 20 × 20 in.</td><td class="n">Four- and five-axis, on pallets.</td></tr>
+    <tr><th>Everyday tolerance</th><td class="v">± 0.001 in.</td><td class="n">Held on turned and milled features at no extra charge.</td></tr>
+    <tr><th>Ground tolerance</th><td class="v">± 0.0002 in.</td><td class="n">Outside and inside diameters, after heat treat.</td></tr>
+    <tr><th>Typical lead time</th><td class="v">4 to 6 weeks</td><td class="n">First articles usually go out in week three.</td></tr>
+  </table>
+</div></section>
+
+<section class="stages" id="how"><div class="w">
+  <div class="top"><h2>Part 5, from sawn bar to finished carrier</h2><p>This is the planet carrier from the gearhead above. It crosses four machines in one building, and the same traveler sheet follows it the whole way.</p></div>
+  <div class="bench">
+  <canvas id="st" role="img" aria-label="The planet carrier at four stages of machining"></canvas>
+  <ol id="ops">
+    <li><h3>Saw</h3>A slug is cut from 6 in. 4140 bar. The heat number is stamped on it before it leaves the saw.</li>
+    <li><h3>Turn</h3>The disc and output shaft are turned in one clamping, so they share a centerline.</li>
+    <li><h3>Mill</h3>Three pin bores and three windows are cut on the five-axis, located from the turned shaft.</li>
+    <li><h3>Grind and fit</h3>After heat treat the shaft is ground to size and the hardened pins are pressed in.</li>
+  </ol></div>
+</div></section>
+
+<section class="insp" id="insp"><div class="w">
+  <div class="hd"><h2>You get the measurements, not just the parts</h2><p>Every shipment includes a report for the dimensions you mark as critical. This one is for part 3, the sun shaft.</p></div>
+  <div class="sheet">
+    <svg id="dwg" viewBox="0 0 836 640" font-family="Libre Franklin Variable" font-size="15" fill="#15302a"></svg>
+    <div class="rep"><h3 id="pt">Sun shaft, piece 12 of 200</h3><div class="sub">Sample report. Lengths in inches.</div><label class="pick">Pick a piece<input type="range" id="piece" min="1" max="200" value="12"></label><div id="ms"></div>
+    <div class="end">Red marks show where the piece landed between its limits. Select a line to find it on the drawing.</div></div>
+  </div>
+</div></section>
+
+<section class="rack" id="stock"><div class="w hd"><h2>Six metals we keep on the rack</h2><p>Having bar on hand takes the mill’s lead time out of your order. Other alloys are no trouble. They only add the time it takes to buy them.</p></div>
+  <canvas id="rk" role="img" aria-label="Ends of bar stock stacked in six bays"></canvas>
+  <div class="bays"><div class="in">
+    <button type="button" aria-pressed="true"><b>4140 steel</b>Gears, shafts and anything that gets heat treated<em>2, 3, 4 and 6 in. round</em></button>
+    <button type="button" aria-pressed="false"><b>1215 steel</b>High-volume pins, bushings and spacers<em>1/4 to 2 in. round</em></button>
+    <button type="button" aria-pressed="false"><b>303 stainless</b>Fittings and valve parts that see water<em>1/2 to 1 1/2 in. hex</em></button>
+    <button type="button" aria-pressed="false"><b>6061 aluminum</b>Housings, covers, plates and manifolds<em>2, 3 and 5 in. square</em></button>
+    <button type="button" aria-pressed="false"><b>360 brass</b>Threaded fittings and electrical hardware<em>3/8 to 1 1/4 in. hex</em></button>
+    <button type="button" aria-pressed="false"><b>932 bronze</b>Bearings and thrust washers<em>1 to 3 in. round</em></button>
+  </div></div>
+</section>
+
+<section class="rfq" id="rfq"><div class="w g">
+  <div><h2>Send a drawing. An estimator will read it.</h2><p>We reply within two working days with a price, a lead time, and any feature that is costing you more than it should.</p>
+  <dl><dt>Call</dt><dd>(815) 555-0142</dd><dt>Email</dt><dd>quotes@varnumcreek.example</dd><dt>Visit</dt><dd>1180 Varnum Creek Road, Rockford, Illinois</dd><dt>Hours</dt><dd>Monday to Friday, 6 am to 4:30 pm</dd></dl></div>
+  <form id="quote" novalidate>
+    <label class="drop" id="drop"><input type="file" id="file" accept=".pdf,.step,.stp,.dxf"><svg width="58" height="70" viewBox="0 0 58 70" fill="none" stroke="#15302a" stroke-width="2"><path d="M2 2h36l18 18v48H2z" fill="#f3f6f3"/><path d="M38 2v18h18"/><circle cx="24" cy="42" r="12"/><circle cx="24" cy="42" r="4.5"/><path d="M7 42h34M24 25v34" stroke-width="1" stroke-dasharray="9 2 2 2"/></svg><div><strong>Drop your drawing here</strong><span>PDF, STEP or DXF. We sign NDAs before opening files if you ask.</span></div></label>
+    <label>Your name<input autocomplete="name"></label><label>Work email<input type="email" autocomplete="email"></label>
+    <label>Quantity per run<input id="qty" inputmode="numeric" placeholder="For example, 500"><small id="qn" aria-live="polite"></small></label><label>Material<select id="mat"><option>4140 steel</option><option>1215 steel</option><option>303 stainless</option><option>6061 aluminum</option><option>360 brass</option><option>932 bronze</option><option>Not sure yet</option></select></label>
+    <div class="send"><button class="btn">Send for a quote</button><span id="said" aria-live="polite">Goes to the estimating desk. No sales calls.</span></div>
+  </form>
+</div></section>
+<footer><div class="w g"><div class="nm">Varnum Creek<br>Machine Co.</div><div><b>Shop</b>1180 Varnum Creek Road<br>Rockford, Illinois</div><div><b>Quotes</b>(815) 555-0142<br>quotes@varnumcreek.example</div><div><b>Receiving</b>Dock 2, 6 am to 2 pm<br>(815) 555-0147</div></div></footer>

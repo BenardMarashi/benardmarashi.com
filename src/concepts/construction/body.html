@@ -1,0 +1,54 @@
+<header class="hero" id="top">
+<div class="stage"><canvas aria-label="3D model of a seven-story building under construction. Drag to turn it."></canvas><svg class="wires" aria-hidden="true"></svg></div>
+<nav><a class="logo" href="#top"><svg width="26" height="28" viewBox="0 0 26 28" aria-hidden="true"><path d="M0 0h26v6H16.5v16H26v6H0v-6h9.500V6H0z" fill="#e8451c"/></svg>Ostrander Pike</a>
+<ul><li><a href="#types">What we build</a></li><li><a href="#crews">Our own crews</a></li><li><a href="#frames">Preconstruction</a></li><li><a href="#schedule">Schedule</a></li></ul><a class="btn" href="#contact"><span>Send us your drawings</span><i>Contact</i></a></nav>
+<h1 class="x">Built in<br>the right<br>order.</h1>
+<p class="sub">Ostrander Pike is a general contractor and structural engineer in Kansas City. We plan the sequence first, then put our own crews on the work everything else waits for.</p>
+<div class="cta"><a class="btn" href="#contact">Talk through a project</a><a class="u" href="tel:+18165550137">(816) 555-0137</a></div>
+<div class="scrub"><label for="build"><b id="week">Week 43 of 68</b><span id="note">Steel at level 7</span></label><input id="build" type="range" min="0" max="12.8" step="0.05" value="8"></div>
+<ol class="levels" aria-label="Work under way on each level"></ol>
+</header>
+
+<section class="types" id="types">
+<div class="head"><h2>Five kinds of building,<br>drawn at one scale.</h2><p>We keep to the types we know how to price and staff. If yours isn't here, we'll say so on the first call and suggest who to ask.</p></div>
+<svg id="elev" viewBox="0 0 1440 440" role="img" aria-label="Elevations of a school, a medical tower, a laboratory, a parking structure and a warehouse on one scale"></svg>
+<div class="tl">
+<div data-type="0"><b>Schools</b><p>Additions and new wings, phased around the academic calendar so classes stay open.</p></div>
+<div data-type="1"><b>Medical</b><p>Outpatient towers and bed wings with vibration and air&#8209;pressure limits.</p></div>
+<div data-type="2"><b>Laboratories</b><p>Deep floors, tall ceilings and a mechanical level as big as the rest.</p></div>
+<div data-type="3"><b>Parking structures</b><p>Precast and post-tensioned decks, detailed for road salt.</p></div>
+<div data-type="4"><b>Distribution</b><p>Tilt-up walls, flat slabs and dock packages for sites over 100,000 square feet.</p></div>
+</div></section>
+
+<section class="detail" id="crews">
+<svg id="det" viewBox="0 0 1440 900" role="img" aria-label="Section through a slab edge, showing where the glass, concrete, steel, firestop, duct and ceiling meet"></svg>
+<div class="t"><h2>Six trades meet at one slab edge.</h2><p>This joint repeats at every floor. If the concrete is half an inch out, the glass won't hang, the firestop won't seal and the ceiling waits.</p><p>So we pour the concrete and set the steel ourselves, survey the edge before anyone leaves the floor, and give the glazier real dimensions instead of drawn ones.</p>
+<div class="tol"><label for="tol"><b>Move the slab edge</b><output id="tolv">On the line</output></label><input id="tol" type="range" min="-1.5" max="1.5" step="0.125" value="0"><p id="tolmsg" aria-live="polite"></p></div></div>
+<ol class="parts" id="parts"></ol>
+<div class="key"><span><i style="background:#ff6a3d"></i>Ostrander Pike crews</span><span><i style="background:#8fb0b8"></i>Trade partners, on our schedule</span></div>
+</section>
+
+<section class="bays" id="frames">
+<div class="head"><h2>Which frame?<br>Price all three.</h2><p>Before design is locked, our engineers lay out the same 30&#8209;foot bay in steel, timber and concrete. You see what each does to cost, floor height and the opening date.</p></div>
+<div class="cmp">
+<div class="lbl"><span></span><span>Good for</span><span>Watch for</span><span>Decide by</span></div>
+<article><canvas data-frame="steel" aria-label="3D model of a steel bay. Drag to turn it."></canvas><h3>Structural steel</h3><p data-l="Good for">Long spans, future changes, tight sites with little storage</p><p data-l="Watch for">Mill lead times and spray fireproofing in cold weather</p><p data-l="Decide by">End of schematic design, to hold a mill slot</p></article>
+<article><canvas data-frame="timber" aria-label="3D model of a mass timber bay. Drag to turn it."></canvas><h3>Mass timber</h3><p data-l="Good for">Offices and schools where the structure stays visible</p><p data-l="Watch for">Moisture during erection, and early talks with the code official</p><p data-l="Decide by">Before schematic design, since the grid follows the panel</p></article>
+<article><canvas data-frame="concrete" aria-label="3D model of a concrete bay. Drag to turn it."></canvas><h3>Cast-in-place concrete</h3><p data-l="Good for">Vibration-sensitive floors, low floor-to-floor heights, parking</p><p data-l="Watch for">Formwork labor and cure time between lifts</p><p data-l="Decide by">Midway through design development</p></article>
+</div></section>
+
+<section class="sched" id="schedule">
+<div class="head"><h2>You see the schedule<br>we actually work from.</h2><p>One live schedule, shared with the owner, the architect and every trade. When something slips you see what it moves, and what we plan to do about it.</p></div>
+<div class="panel"><div class="pt"><b>Sample project: four-story clinic</b><span>Week 31 of 68</span><div class="r"><span><i style="background:#12191c"></i>Done</span><span><i style="background:#e8451c"></i>Critical path</span><span><i style="background:#a9bcc2"></i>Has slack</span></div></div>
+<div class="gwrap"><svg id="gantt" role="img" aria-label="Schedule of twelve activities over 68 weeks"></svg></div>
+<div class="side"><span class="k">What if</span><h3>The rooftop air handlers arrive late</h3>
+<label class="late" for="late"><span>Weeks late</span><output id="latev">2</output></label><input id="late" type="range" min="0" max="8" step="1" value="2">
+<div class="pick" role="group" aria-label="Response"><button type="button" data-plan="1" aria-pressed="true">Use our plan</button><button type="button" data-plan="0" aria-pressed="false">Just wait</button></div>
+<dl aria-live="polite"><dt>Units set</dt><dd id="o1"></dd><dt>Roof closed</dt><dd id="o2"></dd><dt>Opening</dt><dd id="o3"></dd></dl>
+<p id="o4"></p></div></div></section>
+
+<footer id="contact"><div class="fg"><div><h2>Have drawings, or just a site?</h2><p>Either is enough to start. An estimator and an engineer will read what you send and call you with questions.</p><label class="btn file"><input type="file" multiple id="files">Choose drawings</label><p id="filemsg" aria-live="polite"></p></div>
+<div><h4>Office and yard</h4><p>1180 Foundry Street<br>Kansas City, Missouri<br>(816) 555-0137<br>hello@ostranderpike.example</p></div>
+<div><h4>For trade partners</h4><ul><li>Invitations to bid</li><li>Prequalification form</li><li>Safety requirements</li><li>Pay application dates</li></ul></div></div>
+<div class="word x" id="word">Ostrander Pike</div>
+<div class="legal"><span>© 2026 Ostrander Pike</span><span>General contracting, structural engineering, preconstruction</span></div></footer>

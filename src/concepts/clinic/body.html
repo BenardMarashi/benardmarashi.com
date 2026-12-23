@@ -1,0 +1,72 @@
+<header class="hero" id="top">
+  <div class="sky" id="sky" aria-hidden="true"></div>
+  <div class="site" id="site"><canvas id="model" aria-hidden="true"></canvas><img id="still" loading="lazy" src="/work/clinic-tex-still.webp" alt="Cutaway of the clinic at dusk with every room lit" hidden><div id="labels" role="group" aria-label="Lights, room by room"></div></div>
+  <nav>
+    <a class="logo" href="#top"><svg width="40" height="32" viewBox="0 0 40 32" aria-hidden="true"><path d="M1 13L9 10C11 4 18 2 23 6C27 9 29 12 34 6L38 1C39 9 36 20 28 24C20 28 10 24 8 15Z" fill="#f2b33d"/><circle cx="13.500" cy="9.500" r="1.500" fill="#0e2a3b"/><path d="M18 25V31M23 25V31" stroke="#f2b33d" stroke-width="2"/></svg>Wrenhollow<i> Primary Care</i></a>
+    <span class="links"><a href="#hours">Hours</a><a href="#come">What we treat</a><a href="#doctors">Doctors</a><a href="#find">Find us</a></span><a class="p" href="tel:+18285550117">(828) 555-0117</a>
+  </nav>
+  <div class="say">
+    <h1>Open after you<br>get off work.</h1>
+    <p class="lead">Family doctors in Asheville, here until 8&nbsp;pm on Mondays, Tuesdays and Thursdays. Come straight from your shift. The lights are on.</p>
+    <div class="cta"><a class="btn" href="#late">See late openings</a><a class="ln" href="#doctors">Become a patient</a></div>
+  </div>
+</header>
+
+<section class="hours" id="hours"><div class="w">
+  <div class="top"><h2>Three late nights<br>and a Saturday</h2><p>You shouldn’t have to trade half a day’s pay for a blood pressure check. The dark blocks are the hours many offices are closed.</p></div>
+  <div class="wk" id="wk"></div>
+  <div class="late" id="late">
+    <label for="off">I get off work at <output id="offt">5:30 pm</output></label>
+    <input type="range" id="off" min="15" max="19.5" step="0.25" value="17.5">
+    <div class="slots" id="slots" aria-live="polite"></div>
+    <p id="held" role="status"></p>
+  </div>
+</div></section>
+
+<section class="come" id="come"><div class="w">
+  <div><h2>What to come in for</h2>
+    <div class="g"><h3>You’re sick or hurt</h3><p>Sore throats, coughs that won’t leave, ear pain, rashes, sprains, stomach trouble, a cut that may need stitches.</p></div>
+    <div class="g"><h3>Something’s ongoing</h3><p>Blood pressure, diabetes, asthma, thyroid, migraines, low mood, poor sleep, pain that keeps coming back.</p></div>
+    <div class="g" style="padding-bottom:0"><h3>You feel fine</h3><p>Yearly physicals, vaccines, school and sports forms, birth control, Pap tests, a mole you’d like looked at.</p></div>
+  </div>
+  <aside class="er"><h3>Don’t come here for these.<br>Call 911.</h3>
+    <ul><li>Chest pain or pressure</li><li>Trouble breathing</li><li>Sudden weakness, numbness or slurred speech</li><li>Bleeding that won’t stop</li><li>Thoughts of ending your life: call or text 988</li></ul>
+    <p>Not sure which it is? Call us. A nurse answers, even on Sundays.</p></aside>
+</div></section>
+
+<section class="plan"><div class="w">
+  <div class="txt"><h2>You leave with the plan written down</h2>
+    <p>Appointments are thirty minutes. For the last five, your doctor turns the screen around and you write the plan together: what we think it is, what to take, and when to worry.</p>
+    <p>It’s printed at the front desk before you have your coat on, and it’s on your phone too. Questions later go to the same doctor, who replies by the next working day.</p></div>
+  <div class="half" id="half"><h3>How the thirty minutes go</h3><div class="bar"><i id="hand"></i><span style="flex:5">5</span><span style="flex:20">20</span><span style="flex:5">5</span></div><ul><li>Nurse takes your readings</li><li>You talk, and get examined</li><li>You write the plan together</li></ul></div>
+  <div class="sheet">
+    <div class="hd"><span>Visit summary for Sample Patient</span><span>Tuesday 14 April, 6:30 pm</span></div>
+    <h3>Your blood pressure is still a little high</h3>
+    <p>Not an emergency. We’re changing one pill, and we want two more weeks of readings from home before we decide anything else.</p>
+    <h4>Your home readings, top number</h4>
+    <svg id="bp" viewBox="0 0 452 186" role="img" aria-label="Fourteen readings falling slowly from 148 to 141"></svg>
+    <h4>What to take</h4>
+    <table><tr><td>Lisinopril 20 mg, was 10 mg</td><td>Morning</td></tr><tr><td>Atorvastatin 20 mg, no change</td><td>Bedtime</td></tr></table>
+    <h4>Call us if</h4>
+    <p>you feel faint when you stand up, you get a dry cough that lasts, or the top number goes over 160 two days running.</p>
+  </div>
+  <div class="phone"><div><b>Dr. Oyelaran</b>
+    <small>Thursday</small><p class="me">I took the new pill at night by mistake. Skip tomorrow morning?</p>
+    <p>No need to skip. Take tomorrow’s at lunchtime, then go back to mornings on Saturday.</p>
+    <p class="me">Got it, thank you</p>
+    <small style="margin-top:16px">Today</small>
+    <p>Your readings from this week look better. Keep going, and I’ll see you on the 28th.</p></div></div>
+</div></section>
+
+<section class="doors" id="doctors"><div class="w top"><h2>Pick a doctor and keep them</h2><p>You’ll see the same person each time unless you ask not to. Every one of them works at least one late night, and all four are taking new patients.</p></div>
+  <div class="hall" id="hall"></div>
+</section>
+
+<section class="find" id="find">
+  <svg id="map" viewBox="0 0 820 660" role="img" aria-label="Street map showing the clinic on Tannery Street"></svg>
+  <div class="i"><h2>Four minutes from the bus station</h2>
+    <p>402 Tannery Street<br>Asheville, NC 28801</p>
+    <dl><div><dt>Bus</dt><dd>Tannery and Fifth stop, right outside</dd></div><div><dt>Car</dt><dd>Free lot behind us, enter from Mill Lane</dd></div><div><dt>Step-free</dt><dd>Level front door, elevator to every floor</dd></div><div><dt>Paying</dt><dd>Most plans, Medicare and Medicaid. Without insurance, a visit is $120.</dd></div></dl></div>
+</section>
+
+<footer><svg id="town" viewBox="0 0 1440 330" aria-hidden="true"></svg><div class="w"><div class="s">Wrenhollow<br>Primary Care</div><div class="c"><div><a href="tel:+18285550117">(828) 555-0117</a><br>hello@wrenhollow.example</div><div>Refill a prescription<br>Send us your records<br>Pay a bill</div><div>Privacy<br>Accessibility<br>Language help</div></div></div></footer>

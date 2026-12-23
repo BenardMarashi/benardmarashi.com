@@ -28,29 +28,22 @@ export const site = {
     // { id: 'top', numeral: '', name: 'Prologue', wall: '#4a1512', ink: '#f1e9dc' },
     { id: 'philosophy', numeral: 'I', name: 'Philosophy', wall: '#4a1512', ink: '#f1e9dc' },
     { id: 'services', numeral: 'II', name: 'What I do', wall: '#4a1512', ink: '#f1e9dc' },
-    { id: 'work', numeral: 'III', name: 'Selected work', wall: '#4a1512', ink: '#f1e9dc' },
+    { id: 'foundations', numeral: 'III', name: 'Foundations', wall: '#4a1512', ink: '#f1e9dc' },
     { id: 'contact', numeral: 'IV', name: 'Contact', wall: '#4a1512', ink: '#f1e9dc' },
   ],
 
   philosophy: {
     heading: 'Understand before transforming.',
-    text: 'An organisation is built like a temple. Systems carry the load, processes are the stones, and the weak point is rarely the one on display. So I take the structure apart first, find the component that actually fails, and only then decide what to rebuild.',
+    text: 'An organisation is like a game of chess. Every system, process and team is a piece, and no piece moves without affecting the others. The real weakness is rarely the piece under attack; it is the square nobody is watching. So I read the whole board first, find the move that actually matters, and only then make it.',
     method: [
       { title: 'Detect', text: 'Map how the work really flows, from data rather than assumptions, until the hidden inefficiency shows.' },
       { title: 'Optimize', text: 'Fix the component that matters: simplify the process, connect the systems, automate the repetitive.' },
       { title: 'Transform', text: 'Rebuild together with the people who run it, so the change still holds when the project ends.' },
     ],
-    // Education, newest first (from LinkedIn).
-    foundationsHeading: 'Foundations',
-    foundations: [
-      { inv: 'Inv. BM 002', title: 'Master of Science, Business Informatics', school: 'FH Technikum Wien', years: '2025 – 2027' },
-      { inv: 'Inv. BM 003', title: 'Bachelor of Science, Computer Science', school: 'FH Technikum Wien', years: '2022 – 2025' },
-      { inv: 'Inv. BM 004', title: 'HTL Matura, Computer Science', school: 'ÖAS Shkodra HTL Peter Mahringer', years: '2014 – 2020' },
-    ],
   },
 
   services: {
-    heading: 'Four disciplines, one structure.',
+    heading: 'Four disciplines, one strategy.',
     items: [
       {
         inv: 'Inv. BM 005',
@@ -75,13 +68,38 @@ export const site = {
     ],
   },
 
-  // No case studies are published yet; this section says so plainly.
-  work: {
-    heading: 'Selected work',
-    text: 'Case studies are being prepared for publication. Until they are ready, code and experiments are open on GitHub.',
-    link: { label: 'View GitHub', href: 'https://github.com/BenardMarashi' },
-    inv: 'Inv. BM 009',
-    status: 'In preparation',
+  // Website designs. These are concepts for fictional companies and are labelled as such;
+  // each is a working page in src/concepts/<id>, shown at /portfolio/<id>.
+  portfolio: {
+    heading: 'A website for every trade.',
+    text: 'Fourteen concept designs, each for a different kind of business. The companies are fictional; the designs show how I would approach yours. Open one to walk through it.',
+    label: 'Concept design for',
+    items: [
+      { id: 'dental', trade: 'Dental practice', name: 'Pellam Row Dental' },
+      { id: 'law', trade: 'Law firm', name: 'Kestrow Dunmire' },
+      { id: 'realestate', trade: 'Real estate', name: 'Dunmarrow Realty and Management' },
+      { id: 'manufacturing', trade: 'Manufacturing', name: 'Varnum Creek Machine Co.' },
+      { id: 'clinic', trade: 'Medical clinic', name: 'Wrenhollow Primary Care' },
+      { id: 'construction', trade: 'Construction', name: 'Ostrander Pike' },
+      { id: 'accounting', trade: 'Accounting', name: 'Tuppenworth' },
+      { id: 'logistics', trade: 'Logistics', name: 'Loudermile Freight and Warehouse' },
+      { id: 'insurance', trade: 'Insurance', name: 'Quarrow Insurance Agency' },
+      { id: 'hvac', trade: 'Heating, cooling and plumbing', name: 'Pilot & Main' },
+      { id: 'tower', trade: 'Residential tower', name: 'The Quillon' },
+      { id: 'bakery', trade: 'Bakery', name: 'First Shift Bakery' },
+      { id: 'books', trade: 'Bookshop', name: 'Pennifold Books' },
+      { id: 'ship', trade: 'Residence ship', name: 'Ellisande' },
+    ],
+  },
+
+  foundations: {
+    heading: 'Foundations',
+    // Education, newest first (from LinkedIn).
+    items: [
+      { inv: 'Inv. BM 002', title: 'Master of Science, Business Informatics', school: 'FH Technikum Wien', years: '2025 – 2027' },
+      { inv: 'Inv. BM 003', title: 'Bachelor of Science, Computer Science', school: 'FH Technikum Wien', years: '2022 – 2025' },
+      { inv: 'Inv. BM 004', title: 'HTL Matura, Computer Science', school: 'ÖAS Shkodra HTL Peter Mahringer', years: '2014 – 2020' },
+    ],
   },
 
   contact: {

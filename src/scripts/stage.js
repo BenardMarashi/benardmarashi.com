@@ -10,6 +10,8 @@ export const stage = {
   rotX: 0,      // bust pitch in radians
   scale: 1,
   room: 'hero', // the room on screen
+  show: 'pair', // the exhibit on screen: 'pair' (king and queen), 'board' or 'bust'
+  want: { board: false, bust: false }, // load the next room's model ahead of time
   staticIntro: false, // reduced motion / no temple: the prologue is a still
   bustOn: 0,    // bust visibility when the prologue is a still
   spinHover: false, // pointer is over the bust where it can be turned

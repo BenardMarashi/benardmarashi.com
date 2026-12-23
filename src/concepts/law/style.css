@@ -1,0 +1,168 @@
+@import '@fontsource-variable/besley/index.css';
+@import '@fontsource-variable/besley/wght-italic.css';
+@import '@fontsource-variable/hanken-grotesk/index.css';
+:root{--ink:#10292e;--lake:#0e3a42;--sage:#d3dfc6;--paper:#f4f7f1;--flag:#ea4a1a;--soft:#4a6164;--line:#a9bbae;--pad:max(clamp(20px,5vw,72px),calc((100vw - 1500px)/2))}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--paper);-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font:400 17px/1.6 "Hanken Grotesk Variable",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;text-align:left;cursor:pointer}
+p{text-wrap:pretty}
+:focus-visible{outline:3px solid var(--flag);outline-offset:4px}
+h1,h2,h3{font-family:"Besley Variable",serif}
+h2{font-weight:700;font-size:clamp(33px,3.75vw,56px);line-height:1.08;letter-spacing:-.022em;text-wrap:balance}
+.pad{padding-left:var(--pad);padding-right:var(--pad)}
+
+/* hero */
+header{height:84px;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:5}
+.mark{display:flex;align-items:center;gap:14px;font:800 23px/1 "Besley Variable",serif;letter-spacing:-.015em;white-space:nowrap}
+nav{display:flex;gap:clamp(18px,2.5vw,36px);font-weight:500;font-size:16px;align-items:center;white-space:nowrap}
+nav a:not(.tel){background:linear-gradient(var(--flag),var(--flag)) 0 100%/0 2px no-repeat;padding:6px 0;transition:background-size .25s}
+nav a:hover{background-size:100% 2px}
+nav .tel{font:700 17px/1 "Besley Variable",serif;padding-left:36px;border-left:1px solid var(--line)}
+.menu{display:none}
+.map{position:relative;height:clamp(640px,calc(100svh - 128px),960px);overflow:hidden;background:#0b2d35;color:#fff}
+#relief{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .35s;touch-action:pan-y;cursor:grab}
+#relief[data-ready]{opacity:1}
+#relief:active{cursor:grabbing}
+.map.still{background:#0b2d35 url(/work/law-tex-still.webp) 100% 50%/cover}
+#lead{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:#10292e;stroke-width:1.6}
+#lead circle{fill:#10292e;stroke:#f4f7f1}
+#lead>*,.tag{opacity:0;transition:opacity .3s}
+#lead.on>*,.tag.on{opacity:1}
+.tag{position:absolute;left:0;top:0;background:var(--paper);color:var(--ink);font:700 17px/1 "Besley Variable",serif;padding:16px;white-space:nowrap;pointer-events:none;will-change:transform}
+.tag.acres{background:var(--ink);color:#d8e6e2;font:400 16px/1.3 "Hanken Grotesk Variable",sans-serif;padding:14px 18px 15px}
+.tag b{display:block;font:800 27px/1.2 "Besley Variable",serif;color:#fff}
+.pitch{position:absolute;left:var(--pad);top:50%;transform:translateY(-54%);max-width:600px;pointer-events:none}
+.pitch a{pointer-events:auto}
+h1{font-weight:800;font-size:clamp(46px,6.15vw,96px);line-height:1;letter-spacing:-.035em}
+.pitch p{font-size:clamp(17px,1.4vw,20px);line-height:1.55;max-width:430px;margin-top:32px;color:#d8e6e2}
+.act{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;margin-top:36px}
+.btn{display:inline-block;background:#d43f12;color:#fff;font-weight:700;font-size:18px;line-height:1.55;padding:19px 28px 20px;transition:background .2s}
+.btn:hover{background:#b9330b}
+.act .alt{font-weight:600;padding:9px 0 7px;border-bottom:2px solid #6fa3a6}
+
+/* legend */
+.legend{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:clamp(36px,5.3vw,76px);padding-top:clamp(72px,9vw,128px);padding-bottom:clamp(72px,9vw,128px)}
+.legend>div:first-child{display:flex;flex-direction:column}
+.legend h2+p{margin-top:26px;color:var(--soft);font-size:18px;max-width:350px}
+.unsure{margin-top:auto;border-left:5px solid var(--flag);padding:4px 0 6px 24px}
+.unsure h3{font-size:22px;line-height:1.25}
+.unsure p{margin:8px 0 8px;color:var(--soft);max-width:330px}
+.unsure a{display:inline-block;font-weight:700;border-bottom:2px solid var(--flag);padding:8px 0 2px}
+.keys{border-top:3px solid var(--ink)}
+.key{display:grid;grid-template-columns:190px 1fr;gap:38px;align-items:center;padding:25px 0;border-bottom:1px solid var(--line)}
+.key svg{width:190px;height:56px;display:block;overflow:hidden}
+.key h3{font-size:24px;font-weight:700;letter-spacing:-.01em;line-height:1.25}
+.key p{color:var(--soft);max-width:520px;margin-top:4px}
+
+/* route */
+.route{background:var(--lake);color:#fff;position:relative;padding:clamp(72px,7vw,100px) 0 84px;overflow:hidden}
+.rt{display:flex;justify-content:space-between;gap:40px;position:relative;z-index:1}
+.route h2{max-width:760px}
+.route .in{margin-top:26px;max-width:450px;color:#c5d9d6;font-size:18px}
+.stop{margin-top:30px;position:absolute;left:var(--pad);top:100%;color:#c5d9d6;font-size:16px;line-height:1.4}
+.stop b{display:block;font:800 46px/1.15 "Besley Variable",serif;letter-spacing:-.03em;color:#fff}
+.stop i{font-style:normal}
+#profile{display:block;width:100%;height:566px;margin-top:-170px}
+.stations{display:grid;grid-template-columns:repeat(5,1fr);gap:0;align-items:start}
+.stations button{padding:20px 26px 12px 0;position:relative;transition:opacity .25s}
+.stations strong{display:block;font:700 22px/1.2 "Besley Variable",serif}
+.stations span{display:block;font-size:16px;line-height:1.5;color:#c5d9d6;margin-top:9px;max-width:225px}
+.stations b{display:block;margin-top:12px;font-weight:600;font-size:16px}
+.stations button:hover strong{text-decoration:underline;text-decoration-color:var(--flag);text-decoration-thickness:3px;text-underline-offset:6px}
+.stations button.past{opacity:.62}
+
+/* deed */
+.deed{background:var(--sage);position:relative;padding-top:clamp(72px,8.3vw,120px);padding-bottom:clamp(72px,7vw,104px);min-height:880px}
+.deed h2{max-width:760px}
+.deed blockquote{font:500 clamp(23px,2.3vw,33px)/1.62 "Besley Variable",serif;letter-spacing:-.012em;max-width:min(700px,52vw);margin-top:58px}
+.deed .src{margin-top:32px;font-size:15px;color:#3b5250}
+mark{color:inherit;background:linear-gradient(rgba(234,74,26,.42),rgba(234,74,26,.42)) 0 92%/100% .36em no-repeat;-webkit-box-decoration-break:slice;cursor:pointer}
+.js mark{background-size:0 .36em;transition:background-size .7s cubic-bezier(.3,0,.1,1)}
+.js .read mark{background-size:100% .36em}
+.js .read mark:nth-of-type(2){transition-delay:.35s}.js .read mark:nth-of-type(3){transition-delay:.6s}.js .read mark:nth-of-type(4){transition-delay:.95s}
+.note{position:absolute;left:65.3%;width:min(400px,30vw)}
+.note h3{font-size:22px;font-weight:700;line-height:1.25}
+.note p{font-size:17px;line-height:1.5;margin-top:5px;color:#2d4648}
+.deed svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#leaders path{stroke:#10292e;stroke-width:1.5;stroke-dasharray:1;transition:stroke-dashoffset .8s cubic-bezier(.3,0,.1,1)}
+.js .deed:not(.read) #leaders path{stroke-dashoffset:1}
+#leaders path:nth-of-type(2){transition-delay:.35s}#leaders path:nth-of-type(3){transition-delay:.6s}#leaders path:nth-of-type(4){transition-delay:.95s}
+.deed.pick mark:not(.hot){background-size:100% .08em}
+.deed.pick .note:not(.hot) p,.deed.pick .note:not(.hot) h3{color:#4c6663}
+#leaders .hot{stroke:#c23a0e;stroke-width:3}
+
+/* people and fees */
+.firm{display:grid;grid-template-columns:5fr 4fr}
+.people{padding:clamp(72px,7.8vw,112px) clamp(28px,5.5vw,80px) clamp(72px,7.8vw,112px) var(--pad)}
+.person{display:grid;grid-template-columns:210px 1fr;gap:36px;font-size:18px;padding:34px 0;border-top:1px solid var(--line)}
+h2+.person{margin-top:52px;border-top:3px solid var(--ink)}
+.person h3{font-size:25px;line-height:1.15;font-weight:700}
+.person span{display:block;margin-top:8px;color:var(--soft);font-size:16px}
+.fees{color:#fff;padding:clamp(72px,7.8vw,112px) var(--pad) 80px clamp(28px,4.4vw,64px);background:#cf3c10}
+.fee{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid rgba(255,255,255,.5);padding:20px 0 21px;font-size:18px;gap:30px}
+h2+.fee{margin-top:52px;border-top:3px solid #fff}
+.fee strong{font:800 34px/1 "Besley Variable",serif;letter-spacing:-.02em;white-space:nowrap}
+.fees p{margin-top:22px;font-size:17px}
+
+/* contact */
+.come{display:grid;grid-template-columns:1fr minmax(0,700px);background:#fff;min-height:620px}
+.bring{padding:clamp(72px,7.2vw,104px) 40px 72px var(--pad)}
+.come ul{list-style:none;margin:30px 0 36px}
+.come li{padding:9px 0 9px 34px;position:relative;font-size:18px}
+.come li:before{content:"";position:absolute;left:0;top:16px;width:14px;height:14px;border:2px solid var(--flag);border-radius:50%}
+.town{width:100%;height:100%;min-height:420px;display:block}
+footer{background:var(--ink);color:#c9d8d5;padding-top:64px;padding-bottom:52px;font-size:16px}
+.fg{display:grid;grid-template-columns:1fr auto auto auto;gap:40px clamp(28px,4.5vw,66px)}
+.fg .mark{color:#fff;align-self:start}
+.fg div a{display:block;padding:2px 0}
+.fine{margin-top:52px;padding-top:24px;border-top:1px solid #35525a;font-size:14px;color:#a5bab8;max-width:none}
+
+@media (max-width:1300px){h1{font-size:5.5vw}.pitch p{max-width:33vw}nav{gap:20px}nav .tel{padding-left:20px}}
+@media (max-width:1020px){
+h1{font-size:clamp(46px,8vw,72px)}.pitch p{max-width:430px}
+nav{display:none}
+.menu{display:block}
+.menu summary{list-style:none;cursor:pointer;font-weight:700;font-size:17px;padding:10px 0 10px 24px;min-height:44px}
+.menu summary::-webkit-details-marker{display:none}
+.menu div{position:absolute;left:0;right:0;top:100%;background:var(--paper);padding:6px var(--pad) 22px;border-bottom:3px solid var(--flag)}
+.menu div a{display:block;font:700 22px/1.2 "Besley Variable",serif;padding:15px 0;border-bottom:1px solid var(--line)}
+.legend{grid-template-columns:1fr}.unsure{margin-top:34px}
+.firm{grid-template-columns:1fr}.people{padding-right:var(--pad)}.fees{padding-left:var(--pad)}
+.come{grid-template-columns:1fr}.come svg{height:460px}
+.fg{grid-template-columns:1fr 1fr}
+.stations{grid-template-columns:1fr}
+.stations button{display:grid;grid-template-columns:1fr auto;gap:2px 16px;padding:17px 0;border-bottom:1px solid #2d5860;align-items:baseline}
+.stations span{grid-column:1;max-width:none;margin:0}
+.stations b{grid-column:2;grid-row:1;margin:0;font-size:15px}
+.stop{position:static;margin-top:26px}
+.rt{display:block}
+#profile{height:380px;margin-top:-10px}
+.deed{min-height:0}
+.deed blockquote{max-width:none;margin-top:36px}
+.deed svg{display:none}
+.note{position:static;width:auto;border-left:5px solid var(--flag);padding-left:20px;margin-top:26px}
+.src+.note{margin-top:44px}
+.map{height:auto;min-height:0;padding:44px var(--pad) 0}
+.pitch{position:static;transform:none;max-width:600px}
+.pitch p{margin-top:20px}.act{margin-top:26px}
+.map:after{content:"";display:block;height:580px}
+#relief,#lead{inset:auto 0 0 0;height:566px}
+#relief{-webkit-mask:linear-gradient(transparent,#000 60px);mask:linear-gradient(transparent,#000 60px)}
+}
+@media (max-width:760px){
+header{height:68px}
+.map:after{height:452px}#relief,#lead{height:470px}
+.mark{font-size:20px;gap:11px}
+.tag{font-size:14px;padding:10px 11px}.tag.acres{font-size:14px;padding:9px 13px 10px}.tag b{font-size:21px}
+.key{grid-template-columns:104px 1fr;gap:20px;align-items:start}.key svg{width:104px;height:auto;margin-top:4px}
+.key h3{font-size:21px}
+#profile{height:290px}
+.person{grid-template-columns:1fr;gap:12px}
+h2+.person,h2+.fee{margin-top:34px}
+.fee strong{font-size:28px}
+.fg{grid-template-columns:1fr;gap:26px}.fg div a{padding:9px 0}
+.fine{margin-top:34px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}

@@ -1,0 +1,47 @@
+<header class="hero">
+  <canvas id="yard" role="img" aria-label="A freight terminal seen from above. Ten trailers at ten doors spell Loudermile."></canvas>
+  <nav class="nav w"><a class="nm" href="#">Loudermile Freight and Warehouse</a><ul><li><a href="#room">Freight</a></li><li><a href="#map">Transit times</a></li><li><a href="#store">Storage</a></li><li><a href="#quote">Get a rate</a></li><li><a href="tel:+18125550118">(812) 555-0118</a></li></ul></nav>
+  <div class="roof"><div class="w"><h1>Freight for people who don’t fill a truck every day</h1><div><p>We run trailers and storage from Terre Haute, Indiana. Send two pallets or a full load, on the same trucks, with one person to call.</p><a class="btn" href="#quote">Get a rate</a></div></div></div>
+</header>
+
+<section class="room" id="room"><div class="w">
+  <div class="hd"><h2>Pay for the floor you use</h2><p>A 53-foot trailer holds 26 standard pallets on the floor. Blue is your freight. Gray is somebody else’s, going the same way.</p></div>
+  <div id="rows">
+    <div class="row"><div><h3 id="n-title">Two pallets</h3><p id="n-text">Rides with other freight. Goes out the night we pick it up.</p><div class="load"><button type="button" data-step="-1" aria-label="One pallet fewer">&minus;</button><input type="range" id="n-range" min="1" max="26" value="2" aria-label="Number of pallets"><button type="button" data-step="1" aria-label="One pallet more">+</button></div></div><svg viewBox="-2 -12 984 162" aria-hidden="true"></svg></div>
+    <div class="row"><div><h3>Half a trailer</h3><p>Stays on one trailer the whole way, so nobody rehandles it.</p></div><svg viewBox="-2 -12 984 162" aria-hidden="true"></svg></div>
+    <div class="row"><div><h3>All of it</h3><p>Your doors to theirs. We can drop the trailer and let you load it.</p></div><svg viewBox="-2 -12 984 162" aria-hidden="true"></svg></div>
+  </div>
+</div></section>
+
+<section class="map" id="map">
+  <div class="w"><h2>How far it gets, day by day</h2>
+  <div class="from"><button type="button" data-from="Terre Haute, IN" aria-pressed="true">From Terre Haute</button><button type="button" data-from="Knoxville, TN" aria-pressed="false">From Knoxville</button></div>
+  <ul class="key"><li><button type="button" aria-pressed="false"><i style="background:#f9c31f"></i><span><b>Next day</b>Within about 450 road miles</span></button></li><li><button type="button" aria-pressed="false"><i style="background:#fff"></i><span><b>Second day</b>Out to the coast and the Gulf</span></button></li><li><button type="button" aria-pressed="false"><i style="background:#8fa9ff"></i><span><b>Third day</b>As far as the Rockies</span></button></li><li><button type="button" aria-pressed="false"><i style="background:#4a6be3"></i><span><b>Four or five days</b>The West, with partner carriers</span></button></li></ul></div>
+  <div class="usa" id="usa" role="group" aria-label="Map of the lower 48 states, colored by transit days"><canvas></canvas></div>
+  <div class="hopbox"><p id="hop" aria-live="polite"><b>Pick a city</b>or press anywhere on the map</p><select id="city" aria-label="Pick a city"><option value="">All cities</option></select></div>
+</section>
+
+<section class="night"><div class="w">
+  <div class="hd"><h2>Where your pallets are <span id="when">at 2 in the morning</span></h2><p>An example load: four pallets of lighting fixtures from Evansville, Indiana to a job site in Knoxville, Tennessee.</p></div>
+  <div>
+  <svg id="gantt" viewBox="0 0 1320 530" font-family="Overpass Variable" role="img" aria-label="Schedule of one shipment from Tuesday afternoon to Wednesday morning"></svg>
+  <div class="scrub"><output for="clock"><b id="wt">2 am</b><span><b id="w1">Near Lexington, Kentucky</b><span id="w2"></span></span></output><label for="clock">Drag the clock</label><input type="range" id="clock" min="14" max="34" step="0.25" value="26"></div>
+  </div>
+</div></section>
+
+<section class="store" id="store"><div class="w g">
+  <figure class="shelf"><svg id="racks" viewBox="0 0 690 664" font-family="Overpass Variable" role="img" aria-label="Warehouse racking with one customer's pallets highlighted"></svg>
+  <div class="ticket"><h3>Your stock today</h3><dl><div><dt>Wall lanterns, black<small>Rack A2, B2</small></dt><dd id="s0">4 pallets</dd></div><div><dt>Post lights, bronze<small>Rack A3, B3</small></dt><dd id="s1">3 pallets</dd></div></dl><p id="ship" aria-live="polite">Press a blue pallet to order it</p></div>
+  <figcaption>Blue pallets belong to one customer. Aisle 3, Terre Haute.<button type="button" id="restock" hidden>Put them back</button></figcaption></figure>
+  <div><h2>Keep it here until someone orders it</h2><p>Your stock sits forty yards from the dock. When an order comes in before noon we pick it, wrap it and put it on that night’s trailer.</p>
+  <table class="t"><tr><td>By the pallet</td><td>Billed weekly for the positions you fill. No minimum term.</td></tr><tr><td>Pick and pack</td><td>Full pallets, single cases, or cartons with your own labels.</td></tr><tr><td>Cross-dock</td><td>In one door and out another the same day, with nothing put away.</td></tr><tr><td>Counts</td><td>A stock list every Monday, and a recount any time you ask.</td></tr></table></div>
+</div></section>
+
+<section class="quote" id="quote"><div class="w"><form novalidate>
+  I have <input id="q-n" aria-label="Number of pallets" inputmode="numeric" value="4"> pallets going from <input id="q-a" aria-label="From" list="cities" value="Evansville, IN" autocomplete="off"> to <input id="q-b" aria-label="To" list="cities" value="Knoxville, TN" autocomplete="off"> on <select id="q-d" aria-label="Pickup day"><option>Monday</option><option selected>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option></select>
+  <datalist id="cities"></datalist>
+  <p class="answer" id="answer" aria-live="polite"></p>
+  <div class="go"><button class="btn">Get a rate</button><span id="sent" aria-live="polite"></span><span class="how">A dispatcher sends a price within the hour, weekdays 7 am to 6 pm.<br>Or call (812) 555-0118 and read it to us.</span></div>
+</form></div></section>
+
+<footer><div class="w"><div class="big">Loudermile Freight<br>and Warehouse</div><div><b>Terre Haute</b>4400 Loudermile Way<br>Terre Haute, Indiana<br>(812) 555-0118</div><div><b>Knoxville</b>215 Old Depot Lane<br>Knoxville, Tennessee<br>(865) 555-0163</div><div><b>Already shipping?</b>dispatch@loudermile.example<br>After hours (812) 555-0119</div></div></footer>

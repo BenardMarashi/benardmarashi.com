@@ -37,3 +37,9 @@ models-src/right*.glb
 .work/
 models-src/temple.glb
 models-src/temple full.glb
+
+# raw chess exports from Blender stay local (public/models has the web versions)
+models-src/*_raw.glb
+
+# raw 3D exports and work files for the concept sites stay local
+models-src/concepts/

@@ -1,6 +1,8 @@
 ---
 import '../styles/global.css';
 import { site } from '../data/site.js';
+import serifFont from '@fontsource/gfs-didot/files/gfs-didot-latin-400-normal.woff2?url';
+import sansFont from '@fontsource-variable/commissioner/files/commissioner-latin-wght-normal.woff2?url';
 
 // The temple prologue is switched off: the rooms are the whole page.
 const rooms = site.rooms;
@@ -27,7 +29,11 @@ const year = new Date().getFullYear();
 		<meta property="og:title" content={`${site.name}, ${site.role}`} />
 		<meta property="og:description" content={site.description} />
 		<meta property="og:url" content={site.url} />
-		{/* Temple switched off: <link rel="preload" href="/models/temple.glb" as="fetch" type="model/gltf-binary" crossorigin media="(prefers-reduced-motion: no-preference)" /> */}
+		<link rel="preload" href={serifFont} as="font" type="font/woff2" crossorigin />
+			<link rel="preload" href={sansFont} as="font" type="font/woff2" crossorigin />
+			{/* The first room's model starts downloading with the page, not after the scripts. */}
+			<link rel="preload" href="/models/king-queen.glb" as="fetch" crossorigin />
+			{/* Temple switched off: <link rel="preload" href="/models/temple.glb" as="fetch" type="model/gltf-binary" crossorigin media="(prefers-reduced-motion: no-preference)" /> */}
 	</head>
 	<body>
 		<div class="wall" aria-hidden="true"></div>
@@ -58,6 +64,7 @@ const year = new Date().getFullYear();
 						</a>
 					))
 				}
+				<a class="nav-page" href="/portfolio">Portfolio</a>
 			</nav>
 		</header>
 
@@ -111,23 +118,11 @@ const year = new Date().getFullYear();
 							))
 						}
 					</ol>
-					<h3 class="sub" data-reveal>{site.philosophy.foundationsHeading}</h3>
-					<ol class="exhibits exhibits--compact">
-						{
-							site.philosophy.foundations.map((e) => (
-								<li class="placard placard--exhibit" data-reveal>
-									<h4 class="placard-title">{e.title}</h4>
-									<p class="placard-medium">{e.school}, {e.years}</p>
-									<p class="placard-inv">{e.inv}</p>
-								</li>
-							))
-						}
-					</ol>
 				</div>
 			</section>
 
 			<section class="room" id="services" data-room="services" aria-labelledby="services-title">
-				<div class="room-body room-body--left">
+				<div class="room-body room-body--right">
 					<p class="kicker" data-reveal><span>{room.services.numeral}</span>{room.services.name}</p>
 					<h2 id="services-title" data-reveal>{site.services.heading}</h2>
 					<ol class="exhibits">
@@ -141,19 +136,25 @@ const year = new Date().getFullYear();
 							))
 						}
 					</ol>
+					<p class="room-more"><a href="/portfolio">See the portfolio: {site.portfolio.items.length} website designs</a></p>
 				</div>
 			</section>
 
-			<section class="room" id="work" data-room="work" aria-labelledby="work-title">
+			<section class="room" id="foundations" data-room="foundations" aria-labelledby="foundations-title">
 				<div class="room-body room-body--left">
-					<p class="kicker" data-reveal><span>{room.work.numeral}</span>{room.work.name}</p>
-					<h2 id="work-title" data-reveal>{site.work.heading}</h2>
-					<div class="placard placard--exhibit placard--pending" data-reveal>
-						<p class="placard-status">{site.work.status}</p>
-						<p class="placard-text">{site.work.text}</p>
-						<a class="placard-link" href={site.work.link.href} rel="noopener">{site.work.link.label}</a>
-						<p class="placard-inv">{site.work.inv}</p>
-					</div>
+					<p class="kicker" data-reveal><span>{room.foundations.numeral}</span>{room.foundations.name}</p>
+					<h2 id="foundations-title" data-reveal>{site.foundations.heading}</h2>
+					<ol class="exhibits exhibits--compact">
+						{
+							site.foundations.items.map((e) => (
+								<li class="placard placard--exhibit" data-reveal>
+									<h3 class="placard-title">{e.title}</h3>
+									<p class="placard-medium">{e.school}, {e.years}</p>
+									<p class="placard-inv">{e.inv}</p>
+								</li>
+							))
+						}
+					</ol>
 				</div>
 			</section>
 

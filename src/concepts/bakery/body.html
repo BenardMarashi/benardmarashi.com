@@ -1,0 +1,40 @@
+<main class="ex" id="top" data-view="overview">
+  <canvas id="view" tabindex="0" aria-label="The bakery in 3D. Drag to look around. Arrow keys turn and move between rooms, Escape goes back to the overview."></canvas>
+  <img id="still" alt="First Shift Bakery seen from above with the roof off" hidden>
+  <div class="pins" id="pins"></div>
+  <header>
+    <a class="logo" href="#top" aria-label="First Shift Bakery, back to the overview">First Shift<br>Bakery</a>
+    <div class="seg" role="group" aria-label="How to look at the bakery"><button type="button" data-view="overview" aria-pressed="true">Overview</button><button type="button" data-view="walk" aria-pressed="false">Walk through</button><button type="button" data-view="plan" aria-pressed="false">Floor plan</button></div>
+    <button type="button" class="tote" id="tote"><span>Your box</span> <b id="n">0</b></button>
+  </header>
+  <div class="say"><h1>Ovens on at three. Doors at half past five.</h1><p>A corner bakery in Milwaukee for people who start early. Walk around and fill a box while you are here.</p></div>
+  <div class="where" id="where" aria-live="polite"></div>
+  <nav class="rooms" id="rooms" aria-label="Rooms"></nav>
+  <div class="sw" id="sw" role="group" aria-label="Switches"></div>
+  <div class="time">
+    <button type="button" id="play" aria-label="Play the day"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="pp" d="M7 4L20 12L7 20Z"/></svg></button>
+    <div class="now"><output id="clock" for="t">7:20 am</output><span id="status"></span></div>
+    <div class="rail"><div class="ticks" id="ticks" aria-hidden="true"></div><input type="range" id="t" min="2.5" max="17" step="0.0833333" value="7.3333" aria-label="Time of day"></div>
+  </div>
+  <aside class="order" id="order" aria-label="Your order" hidden></aside>
+  <p class="toast" id="toast" role="status"></p>
+</main>
+
+<section class="day" id="day"><div class="w">
+  <div class="hd"><h2>What comes out when</h2><p id="nextout"></p></div>
+  <div class="chart" id="chart"></div>
+</div></section>
+
+<section class="fold" id="fold"><div class="w">
+  <div><h2>27 layers from three folds</h2>
+    <p>A croissant starts as one slab of cold butter shut inside dough. Roll it long, fold it in three like a letter, and every fold triples the butter layers. Between folds it rests in the cooler for forty minutes. Rush it and the butter melts into the dough, and you get a dinner roll.</p>
+    <div class="go"><button type="button" class="btn" id="foldit">Roll and fold</button><span id="count" role="status"></span></div></div>
+  <figure><svg id="lam" viewBox="0 0 640 420" role="img" aria-label="Cross-section of the dough"></svg></figure>
+</div></section>
+
+<section class="visit" id="visit"><div class="w">
+  <h2>Come by before work</h2>
+  <div class="cols"><div><p class="big">214 East Lantern Street<br>Milwaukee, WI 53207</p><p>Corner of Lantern and Dock, two blocks from the bus barn. Parking in the lane beside the van.</p><p class="con"><a href="tel:+14145550136">(414) 555-0136</a><a href="mailto:hello@firstshift.example">hello@firstshift.example</a></p></div>
+    <table id="hrs"><caption id="opennow"></caption><tbody></tbody></table></div>
+</div></section>
+<footer><div class="w"><b>First Shift</b><span>If the sign is lit, something is warm.</span><a href="#top">Back into the bakery</a></div></footer>

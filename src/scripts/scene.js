@@ -8,16 +8,22 @@
 // `stage.p` (0..1), so scrolling back replays the sequence exactly in reverse.
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, ShaderMaterial, MeshStandardMaterial,
-  BufferGeometry, BufferAttribute, DoubleSide, Vector3, Matrix3, MathUtils, Color,
+  BufferGeometry, BufferAttribute, DoubleSide, FrontSide, Vector3, Matrix3, MathUtils, Color,
   DirectionalLight, HemisphereLight, FogExp2, ACESFilmicToneMapping,
-  PCFShadowMap, Points, AdditiveBlending, WebGLRenderTarget,
+  PCFShadowMap, Points, AdditiveBlending,
+  PMREMGenerator, Box3, AnimationMixer, LoopOnce,
 } from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { stage } from './stage.js';
 import { marbleMatcap } from './matcaps.js';
 
 const BUST_URL = '/models/head.glb';
+// Room I shows the king and queen, room II the board with the mating move,
+// rooms III and IV the bust. Each model loads when its room comes near.
+const PAIR_URL = '/models/king-queen.glb';
+const BOARD_URL = '/models/chess.glb';
 const TEMPLE_URL = '/models/temple.glb';
 const FOV = 30;
 const WALL = new Color('#4a1512'); // the burgundy wall behind the canvas
@@ -51,6 +57,8 @@ const NOISE = /* glsl */ `
     for (int i = 0; i < 4; i++) { s += a * noise(p); p *= 2.03; a *= 0.5; }
     return s;
   }
+  // Two octaves: enough for broad masks and warps, at half the cost.
+  float fbm2(vec3 p) { return 0.56 * noise(p) + 0.28 * noise(p * 2.03) + 0.08; }
 `;
 
 // ── The bust: matcap marble (unchanged look), no gold ───
@@ -58,8 +66,13 @@ const bustVertex = /* glsl */ `
   varying vec3 vN;
   varying vec3 vV;
   varying vec3 vObj;
+  varying vec3 vNoise;
+  ${NOISE}
   void main() {
     vObj = position;
+    // The broad marble noise changes slowly over the dense mesh, so it is worked out
+    // per vertex; the thin veins cut from it are still drawn per pixel.
+    vNoise = vec3(fbm(position * 1.3), fbm(position * 2.6 + 7.0), fbm(position * 3.5 + 1.7));
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
     vV = -mv.xyz;
     vN = normalize(normalMatrix * normal);
@@ -74,6 +87,7 @@ const bustFragment = /* glsl */ `
   varying vec3 vN;
   varying vec3 vV;
   varying vec3 vObj;
+  varying vec3 vNoise;
   ${NOISE}
   void main() {
     vec3 n = normalize(vN);
@@ -85,12 +99,11 @@ const bustFragment = /* glsl */ `
 
     // Marble with veins fixed to the surface.
     vec3 marble = texture2D(uMarble, muv).rgb;
-    float f = fbm(vObj * 1.3);
-    float vv = abs(sin(vObj.x * 1.4 + vObj.y * 2.2 + vObj.z * 0.7 + f * 9.0));
-    float breakUp = smoothstep(0.35, 0.65, fbm(vObj * 2.6 + 7.0));
+    float vv = abs(sin(vObj.x * 1.4 + vObj.y * 2.2 + vObj.z * 0.7 + vNoise.x * 9.0));
+    float breakUp = smoothstep(0.35, 0.65, vNoise.y);
     float vein = (1.0 - smoothstep(0.0, 0.035, vv)) * breakUp;
     float halo = (1.0 - smoothstep(0.0, 0.35, vv)) * breakUp;
-    float cloud = fbm(vObj * 3.5 + 1.7);
+    float cloud = vNoise.z;
     marble = mix(marble, marble * vec3(0.66, 0.67, 0.7), vein * 0.4 + halo * 0.1);
     marble *= 0.93 + 0.1 * cloud + 0.03 * noise(vObj * 22.0);
 
@@ -319,10 +332,11 @@ function makeDust(count) {
 
 export async function initScene(canvas, { reducedMotion = false, rich = true, withTemple = true, onProgress } = {}) {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
-  // Sharp by default (up to 2x), never below 1.5x on high-density screens.
-  const dprMax = Math.min(window.devicePixelRatio, 2);
+  // Drawn finer than the screen itself on ordinary displays (up to 2x), so edges and veins
+  // stay crisp; steps down if the device cannot keep up, never below 1.5x on high-density screens.
+  const dprMax = Math.min(rich ? window.devicePixelRatio * 1.5 : window.devicePixelRatio, 2);
   const dprMin = Math.min(dprMax, window.devicePixelRatio >= 2 ? 1.5 : 1);
-  let dpr = dprMax;
+  let dpr = dprMax, dprCeiling = dprMax;
   let slow = 0, fast = 0;
   renderer.setPixelRatio(dpr);
   renderer.setClearColor(0x000000, 0);
@@ -340,6 +354,22 @@ export async function initScene(canvas, { reducedMotion = false, rich = true, wi
   canvas.addEventListener('webglcontextrestored', () => location.reload());
 
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+
+  // Compile an exhibit's shaders in the background and send its mesh and textures to the GPU
+  // before its room arrives, so its first appearance does not stall a frame.
+  async function warmUp(target, group) {
+    group.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) if (m.map) renderer.initTexture(m.map); });
+    await renderer.compileAsync(target, camera);
+    const was = group.visible;
+    group.visible = true;
+    renderer.setScissorTest(true);
+    renderer.setScissor(0, 0, 1, 1);
+    renderer.render(target, camera);
+    renderer.setScissorTest(false);
+    group.visible = was;
+    drawn = ''; // redraw the real picture
+  }
+  let drawn = '';
 
   // ── Temple scene ──────────────────────────────────────
   const tScene = new Scene();
@@ -405,24 +435,118 @@ export async function initScene(canvas, { reducedMotion = false, rich = true, wi
   };
   const bustMaterial = new ShaderMaterial({ uniforms, vertexShader: bustVertex, fragmentShader: bustFragment, side: DoubleSide });
   let bustReady = false;
-  // The bust is only needed from the second half of the prologue: load it after the temple.
-  const idle = () => new Promise((r) => ('requestIdleCallback' in window ? requestIdleCallback(r, { timeout: 1500 }) : setTimeout(r, 300)));
-  const bustLoad = idle().then(() => loader.loadAsync(BUST_URL)).then((gltf) => {
+  // The bust is only needed from room III: it loads when that room comes near.
+  let wantBust;
+  const bustWanted = new Promise((r) => { wantBust = r; });
+  const bustLoad = bustWanted.then(() => loader.loadAsync(BUST_URL)).then((gltf) => {
     gltf.scene.updateMatrixWorld(true);
     let source = null;
     gltf.scene.traverse((o) => { if (o.isMesh && !source) source = o; });
     if (!source) throw new Error('No mesh in bust model');
     pivot.add(new Mesh(bakeBust(source), bustMaterial));
-    // Compile the shader and upload the mesh now, offscreen, so its first
-    // appearance mid-scroll does not stall a frame.
-    const warm = new WebGLRenderTarget(1, 1);
-    renderer.setRenderTarget(warm);
-    renderer.render(scene, camera);
-    renderer.setRenderTarget(null);
-    warm.dispose();
-    renderer.compile(scene, camera); // the on-screen variant too
-    bustReady = true;
-  });
+    return warmUp(scene, pivot);
+  }).then(() => { bustReady = true; });
+
+  // ── Chess exhibits: lit marble, same camera as the bust ──
+  const cScene = new Scene();
+  const pmrem = new PMREMGenerator(renderer);
+  cScene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  cScene.environmentIntensity = 0.55;
+  pmrem.dispose();
+  const cKey = new DirectionalLight(0xffe9d2, 2.6);
+  cKey.castShadow = rich;
+  cKey.shadow.mapSize.setScalar(rich ? 2048 : 1024);
+  Object.assign(cKey.shadow.camera, { left: -2.4, right: 2.4, top: 2.4, bottom: -2.4, near: 0.5, far: 20 });
+  cKey.shadow.bias = -0.0004;
+  cKey.shadow.normalBias = 0.02;
+  cScene.add(cKey, cKey.target);
+
+  // The king and queen are shown large, larger than their texture's detail allows:
+  // its marble stays as the base colour, and the veins are drawn in the shader at
+  // screen resolution, fixed to the pieces so they turn with them.
+  function crispMarble(m, group) {
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uToLocal = { value: group.matrixWorld.clone().invert() };
+      group.userData.toLocal = sh.uniforms.uToLocal;
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', '#include <common>\nuniform mat4 uToLocal;\nvarying vec3 vLoc;')
+        .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvLoc = (uToLocal * modelMatrix * vec4(transformed, 1.0)).xyz;');
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', `#include <common>\nvarying vec3 vLoc;\n${NOISE}`)
+        .replace('#include <map_fragment>', `#include <map_fragment>
+        {
+          vec3 q = vLoc * 1.15;
+          // the scan's own colour, softened, so its blur reads as depth not smear
+          diffuseColor.rgb = mix(vec3(0.93, 0.9, 0.86), diffuseColor.rgb, 0.4);
+          float f = fbm(q * 1.3);
+          float vv = abs(sin(q.x * 1.4 + q.y * 2.2 + q.z * 0.7 + f * 9.0));
+          float breakUp = smoothstep(0.3, 0.6, fbm2(q * 2.6 + 7.0));
+          float aa = fwidth(vv) * 1.2;
+          float vein = (1.0 - smoothstep(0.0, 0.03 + aa, vv)) * breakUp;
+          float halo = (1.0 - smoothstep(0.0, 0.28, vv)) * breakUp;
+          float v2 = abs(sin(q.y * 3.1 - q.x * 1.7 + q.z * 1.3 + fbm2(q * 2.1 + 3.0) * 7.0));
+          float fine = (1.0 - smoothstep(0.0, 0.018 + fwidth(v2), v2)) * smoothstep(0.45, 0.7, fbm2(q * 3.3 + 11.0));
+          vec3 veinCol = vec3(0.46, 0.36, 0.31);
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.88, 0.85, 0.82), halo * 0.35);
+          diffuseColor.rgb = mix(diffuseColor.rgb, veinCol, vein * 0.75 + fine * 0.45);
+          diffuseColor.rgb *= 0.95 + 0.07 * fbm2(q * 5.0 + 1.7) + 0.025 * noise(q * 40.0);
+        }`);
+    };
+    m.customProgramCacheKey = () => 'crispMarble';
+    m.needsUpdate = true;
+  }
+
+  // Each exhibit: an outer group placed like the bust, an inner model centred on it.
+  // `side` is where it stands and where it glides in from and out to: +1 right, -1 left.
+  const exhibits = {
+    pair: { url: PAIR_URL, size: 2.5, by: 'height', group: new Group(), ready: false, side: 1 },
+    board: { url: BOARD_URL, size: 3.3, by: 'width', group: new Group(), ready: false, side: -1, tilt: 0.62 },
+  };
+  let mixer = null, mate = null, matePlayed = false, mateDelay = 0;
+  function loadExhibit(name) {
+    const ex = exhibits[name];
+    if (ex.loading) return ex.loading;
+    ex.loading = loader.loadAsync(ex.url).then(async (gltf) => {
+      const model = gltf.scene;
+      model.updateMatrixWorld(true);
+      const box = new Box3().setFromObject(model);
+      const size = box.getSize(new Vector3());
+      const centre = box.getCenter(new Vector3());
+      const k = ex.size / (ex.by === 'width' ? Math.max(size.x, size.z) : size.y);
+      ex.group.visible = false;
+      // The king and queen are the board's own pieces, in the board's carved marble.
+      {
+        const inner = new Group();
+        inner.scale.setScalar(k);
+        model.position.sub(centre);
+        inner.add(model);
+        ex.group.add(inner);
+        model.traverse((o) => {
+          if (!o.isMesh) return;
+          o.castShadow = rich && [].concat(o.material)[0].name.startsWith('P'); // the pieces, not the board
+          o.receiveShadow = rich;
+          // Keep the carving crisp where the surface turns away from the camera.
+          for (const m of [].concat(o.material)) {
+            if (m.map) m.map.anisotropy = renderer.capabilities.getMaxAnisotropy();
+            if (name === 'pair') { crispMarble(m, ex.group); m.side = FrontSide; } // closed solids: no hidden insides to shade
+          }
+        });
+      }
+      cScene.add(ex.group);
+      if (name === 'board' && gltf.animations[0]) {
+        mixer = new AnimationMixer(model);
+        mate = mixer.clipAction(gltf.animations[0]);
+        mate.setLoop(LoopOnce, 1);
+        mate.clampWhenFinished = true;
+      }
+      await warmUp(cScene, ex.group);
+      ex.ready = true;
+    });
+    ex.loading.catch((err) => console.warn(`${name} unavailable:`, err));
+    return ex.loading;
+  }
+  // Room I's pair first; it is small and the page opens on it.
+  loadExhibit('pair');
 
   // ── Sizing ────────────────────────────────────────────
   let halfW = 1;
@@ -467,7 +591,7 @@ export async function initScene(canvas, { reducedMotion = false, rich = true, wi
   const cursorEl = document.querySelector('.cursor');
   const headPx = new Vector3();
   const overBust = (x, y) => {
-    if (!bustReady || parseFloat((canvas.closest('.stage') || canvas).style.opacity || '1') < 0.5) return false; // hidden while text passes
+    if (!bustReady || stage.show !== 'bust' || parseFloat((canvas.closest('.stage') || canvas).style.opacity || '1') < 0.5) return false; // hidden while text passes
     const r = canvas.getBoundingClientRect();
     headPx.setFromMatrixPosition(pivot.matrixWorld).project(camera);
     const cx = r.left + (headPx.x * 0.5 + 0.5) * r.width;
@@ -506,6 +630,13 @@ export async function initScene(canvas, { reducedMotion = false, rich = true, wi
   window.addEventListener('pointercancel', release, { passive: true });
 
   // ── Loop ──────────────────────────────────────────────
+  let lastShow = stage.show;
+  const slot = (name, side, ready) => ({ name, side, ready, t: 0, w: 0, home: { x: stage.x, y: stage.y, rotX: 0, rotY: 0, scale: stage.scale } });
+  const slots = {
+    pair: slot('pair', 1, () => exhibits.pair.ready),
+    board: slot('board', -1, () => exhibits.board.ready),
+    bust: slot('bust', 1, () => bustReady),
+  };
   const cur = { p: stage.p, x: stage.x, y: stage.y, rotY: stage.rotY, rotX: stage.rotX, scale: stage.scale, px: 0, py: 0, float: 1 };
   const off = new Array(6);
   const camTarget = new Vector3();
@@ -536,8 +667,28 @@ export async function initScene(canvas, { reducedMotion = false, rich = true, wi
     dust.material.uniforms.uAmount.value = 1 - away;
   }
 
+  function draw(templeOn, bustOn, chessOn) {
+    if (!templeOn) renderer.clear();
+    if (bustOn) { renderer.clearDepth(); renderer.render(scene, camera); }
+    if (chessOn) { renderer.clearDepth(); renderer.render(cScene, camera); }
+  }
+  // Development only: milliseconds of real GPU work per frame for what is on screen.
+  if (import.meta.env.DEV) {
+    window.__bench = (n = 20) => {
+      const gl = renderer.getContext(), px = new Uint8Array(4);
+      const run = () => { draw(false, bustReady && slots.bust.t > 0, exhibits.pair.group.visible || exhibits.board.group.visible); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); };
+      run();
+      const t = performance.now();
+      for (let i = 0; i < n; i++) run();
+      return { ms: +((performance.now() - t) / n).toFixed(1), dpr: renderer.getPixelRatio(), triangles: renderer.info.render.triangles };
+    };
+    window.__dpr = (v) => { dpr = v; renderer.setPixelRatio(v); resize(true); };
+  }
+
   renderer.setAnimationLoop(() => {
     const now = performance.now();
+    // A covered window is held to one frame a second by the browser; that is not a slow device.
+    if (now - prev > 500) perfFrames = perfTime = slow = 0;
     const dt = Math.min((now - prev) / 1000, 0.1);
     prev = now;
     time += dt;
@@ -566,31 +717,105 @@ export async function initScene(canvas, { reducedMotion = false, rich = true, wi
       spin.angle += spin.vel * dt;
     }
 
-    renderer.clear();
-
     // Temple: only while it can still be seen.
     const templeOn = withTemple && p < 0.745 && !stage.staticIntro;
     if (templeOn) {
+      renderer.clear();
       dust.material.uniforms.uTime.value = time;
       updateTemple(p);
       renderer.render(tScene, tCam);
     }
 
-    // Bust: rises out of the atmosphere after the temple has gone.
-    const reveal = stage.staticIntro ? stage.bustOn : seg(p, 0.71, 0.8);
-    if (bustReady && reveal > 0.001) {
-      uniforms.uLight.value = reveal;
+    // Lazy loading, one room ahead: the board as room II nears, the bust as room III nears.
+    if (stage.want.board || stage.show === 'board') loadExhibit('board');
+    if (stage.want.bust || stage.show === 'bust') wantBust();
+
+    // Room changes: the outgoing exhibit glides off to its side of the screen,
+    // then the next one glides in from its own side and settles. No fading.
+    if (stage.show !== lastShow) {
+      // The new exhibit starts from its room's pose; it does not drift across.
+      cur.x = stage.x + stage.introX; cur.y = stage.y + stage.introY;
+      cur.rotX = stage.rotX; cur.rotY = stage.rotY; cur.scale = stage.scale;
+      lastShow = stage.show;
+    }
+    const outgoing = Object.values(slots).some((sl) => sl.name !== stage.show && sl.t > 0.42);
+    for (const sl of Object.values(slots)) {
+      const shown = sl.name === stage.show && sl.ready();
+      if (shown) {
+        if (!outgoing) sl.t = Math.min(1, sl.t + dt / (reducedMotion ? 0.01 : 1.15));
+        Object.assign(sl.home, { x: cur.x, y: cur.y, rotX: cur.rotX, rotY: cur.rotY, scale: cur.scale });
+      } else {
+        sl.t = Math.max(0, sl.t - dt / (reducedMotion ? 0.01 : 0.8));
+      }
+      sl.w = 1 - Math.pow(1 - sl.t, 3); // eases out on arrival, eases in on departure
+    }
+    const slide = (sl) => sl.side * (1 - sl.w) * (halfW * 1.25 + 2.2);
+
+    // Bust (rooms III and IV).
+    const bs = slots.bust;
+    if (bustReady && bs.t > 0) {
+      uniforms.uLight.value = 1;
+      const h = bs.home;
       const idleFloat = Math.sin(time * 0.8) * 0.03 * cur.float;
-      pivot.position.set(cur.x * halfW, cur.y + idleFloat - (1 - reveal) * 0.9, 0);
+      pivot.position.set(h.x * halfW + slide(bs), h.y + idleFloat, 0);
       const eyeLevel = Math.atan2(pivot.position.y, camera.position.z);
-      pivot.rotation.set(cur.rotX + eyeLevel + cur.py * 0.12, cur.rotY + cur.px * 0.3 + spin.angle + (1 - reveal) * 0.9, 0);
-      pivot.scale.setScalar(cur.scale * (0.94 + 0.06 * reveal));
-      renderer.clearDepth();
-      renderer.render(scene, camera);
+      pivot.rotation.set(h.rotX + eyeLevel + cur.py * 0.12, h.rotY + cur.px * 0.3 + spin.angle + bs.side * (1 - bs.w) * 0.7, 0);
+      pivot.scale.setScalar(h.scale);
+    }
+
+    // King and queen (room I), the board and its mating move (room II).
+    let chessOn = false;
+    for (const name in exhibits) {
+      const ex = exhibits[name];
+      const sl = slots[name];
+      ex.group.visible = ex.ready && sl.t > 0;
+      if (!ex.group.visible) continue;
+      chessOn = true;
+      const h = sl.home;
+      const idleFloat = name === 'pair' ? Math.sin(time * 0.8) * 0.03 * cur.float : 0;
+      ex.group.position.set(h.x * halfW + slide(sl), h.y + idleFloat, 0);
+      ex.group.scale.setScalar(h.scale);
+      const turn = sl.side * (1 - sl.w) * 0.7;
+      if (name === 'board') ex.group.rotation.set(ex.tilt + cur.py * 0.04, cur.px * 0.1 + 0.12 + turn, 0);
+      else ex.group.rotation.set(h.rotX + cur.py * 0.08, h.rotY * 0.5 + cur.px * 0.25 + turn, 0);
+      if (ex.group.userData.toLocal) { ex.group.updateMatrixWorld(); ex.group.userData.toLocal.value.copy(ex.group.matrixWorld).invert(); }
+    }
+    let mateOn = false;
+    // The mate plays once the board has settled in room II; it resets after the board has left.
+    if (mate) {
+      const sl = slots.board;
+      if (stage.show === 'board' && sl.t >= 1 && !matePlayed) {
+        mateDelay += dt;
+        if (reducedMotion) { mate.reset().play(); mixer.setTime(mate.getClip().duration); matePlayed = true; }
+        else if (mateDelay > 0.3) { mate.reset().play(); matePlayed = true; }
+      }
+      if (stage.show !== 'board' && sl.t === 0 && matePlayed) { mate.stop(); mixer.update(0); matePlayed = false; mateDelay = 0; }
+      if (!reducedMotion && exhibits.board.group.visible) mixer.update(dt);
+      mateOn = exhibits.board.group.visible;
+    }
+    if (chessOn) {
+      const g = (exhibits.board.group.visible ? exhibits.board : exhibits.pair).group;
+      cKey.position.set(g.position.x - 3.5, g.position.y + 5.5, 4.5);
+      cKey.target.position.copy(g.position);
+      // The large pieces want deeper shadow to show their turning; the board wants even light.
+      const solo = g === exhibits.pair.group;
+      cScene.environmentIntensity = solo ? 0.3 : 0.55;
+      cKey.intensity = solo ? 3.1 : 2.6;
+    }
+    // Draw only when something has moved: a settled board or a still bust costs nothing.
+    const bustOn = bustReady && bs.t > 0;
+    let now3d = `${boxW},${boxH},${dpr},${mateOn ? mate.time : ''}`;
+    for (const g of [bustOn && pivot, exhibits.pair.group.visible && exhibits.pair.group, exhibits.board.group.visible && exhibits.board.group]) {
+      now3d += g ? `|${[g.position.x, g.position.y, g.rotation.x, g.rotation.y, g.scale.x].map((v) => v.toFixed(4))}` : '|';
+    }
+    if (templeOn || now3d !== drawn) {
+      drawn = now3d;
+      draw(templeOn, bustOn, chessOn);
     }
 
     // Adaptive quality: two slow seconds (under ~45 fps) step the resolution
-    // down a little; five smooth seconds step it back up.
+    // down a little; five smooth seconds step it part of the way back, never to a
+    // level that has already proved too slow, so it settles instead of see-sawing.
     perfFrames++;
     perfTime += dt;
     if (perfTime >= 1) {
@@ -599,8 +824,8 @@ export async function initScene(canvas, { reducedMotion = false, rich = true, wi
         slow = avg > 1 / 45 ? slow + 1 : 0;
         fast = avg < 1 / 57 ? fast + 1 : 0;
         let next = dpr;
-        if (slow >= 2 && dpr > dprMin) { next = Math.max(dprMin, dpr - 0.25); slow = 0; }
-        else if (fast >= 5 && dpr < dprMax) { next = Math.min(dprMax, dpr + 0.25); fast = 0; }
+        if (slow >= 2 && dpr > dprMin) { next = Math.max(dprMin, dpr - 0.25); slow = 0; dprCeiling = next + (dpr - next) / 2; }
+        else if (fast >= 5 && dpr < dprCeiling) { next = Math.min(dprCeiling, dpr + 0.25); fast = 0; }
         if (next !== dpr) { dpr = next; renderer.setPixelRatio(dpr); resize(true); }
       }
       perfFrames = 0;

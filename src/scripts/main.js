@@ -134,6 +134,7 @@ function enterRoom(i) {
   const room = ROOMS[i];
   const dur = reduced ? 0 : 1.1;
   gsap.to(root, { '--wall': room.wall, '--ink': room.ink, duration: dur, ease: 'power2.inOut', overwrite: 'auto' });
+  root.dataset.now = room.id;
   themeMeta.setAttribute('content', room.wall);
   roomLinks.forEach((a) => a.setAttribute('aria-current', String(a.dataset.roomLink === room.id)));
   const swap = () => {
@@ -155,12 +156,13 @@ ROOMS.forEach((room, i) => {
 
 // ── Bust choreography: each section has a pose ─────────
 const POSES = {
-  // The bust stays on the right, the text on the left; only the turn of the head changes.
+  // Right, left, right: the king and queen on the right, the board on the left
+  // (room II's text moves right), the bust on the right again.
   desktop: {
     hero: { x: 0, y: -0.05, rotY: 0, rotX: 0, scale: 1 },
-    philosophy: { x: 0.38, y: 0, rotY: -0.6, rotX: 0.05, scale: 0.95 },
-    services: { x: 0.4, y: -0.05, rotY: -0.25, rotX: -0.04, scale: 0.88 },
-    work: { x: 0.42, y: -0.05, rotY: -0.45, rotX: -0.02, scale: 0.9 },
+    philosophy: { x: 0.38, y: -0.05, rotY: -0.5, rotX: 0.04, scale: 0.95 },
+    services: { x: -0.4, y: -0.02, rotY: 0, rotX: 0, scale: 0.95 }, // the board stands on the left
+    foundations: { x: 0.42, y: -0.05, rotY: -0.45, rotX: -0.02, scale: 0.9 },
     contact: { x: 0.46, y: -0.05, rotY: -0.5, rotX: -0.06, scale: 0.88 },
   },
   // Phones: the bust stands in its alcove at the top (nichePose sets y and scale);
@@ -169,16 +171,22 @@ const POSES = {
     hero: { x: 0, y: -0.35, rotY: 0, rotX: 0, scale: 0.95 },
     philosophy: { x: 0, rotY: -0.5, rotX: 0 },
     services: { x: 0, rotY: 0.5, rotX: 0 },
-    work: { x: 0, rotY: -0.3, rotX: 0 },
+    foundations: { x: 0, rotY: -0.3, rotX: 0 },
     contact: { x: 0, rotY: 0, rotX: 0 },
   },
 };
 // The page opens on Philosophy (the hero pose belonged to the prologue).
-const ORDER = ['philosophy', 'services', 'work', 'contact'];
+const ORDER = ['philosophy', 'services', 'foundations', 'contact'];
+// What stands in each room: the king and queen, the board with the mating move, then the bust.
+const EXHIBIT = { philosophy: 'pair', services: 'board', foundations: 'bust', contact: 'bust' };
+// On-screen width of each exhibit as a fraction of the viewport height at scale 1 (desktop),
+// and its half-height / half-width in world units (phone alcove).
+const EXHIBIT_W = { pair: 0.62, board: 0.88, bust: 0.795 };
+const EXHIBIT_NICHE = { pair: [1.25, 1.1], board: [1.05, 1.7], bust: [1.224, 1.42] };
 
 // Where the bust lands on screen, measured from the renders: its silhouette is
 // BUST_W × viewport height × scale wide, centred at x × BUST_X in NDC.
-const BUST_W = 0.795, BUST_X = 1.17;
+const BUST_X = 1.17;
 
 // Desktop: keep the bust clear of the room's text column. Slide it away from the
 // text first; only if the window is too narrow, make it smaller.
@@ -186,6 +194,7 @@ function clearPose(name, pose) {
   const body = document.querySelector(`[data-room="${name}"] .room-body`);
   if (!body) return pose;
   const r = body.getBoundingClientRect();
+  const BUST_W = EXHIBIT_W[EXHIBIT[name]] || 0.795;
   const w = innerWidth, h = innerHeight, gap = Math.max(28, w * 0.03), edge = w * 0.015;
   const right = pose.x >= 0; // the bust stands on the side opposite the text
   let scale = pose.scale;
@@ -202,11 +211,12 @@ function clearPose(name, pose) {
 // Phones: fit the bust into its alcove, between the nav and the ledge. Measured
 // at 390×844: scale 0.74 gives a silhouette 27 % of the canvas height tall and
 // 31 % wide, centred on the pivot; both shrink as the camera's half-height grows.
-const BUST_H = 1.224, BUST_WM = 1.42;
+// (BUST_H, BUST_WM per exhibit: EXHIBIT_NICHE)
 const stageEl = document.querySelector('.stage');
 const nicheEl = document.querySelector('.niche');
 const navEl = document.querySelector('.nav');
-function nichePose(pose) {
+function nichePose(name, pose) {
+  const [BUST_H, BUST_WM] = EXHIBIT_NICHE[EXHIBIT[name]];
   const w = innerWidth, h = stageEl.clientHeight || innerHeight;
   const tan = Math.tan((15 * Math.PI) / 180);
   const halfH = tan * Math.max(7, 3.1 / (2 * tan * (w / h)));
@@ -221,12 +231,20 @@ function nichePose(pose) {
 gsap.matchMedia().add({ desktop: '(min-width: 900px)', mobile: '(max-width: 899px)' }, (ctx) => {
   const desktop = ctx.conditions.desktop;
   const poses = desktop ? POSES.desktop : POSES.mobile;
-  const pose = (name) => (desktop ? clearPose(name, poses[name]) : nichePose(poses[name]));
+  const pose = (name) => (desktop ? clearPose(name, poses[name]) : nichePose(name, poses[name]));
   const go = (name) => {
+    const before = stage.show;
     stage.room = name;
+    stage.show = EXHIBIT[name];
+    // A new exhibit glides in on its own (scene.js); its pose is set, not tweened across the screen.
+    if (stage.show !== before) {
+      gsap.killTweensOf(stage, 'x,y,rotY,rotX,scale');
+      return gsap.set(stage, pose(name));
+    }
     return gsap.to(stage, { ...pose(name), duration: reduced ? 0.01 : 1.6, ease: 'power3.inOut', overwrite: 'auto' });
   };
   stage.room = ORDER[0];
+  stage.show = EXHIBIT[ORDER[0]];
   gsap.set(stage, pose(ORDER[0]));
   const refit = () => gsap.set(stage, pose(stage.room));
   window.addEventListener('resize', refit, { passive: true });
@@ -240,6 +258,10 @@ gsap.matchMedia().add({ desktop: '(min-width: 900px)', mobile: '(max-width: 899p
   });
   return () => window.removeEventListener('resize', refit);
 });
+
+// ── Lazy loading: each room's model starts loading a screen and a half early ──
+ScrollTrigger.create({ trigger: '[data-room="services"]', start: 'top 250%', onEnter: () => { stage.want.board = true; } });
+ScrollTrigger.create({ trigger: '[data-room="foundations"]', start: 'top 250%', onEnter: () => { stage.want.bust = true; } });
 
 // ── Spotlight: the light pool on the wall follows the bust ──
 {
