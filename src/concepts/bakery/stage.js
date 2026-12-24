@@ -12,7 +12,8 @@ import { MAX, STEP } from './turn.js';
 
 const V = (x, y, z) => new Vector3(x, z, -y), lerp = MathUtils.lerp, clamp = MathUtils.clamp, damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 const phone = () => innerWidth <= 760;
-async function unpack(url) { const r = await fetch(url); if (!r.ok) throw new Error(url); const h = r.headers.get('content-encoding'); const s = h === 'gzip' ? r.body : r.body.pipeThrough(new DecompressionStream('gzip')); return URL.createObjectURL(await new Response(s).blob()); }
+// the live server packs files once more on the way and says so in its headers, others do not: only the first bytes tell whether the file is still packed
+async function unpack(url) { const r = await fetch(url); if (!r.ok) throw new Error(url); let b = await r.blob(); const h = new Uint8Array(await b.slice(0, 2).arrayBuffer()); if (h[0] === 31 && h[1] === 139) b = await new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).blob(); return URL.createObjectURL(b); }
 
 export async function createBakery(canvas, S, on) {
   const st = await createStage(canvas, { fov: 30, near: .05, far: 400, exposure: 1, environment: 1, shadows: false, toneMapping: NeutralToneMapping });
