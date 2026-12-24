@@ -3,6 +3,8 @@
 import { BufferAttribute, BufferGeometry, CanvasTexture, Color, DataTexture, DoubleSide, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshStandardMaterial, RepeatWrapping, RGBAFormat, SRGBColorSpace, BoxGeometry, Vector4 } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
+import { wear } from './photo.js';
+
 const PI = Math.PI, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const geo = (pos, uv, idx) => { const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3)); if (uv) g.setAttribute('uv', new BufferAttribute(new Float32Array(uv), 2)); g.setIndex(idx); g.computeVertexNormals(); return g; };
 
@@ -70,6 +72,9 @@ export class Book {
       for (const y0 of [sq - 0.02, H - sq + 0.02]) { const n = 6, P = [], V = [], I = []; for (let a = 0; a <= n; a++) for (let q = 0; q < 2; q++) { const an = a / n * PI * 2; P.push(-W / 2 + 0.3 + Math.cos(an) * 0.13, y0 + Math.sin(an) * 0.13, (q ? 1 : -1) * (T / 2 - bt)); V.push(q, a / n); } for (let a = 0; a < n; a++) { const o = a * 2; I.push(o, o + 2, o + 1, o + 1, o + 2, o + 3); } const h = new Mesh(geo(P, V, I), hm); this.group.add(h); } }
     this.hit = new Mesh(new BoxGeometry(W + 0.4, H, T)); this.hit.position.y = H / 2; this.hit.visible = false; this.hit.userData.book = this; this.group.add(this.hit);
     this.group.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); this.hit.castShadow = false;
+    // where every point sits in the closed book, for the photographs
+    const at = (m, x = 0, z = 0) => { const h = m.geometry.attributes.position.clone(); for (let k = 0; k < h.count; k++) h.setXYZ(k, h.getX(k) + x, h.getY(k), h.getZ(k) + z); m.geometry.setAttribute('home', h); }; at(this.cover, this.hx, this.hz); for (const m of this.group.children) if (m.isMesh && m != this.hit) at(m);
+    this.mats = [...new Set([this.mat, this.plain, this.edgeMat, ...this.group.children.filter((m) => m.isMesh && m != this.hit).map((m) => m.material)])]; for (const m of this.mats) wear(m);
   }
   spineGeo() {
     const { w: W, h: H, t: T, bind } = this, UW = T + W, soft = bind == 'paper', bulge = soft ? 0.02 : Math.min(0.55, T * 0.15), dip = soft ? 0.03 : 0.17, prof = [], x0 = -W / 2 + J + 0.06, th = soft ? 0.05 : 0.14;
@@ -91,7 +96,7 @@ export class Book {
     let a = [], u = []; for (let i = 0; i <= N; i++) { a.push([xt(i), y1, zt(i)], [xt(i), y0, zt(i)]); u.push([0.5, 0.5], [0.5, 0.5]); } strip(a, u); a = [[x1, y1, z0], [x1, y0, z0], [x0, y1, z0], [x0, y0, z0]]; strip(a, a.map(() => [0.5, 0.5]));
     a = []; u = []; for (let j = 0; j <= M; j++) { const q = j / M, z = zt(N) + (z0 - zt(N)) * q, x = xt(N) - conc(q) + (x1 - xt(N)) * q; a.push([x, y1, z], [x, y0, z]); u.push([0, z / 3], [H / 12, z / 3]); } strip(a, u);
     for (const [y, f] of [[y1, 1], [y0, 0]]) { const o = P.length / 3; for (let i = 0; i <= N; i++) for (let j = 0; j <= M; j++) { const q = j / M, z = zt(i) + (z0 - zt(i)) * q, sx = x0 + (xt(i) - x0) * (1 - q) + (x1 - x0) * i / N * q, x = sx - conc(q) * (i / N) ** 3; P.push(x, y, z); V.push(x / 12, z / 3); } for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const p = o + i * (M + 1) + j, r = p + M + 1; f ? I.push(p, r, p + 1, p + 1, r, r + 1) : I.push(p, p + 1, r, p + 1, r + 1, r); } }
-    return geo(P, V, I);
+    const g = geo(P, V, I); g.setAttribute('home', g.attributes.position); return g;
   }
   /** The cloth over the hinge folds back with the front board. */
   swing(k) {
@@ -99,6 +104,8 @@ export class Book {
     for (let i = 0; i < p.count; i++) { const x = o[i * 3] - this.hx, z = o[i * 3 + 2] - this.hz; if (o[i * 3 + 2] > z0 && x > 0) p.setXYZ(i, this.hx + x * c - z * s, o[i * 3 + 1], this.hz + x * s + z * c); else p.setXYZ(i, o[i * 3], o[i * 3 + 1], o[i * 3 + 2]); } p.needsUpdate = true; g.computeVertexNormals();
   }
   skin(t) { const s = t || this.low; this.mat.map = s.map; this.mat.userData.u.uMask.value = s.mask; this.hi = t || null; }
+  /** 1: wears the photograph, 0: live. */
+  set own(v) { if (this.own_ !== v) { this.own_ = v; for (const m of this.mats) m.userData.p.pOwn.value = v; } }
   set shelf(v) { this.mat.userData.u.uShelf.value = v; this.plain.userData.u.uShelf.value = v; }
 }
 

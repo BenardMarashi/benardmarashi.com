@@ -1,4 +1,4 @@
-// Fallback for browsers without WebGL: the original drawings, painted once on a 2D canvas.
+// Fallback for browsers without WebGL: the photograph on top, the original drawings (painted once on a 2D canvas) below.
 /* Small software renderer: turned/milled solids, z-buffered, metal shading, inked edges. */
 const TAU=Math.PI*2,A=40*Math.PI/180,E=35.5*Math.PI/180;
 const D=[Math.cos(A),Math.sin(A)*Math.sin(E),-Math.sin(A)*Math.cos(E)],
@@ -73,49 +73,14 @@ function carrier(sc,o,st){const pc=62;
   sc.solid(o,[[4,0],[4,20],[0,22],[0,99],[3,102],[23,102],[26,99],[26,42],[34,38],[60,38],[60,30],[150,30],[150,25],[196,25],[199,22],[199,0]],holes(sc,o,l));walls(sc,o,l);
   if(st>=4)for(const[x,y]of circ(3,pc,Math.PI/2))sc.solid({...o,id:0,mat:'pin',x,y},[[-44,0],[-44,11],[-42,13],[26,13]],{N:64})}
 
+/* The gearhead without WebGL: its photograph, with the numbers where the live page puts them. */
 export function hero(){
-  const sc=new Scene(2880,1800,2),B={cx:88,cy:782,s:.95},P=(z,mat,x,y)=>({...B,z,mat,x,y});
-  // 1 screws + cover
-  const bc=circ(4,113,Math.PI/4);
-  for(const[x,y]of bc)screw(sc,P(12,'red',x,y));
-  {const o=P(176,'alu'),l=bc.map(([x,y])=>({x,y,r:9,a:-1,b:31}));for(const[x,y]of bc)l.push({x,y,r:15,a:-1,b:9});
-   sc.solid(o,[[0,58],[0,sq(105)],[3,sq(108)],[27,sq(108)],[30,sq(105)],[30,40]],holes(sc,o,l,{mill:1,N:360}));walls(sc,o,l.slice(0,4));walls(sc,o,l.slice(4));
-   for(const[x,y]of bc)sc.solid({...o,x,y},[[9,9],[9,15]],{N:48});
-   sc.solid({...o,id:o.id},[[-16,34],[-16,55],[-13,58],[0,58]]);sc.solid({...o,id:o.id},[[30,34],[-16,34]])}
-  // 2 o-ring
-  sc.torus(P(330,'red'),70,5.5);
-  // 3 sun shaft
-  {const o=P(420,'steel');sc.solid(o,[[0,0],[0,14],[2,16]]);sc.solid(o,[[2,gear(12,13.5,17)],[64,gear(12,13.5,17)]],{N:288});
-   sc.solid(o,[[64,17],[64,20],[66,22],[120,22],[120,19],[126,19],[126,22],[196,22],[196,33],[199,35],[212,35],[212,24],[230,24]]);
-   sc.solid(o,[[230,24],[230,gear(18,26,38)]],{N:432});sc.solid(o,[[230,gear(18,26,38)],[296,gear(18,26,38)]],{N:432});sc.solid(o,[[296,gear(18,26,38)],[296,0]],{N:432})}
-  // 4 planets
-  circ(3,62,Math.PI/2).forEach(([x,y],i)=>{const o=P(836,'dark',x*1.12,y*1.12),g=gear(18,27,39,.5);
-    sc.solid(o,[[0,13],[0,g]],{N:432});sc.solid(o,[[0,g],[38,g]],{N:432});sc.solid({...o,mat:'steel'},[[38,13],[0,13]],{N:64});
-    sc.solid({...o,mat:'steel'},[[-3,13],[-3,20],[0,21]],{N:64})});
-  // 5 carrier
-  carrier(sc,P(1010,'steel'),4);
-  // 6 ring gear
-  {const o=P(1236,'dark'),g=gear(54,102,90),l=circ(12,121,.2).map(([x,y])=>({x,y,r:6,a:-1,b:47}));
-   sc.solid(o,[[0,g],[0,133],[3,136],[43,136],[46,133],[46,g]],holes(sc,o,l,{N:1080}));walls(sc,o,l);sc.solid(o,[[46,g],[0,g]],{N:1080})}
-  // 7 bearing
-  {const o=P(1390,'red');sc.solid(o,[[0,66],[0,80],[2,82],[30,82],[32,80],[32,66],[0,66]]);sc.solid({...o,id:0},[[0,38],[0,50],[32,50],[32,38],[0,38]]);
-   for(const[x,y]of circ(11,58))sc.ball({...P(1406,'pin',x,y)},9.5)}
-  // 8 housing
-  {const o=P(1520,'alu'),l=bc.map(([x,y])=>({x,y,r:8,a:-1,b:27}));
-   sc.solid(o,[[0,100],[0,sq(105)],[3,sq(108)],[23,sq(108)],[26,sq(105)],[26,104]],holes(sc,o,l,{mill:1,N:360}));walls(sc,o,l);
-   sc.solid(o,[[26,104],[96,104],[104,96],[126,62],[170,62],[170,34]]);sc.solid(o,[[96,40],[96,82],[60,82],[60,100],[0,100]]);sc.solid(o,[[170,40],[96,40]])}
-  const cv=document.getElementById('hero');cv.width=2880;cv.height=1800;cv.className='drawn';document.getElementById('ball').setAttribute('viewBox','0 0 1440 900');document.querySelector('.run').hidden=true;sc.paint(cv,[15,36,31]);
-  const g=cv.getContext('2d');g.globalCompositeOperation='destination-over';
-  // centreline
-  const a=sc.view(B,0,0,-60),b=sc.view(B,0,0,1790);g.strokeStyle='#15302a';g.lineWidth=2.4;g.setLineDash([52,10,10,10]);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();
-  g.lineWidth=1.6;g.setLineDash([]);g.globalAlpha=.4;for(const[x,y]of bc){const p=sc.view(B,x,y,96),q=sc.view(B,x,y,1520);g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke()}
-  // balloons
-  const list=[['Cover','6061 aluminum, milled and bored',190,20,108,6,-52],['O-ring','Silicone, bought',330,0,70,8,-56,1],['Sun shaft','8620 steel, hobbed and ground',540,0,-22,34,66],['Planet gears','8620 steel, three per unit',855,-60,-65,22,64],
-    ['Planet carrier','4140 steel, pins pressed in',1024,0,102,-14,-52],['Ring gear','4140 steel, internal teeth shaped',1260,0,136,-16,-52],['Bearing','Bought to your specification',1406,0,-82,16,62,1],['Housing','6061 aluminum, one piece',1640,0,-64,12,92],['Cap screws','Standard hardware, bought',30,-80,93,-14,-52,1]];
-  let h='',t='';list.forEach((p,i)=>{const v=sc.view(B,p[3],p[4],p[2]),x=v[0]/2,y=v[1]/2,X=x+p[5],Y=y+p[6],c=p[7]?'#d4351c':'#15302a',L=Math.hypot(p[5],p[6]);
-    h+=`<path d="M${x} ${y}L${X-p[5]/L*15} ${Y-p[6]/L*15}" stroke="${c}" stroke-width="1.4"/><circle cx="${x}" cy="${y}" r="3" fill="${c}"/><circle cx="${X}" cy="${Y}" r="15" fill="${p[7]?c:'#bccbc0'}" stroke="${c}" stroke-width="1.6"/><text x="${X}" y="${Y+5.3}" text-anchor="middle" font-family="Libre Franklin Variable" font-weight="700" font-size="15" fill="${p[7]?'#fff':c}">${i+1}</text>`;
-    t+=`<tr${p[7]?' class="b"':''}><td>${i+1}</td><td>${p[0]}</td><td>${p[1]}</td></tr>`});
-  document.getElementById('ball').innerHTML=h;document.getElementById('ball').classList.add('on');
+  const T=[[230,575,233,535,234,521],[347,544,354,501,357,488],[541,542,570,596,577,608],[696,456,713,505,718,518],[836,320,826,279,822,266],[996,215,984,176,980,163],[1085,312,1096,365,1099,378],[1189,274,1205,327,1209,340],[144,710,130,674,126,660]],box=document.querySelector('.hero'),im=new Image(),ball=document.getElementById('ball');
+  im.className='shot';im.alt=document.getElementById('hero').getAttribute('aria-label');im.width=2720;im.height=1692;im.srcset='/work/manufacturing-photo-open-w-s.webp 1600w, /work/manufacturing-photo-open-w.webp 2720w';im.sizes='(max-width:1180px) 97vw, 1476px';im.src='/work/manufacturing-photo-open-w-s.webp';
+  document.getElementById('hero').replaceWith(im);box.classList.add('flat');
+  const seat=()=>box.style.setProperty('--c',box.querySelector('.gap').offsetTop+'px');seat();new ResizeObserver(seat).observe(box);
+  document.querySelector('.run').hidden=true;ball.setAttribute('viewBox','0 0 1440 856');
+  ball.innerHTML=T.map(([x,y,a,b,X,Y],i)=>{const r=i==1||i==6||i==8,c=r?'#d4351c':'#15302a';return`<path d="M${x} ${y}L${a} ${b}" stroke="${c}" stroke-width="1.4"/><circle cx="${x}" cy="${y}" r="3" fill="${c}"/><circle cx="${X}" cy="${Y}" r="15" fill="${r?c:'#bccbc0'}" stroke="${c}" stroke-width="1.6"/><text x="${X}" y="${Y+5.3}" fill="${r?'#fff':c}">${i+1}</text>`}).join('');ball.classList.add('on');
 }
 
 export function stages(){const sc=new Scene(2624,800,2);[1,2,3,4].forEach(i=>carrier(sc,{cx:98+(i-1)*328+(i==4?12:0),cy:252,s:1,z:0,mat:'steel'},i));const cv=document.getElementById('st');cv.width=2624;cv.height=800;sc.paint(cv,[9,24,20])}

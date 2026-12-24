@@ -49,6 +49,7 @@ svg{display:block;width:22px;height:22px;margin:auto;fill:none;stroke:currentCol
 .reader{position:absolute;z-index:2;inset:auto 0 22px;display:flex;justify-content:center;gap:12px}
 .reading .top,.reading .card,.reading .nav nav,.aside-on .top,.aside-on .card{opacity:0;visibility:hidden;transition-delay:0s}
 .aside{position:absolute;z-index:2;right:max(24px,calc(50% - 656px));top:104px;width:min(470px,42%);max-height:calc(100% - 124px);overflow:auto;padding:4px}
+.aside{animation:come .35s .65s both}@keyframes come{from{opacity:0}}
 .aside h2{font-size:46px;margin-bottom:14px}.aside ul{list-style:none;padding:0;border-top:1.5px solid var(--ink)}
 .aside li{display:grid;grid-template-columns:1fr auto auto;gap:4px 14px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0;font-weight:600}.aside li button{border:0;padding:0 4px;font-weight:500;text-decoration:underline;text-underline-offset:4px;height:44px}
 .sum{display:flex;justify-content:space-between;font:400 28px/1 Gloock,serif;padding:18px 0 20px}.sum:empty{display:none}
@@ -83,4 +84,4 @@ address{font-style:normal;line-height:1.75}address b{display:block}address a{dis
 #all{grid-template-columns:1fr 1fr;gap:34px 18px}#all .im{height:210px}#all b{font-size:16px}
 .list,.eve,.visit{padding:68px 0}.eve li{grid-template-columns:1fr;gap:8px}.visit .g{grid-template-columns:1fr;gap:40px}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}

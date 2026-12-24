@@ -17,9 +17,12 @@ h2{font-size:66px}
 .hero>svg{position:absolute;left:50%;margin-left:-720px;top:0;width:1440px;height:900px}
 .nav{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;padding-top:22px;font-weight:700;font-size:17px}
 .nav .nm{font-weight:900;font-size:21px;letter-spacing:-.02em;text-decoration:none}
+/* the roof seams run under the menu: a soft patch of roof keeps them out of the words */
+@media(min-width:901px){.nav .nm,.nav ul a{background:#f9f9f7;box-shadow:0 0 5px 4px #f9f9f7}}
 .nav ul{display:flex;gap:34px;list-style:none;padding:0}
 .nav ul a{text-decoration:none}.nav ul a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
 .roof{position:absolute;z-index:2;left:0;right:0;top:692px}
+@media(min-width:1845px){.hero{height:calc(39vw + 192px)}.hero>canvas{height:39vw}.roof{top:calc(39vw + 28px)}}
 .roof .w{display:grid;grid-template-columns:900px 1fr;gap:50px;align-items:center}
 .roof h1{font-size:66px;line-height:.96;letter-spacing:-.045em}
 .roof p{font-size:18.5px;line-height:1.45;margin-bottom:14px}

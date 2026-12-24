@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { createStage, reduced, small } from '../stage3d.js';
 import { AIM, DIST, PITCH_, YAW, makePicture } from './photo.js';
+import { MAX, STEP } from './turn.js';
 import { lamps, bulbs } from './points.js';
 import './drawings.js';
 import './sections.js';
@@ -41,7 +42,7 @@ async function start() {
   const pic = await makePicture({ scene, renderer, rooms: ROOMS, pitch: PITCH, small, invalidate: s.invalidate }).catch((e) => { console.info('picture unavailable', e); return null; });
   const model = new Group(); model.visible = false; scene.add(model);
   const mats = {}, halos = {}; let cab = null, bulbMat = null, live = null;
-  // ---- the live model: fetched the first time somebody is about to turn the building
+  // ---- the live model: only fetched when the pictures, or the turned ones, are missing
   const wantLive = () => live ??= build().catch((e) => { console.info('live model unavailable', e); live = null; });
   async function build() {
   const tl = new TextureLoader();
@@ -89,7 +90,7 @@ async function start() {
     camera.near = 10; camera.far = 140;
   });
   const cam = { zoom: 1 };
-  let spin = 0, spinTo = 0, pan = 0, panTo = 0, turning = false, shown = pic ? 1 : 0;
+  let spin = 0, spinTo = 0, pan = 0, panTo = 0, want = 0, shown = 1;
   const target = new Vector3();
   function view() {
     // the middle of the front wall sits at (bx, by) on screen, at px pixels a metre; the eye keeps its distance, so picture and model agree on every screen
@@ -113,12 +114,11 @@ async function start() {
   const lift = { y: PITCH };
   let hover = '';
   s.onFrame((dt) => {
-    if (model.children.length || !turning) spin = ease(spin, spinTo, 6, dt); pan = ease(pan, panTo, 9, dt);
+    spin = reduced ? spinTo : ease(spin, spinTo, 6, dt); pan = ease(pan, panTo, 9, dt);
     if (Math.abs(spin - spinTo) < .0004) spin = spinTo;
-    // picture at rest, model while it turns
-    const rest = pic && (!model.children.length || (!turning && Math.abs(spin) < .004)) ? 1 : 0, was = shown; shown = rest ? Math.min(1, shown + dt / .4) : Math.max(0, shown - dt / .16);
-    if (pic) { pic.opacity = shown; model.visible = shown < 1 && model.children.length > 0; } else model.visible = true;
-    view(); overlay();
+    const bad = pic?.turn.failed, was = shown;
+    if (bad) { const rest = !model.children.length || (Math.abs(spin) < .004 && !spinTo); shown = rest ? Math.min(1, shown + dt / .4) : Math.max(0, shown - dt / .16); pic.opacity = shown; } // no turned pictures: the live model turns, the picture comes back at rest
+    model.visible = !pic || (bad && shown < 1); view(); overlay(); if (!bad) pic?.turned(spin);
     let sum = 0; for (const [n] of ROOMS) sum += lit[n].v / 6;
     pic?.set(ROOMS.map(([n]) => lit[n].v), ROOMS.map(([n]) => +(hover === n && lit[n].on)), sum, amb.cab, lift.y);
     if (model.children.length && model.visible) {
@@ -138,7 +138,7 @@ async function start() {
     for (const m of mats.Cab.lit) m.emissiveIntensity = .5 * amb.cab; for (const m of mats.Cab.glow) m.color.setScalar(.2 + 1.8 * amb.cab);
     cab.position.y = lift.y;
     }
-    return shown !== was || shown !== rest || (model.children.length > 0 && Math.abs(spin - spinTo) > .0004) || Math.abs(pan - panTo) > .0006;
+    return shown !== was || (bad && shown < 1 && !spinTo) || Math.abs(spin - spinTo) > .0004 || Math.abs(pan - panTo) > .0006;
   });
   wake = s.invalidate;
 
@@ -168,17 +168,19 @@ async function start() {
   const at = (e) => { const r = canvas.getBoundingClientRect(); p.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); ray.setFromCamera(p, camera); return ray.intersectObjects(hit)[0]?.object.userData.n ?? ''; };
   const point = (n) => { if (n === hover) return; lit[hover]?.tag.classList.remove('hot'); hover = n; lit[n]?.tag.classList.add('hot'); canvas.style.cursor = n ? 'pointer' : ''; if (n) call(+n[1]); wake(); };
   let down = null;
-  hero.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || down) return; point(e.target === canvas ? at(e) : ''); });
+  // turning: the pictures are fetched when a mouse first moves over the building; a drag that began before they came catches up, and it rests on a rendered angle
+  const range = () => (pic && !(pic.turn.failed && model.children.length) ? pic.turn.range : [-MAX, MAX]), snap = () => Math.round(want / STEP) * STEP, aim = () => { spinTo = Math.max(range()[0], Math.min(range()[1], down?.moved ? want : snap())); wake(); }, reach = () => { if (pic && !narrow) pic.turn.reach(() => { if (pic.turn.failed && down) wantLive().then(aim); aim(); }); };
+  hero.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || down) return; if (!navigator.connection?.saveData) reach(); point(e.target === canvas ? at(e) : ''); });
   hero.addEventListener('pointerleave', () => point(''));
-  canvas.addEventListener('pointerdown', (e) => { if (!narrow) wantLive(); down = { x: e.clientX, s: spinTo, p: panTo, id: e.pointerId, moved: false }; });
+  canvas.addEventListener('pointerdown', (e) => { reach(); if (pic?.turn.failed && !narrow) wantLive().then(() => aim()); down = { x: e.clientX, s: spinTo, p: panTo, id: e.pointerId, moved: false }; });
   canvas.addEventListener('pointermove', (e) => {
     if (!down) return; const d = e.clientX - down.x;
-    if (!down.moved && Math.abs(d) > 6) { down.moved = true; canvas.setPointerCapture(down.id); canvas.style.cursor = 'grabbing'; turning = !narrow; }
+    if (!down.moved && Math.abs(d) > 6) { down.moved = true; canvas.setPointerCapture(down.id); canvas.style.cursor = 'grabbing'; }
     if (!down.moved) return;
-    if (narrow) panTo = Math.max(-5.2, Math.min(5.2, down.p - d / px)); else spinTo = Math.max(-.42, Math.min(.42, down.s - d / 900));
+    if (narrow) panTo = Math.max(-5.2, Math.min(5.2, down.p - d / px)); else { want = Math.max(-MAX, Math.min(MAX, down.s - d / 700)); aim(); }
     wake();
   });
-  const up = (e) => { if (!down) return; if (!down.moved && e.type === 'pointerup') { const n = at(e); if (n) { setRoom(n, !lit[n].on); call(+n[1]); } } down = null; turning = false; spinTo = 0; canvas.style.cursor = ''; wake(); };
+  const up = (e) => { if (!down) return; if (!down.moved && e.type === 'pointerup') { const n = at(e); if (n) { setRoom(n, !lit[n].on); call(+n[1]); } } down = null; if (!narrow) { want = pic?.turn.failed ? 0 : snap(); aim(); } canvas.style.cursor = ''; wake(); };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
 }
 start().catch((e) => { console.info('3D unavailable', e); canvas.hidden = labels.hidden = true; $('#still').hidden = false; });

@@ -6,6 +6,7 @@ import { createStage, reduced } from '../stage3d.js';
 import { BOOKS } from './catalog.js';
 import atlas from './atlas.json';
 import { Book, Leaf, geo, surface } from './book.js';
+import { DIST, VIEW, makePhotos, wear } from './photo.js';
 
 const { clamp, lerp, degToRad } = MathUtils, PI = Math.PI, ss = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, io = (x) => { x = clamp(x, 0, 1); return x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2; };
 const DIR = '/work/books-tex/', WALL = '#aeb2dc', COUNTER = -88, UP = new Vector3(0, 1, 0), Z = new Vector3(0, 0, 1);
@@ -27,16 +28,18 @@ export async function createShop(canvas, on) {
   const maps = await Promise.all([tex('all.webp', true), tex('all-m.webp')]);
 
   // ---- joinery, all in one paint
-  const paint = surface('paint', { color: WALL, size: [1, 1] }), deep = surface('paint', { color: '#a2a6d2', size: [1, 1] }), low = surface('paint', { color: '#b9bce6', size: [1, 1] }), under = surface('paint', { color: '#8084b4', size: [1, 1] }), X = 130;
+  const paint = surface('paint', { color: WALL, size: [1, 1] }), deep = surface('paint', { color: '#a2a6d2', size: [1, 1] }), low = surface('paint', { color: '#b9bce6', size: [1, 1] }), under = surface('paint', { color: '#8084b4', size: [1, 1] }), X = 130; for (const m of [paint, deep, low, under]) wear(m, true);
   const wall = new Group(); { const P = [], V = [], I = []; const B = 8.6, prof = []; for (let i = -16; i <= 16; i++) { const x = i * B; prof.push([x - 0.34, 0], [x - 0.08, -0.17], [x + 0.08, -0.17], [x + 0.34, 0]); } prof.forEach(([x, z], i) => { if (!i) return; const [a, za] = prof[i - 1], o = P.length / 3; P.push(a, -8, za, x, -8, z, a, 80, za, x, 80, z); V.push(-8, a, -8, x, 80, a, 80, x); I.push(o, o + 1, o + 2, o + 2, o + 1, o + 3); }); const m = new Mesh(geo(P, V, I), deep); m.position.z = -20; m.receiveShadow = true; wall.add(m, run([[-20.1, -7], [-20.1, -130]], -X, X, low)); }
   const lip = (z, y, t) => { const p = [[-20, y], [z - 0.35, y]]; for (let i = 0; i <= 5; i++) { const a = PI / 2 - i / 5 * PI / 2; p.push([z - 0.35 + Math.cos(a) * 0.35, y - 0.35 + Math.sin(a) * 0.35]); } p.push([z, y - t + 0.9]); for (let i = 0; i <= 6; i++) { const a = PI / 2 - i / 6 * PI; p.push([z - 0.15 + Math.cos(a) * 0.38, y - t + 0.5 + Math.sin(a) * 0.38]); } p.push([z - 0.3, y - t], [-20, y - t]); return p; };
   wall.add(run(lip(6.2, 0, 2.8), -X, X, paint), run([[-20, -2.8], [-19, -2.8], [-19, -7.4], [-19.3, -7.8], [-20, -8]], -X, X, paint), run(lip(26, COUNTER, 3.6), -X, X, paint), run([[24, COUNTER - 3.6], [24, COUNTER - 60]], -X, X, under)); for (const m of wall.children) m.material.side = 2; for (const m of wall.children) if (m.material == low || m.material == under) m.receiveShadow = false; scene.add(wall);
   for (const [y, z, h] of [[-7.9, -19.9, 26], [COUNTER - 3.6, 24.1, 16]]) { const c = document.createElement('canvas'); c.width = 4; c.height = 64; const g = c.getContext('2d'), q = g.createLinearGradient(0, 0, 0, 64); for (let i = 0; i <= 8; i++) q.addColorStop(i / 8, `rgba(48,40,104,${0.5 * (1 - i / 8) ** 2.2})`); g.fillStyle = q; g.fillRect(0, 0, 4, 64); const m = new Mesh(new PlaneGeometry(X * 2, h), new MeshBasicMaterial({ map: new CanvasTexture(c), transparent: true, depthWrite: false })); m.position.set(0, y - h / 2, z); scene.add(m); }
-  for (const x of [-52, 52]) { const sh = new Shape(); sh.moveTo(0, 0); sh.lineTo(19, 0); sh.quadraticCurveTo(17, -2.4, 12, -3.2); sh.bezierCurveTo(5, -4.4, 2.4, -7, 1.9, -12.6); sh.lineTo(0, -12.6); const g = new ExtrudeGeometry(sh, { depth: 1.6, bevelSize: 0.14, bevelThickness: 0.14, bevelSegments: 2, curveSegments: 14 }), m = new Mesh(g, paint); m.rotation.y = -PI / 2; m.position.set(x + 0.8, -2.8, -19.9); m.castShadow = m.receiveShadow = true; scene.add(m); }
+  for (const x of [-52, 52]) { const sh = new Shape(); sh.moveTo(0, 0); sh.lineTo(19, 0); sh.quadraticCurveTo(17, -2.4, 12, -3.2); sh.bezierCurveTo(5, -4.4, 2.4, -7, 1.9, -12.6); sh.lineTo(0, -12.6); const g = new ExtrudeGeometry(sh, { depth: 1.6, bevelSize: 0.14, bevelThickness: 0.14, bevelSegments: 2, curveSegments: 14 }), m = new Mesh(g, paint); m.rotation.y = -PI / 2; m.position.set(x + 0.8, -2.8, -19.9); m.castShadow = m.receiveShadow = true; scene.add(m); m.name = 'bracket'; }
+  scene.updateMatrixWorld(true); scene.traverse((o) => { if (o.isMesh && [paint, deep, low, under].includes(o.material)) o.geometry.setAttribute('home', o.geometry.attributes.position.clone().applyMatrix4(o.matrixWorld)); });
   // the shop window, lying across the wall
   { const c = document.createElement('canvas'); c.width = 512; c.height = 512; const add = (x, y, w, h) => { const m = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ map: t, color: '#ffcf96', transparent: true, opacity: 0.2, depthWrite: false, blending: AdditiveBlending })); m.position.set(x, y, -19.6); scene.add(m); }; const g = c.getContext('2d'); g.filter = 'blur(5px)'; g.fillStyle = '#fff'; g.setTransform(1, 0.2, -0.42, 1, 175, 10); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) g.fillRect(i * 92, 24 + j * 124, 80, 112); const t = new CanvasTexture(c); add(16, 17, 92, 66); add(-14, COUNTER + 24, 84, 60); }
+  const fakes = scene.children.filter((o) => o.material?.transparent), fakeA = fakes.map((o) => o.material.opacity); // painted light and shade, not needed under a photograph
   // brass bookends
-  const brass = new MeshStandardMaterial({ color: '#f3cd84', metalness: 1, roughness: 0.24, envMapIntensity: 1.7 }), ends = [1, -1].map((q) => { const G = new Group(), add = (g, x, y) => { const m = new Mesh(g, brass); m.position.set(x, y, 0); m.castShadow = m.receiveShadow = true; G.add(m); }; add(new RoundedBoxGeometry(7.4, 1.5, 7.4, 3, 0.16), q * 3.7, 0.75); add(new RoundedBoxGeometry(1.1, 9.5, 7.4, 3, 0.16), q * 0.55, 4.75); add(new CylinderGeometry(1.5, 1.7, 0.5, 40), q * 4.4, 1.7); add(new SphereGeometry(2.6, 48, 32), q * 4.4, 4.4); scene.add(G); return G; });
+  const ends = [1, -1].map((q) => { const brass = wear(new MeshStandardMaterial({ color: '#f3cd84', metalness: 1, roughness: 0.24, envMapIntensity: 1.7 })), G = new Group(), add = (g, x, y) => { g.translate(x, y, 0); g.setAttribute('home', g.attributes.position); const m = new Mesh(g, brass); G.userData.mat = brass; m.castShadow = m.receiveShadow = true; G.add(m); }; add(new RoundedBoxGeometry(7.4, 1.5, 7.4, 3, 0.16), q * 3.7, 0.75); add(new RoundedBoxGeometry(1.1, 9.5, 7.4, 3, 0.16), q * 0.55, 4.75); add(new CylinderGeometry(1.5, 1.7, 0.5, 40), q * 4.4, 1.7); add(new SphereGeometry(2.6, 48, 32), q * 4.4, 4.4); scene.add(G); return G; });
 
   const key = new DirectionalLight('#fff0dc', 2.5); key.castShadow = true; key.shadow.mapSize.set(2048, 1400); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.06; key.shadow.radius = 5; scene.add(key, key.target, new HemisphereLight('#eef0ff', '#b7a3b4', 0.5));
   const aim = (x, y, z, w, h) => { key.target.position.set(x, y, z); key.position.set(x - 46, y + 62, z + 74); key.target.updateMatrixWorld(); const c = key.shadow.camera; c.left = -w; c.right = w; c.top = h; c.bottom = -h; c.near = 5; c.far = 230; c.updateProjectionMatrix(); };
@@ -66,6 +69,21 @@ export async function createShop(canvas, on) {
     // follow the featured book when the row is wider than the screen
     const free = Math.max(0, L / 2 + 5 - st.vw / 2); st.wantX = st.phone ? featX : clamp(featX, -free, free); return L;
   };
+  // how the full row stands with book i in front, seen by the photographer
+  const rest = (i) => {
+    const keep = { pos: st.pos, v: st.v, phone: st.phone, vw: st.vw, wantX: st.wantX }, was = books.map((b) => [b.f, b.p, b.a, b.hov, b.ps.clone(), b.qs.clone()]), v = vis, e = ends.map((o) => o.position.clone()), one = new Vector3(1, 1, 1);
+    vis = books; Object.assign(st, { pos: i, v: 0, phone: false, vw: 86 }); books.forEach((b, k) => { b.f = +(k == i); b.p = 1; b.a = b.hov = 0; }); layout();
+    const R = { x: st.wantX, books: books.map((b) => new Matrix4().compose(b.ps, b.qs, one)), ends: ends.map((o) => new Matrix4().setPosition(o.position)) }; R.face = 0.5 + (books[i].ps.x - R.x) / VIEW.shot.w;
+    books.forEach((b, k) => { [b.f, b.p, b.a, b.hov] = was[k]; b.ps.copy(was[k][4]); b.qs.copy(was[k][5]); }); ends.forEach((o, k) => o.position.copy(e[k])); vis = v; Object.assign(st, keep); return R;
+  };
+  const draw = (R, cam, target) => {
+    const flip = scene.children.map((o) => [o, o.visible]), put = (o, m) => { const p = [o, o.position.clone(), o.quaternion.clone()]; o.position.setFromMatrixPosition(m); o.quaternion.setFromRotationMatrix(m); o.visible = true; return p; }, sh = renderer.shadowMap.autoUpdate, rt = renderer.getRenderTarget();
+    for (const o of scene.children) if (o.isMesh && o.material.transparent) o.visible = false; else if (o.isMesh || o == wall) o.visible = true;
+    const back = [...books.map((b, k) => put(b.group, R.books[k])), ...ends.map((o, k) => put(o, R.ends[k]))]; renderer.shadowMap.autoUpdate = false; scene.overrideMaterial = plainM; renderer.setRenderTarget(target); renderer.clear(); renderer.render(scene, cam); renderer.setRenderTarget(rt); scene.overrideMaterial = null; renderer.shadowMap.autoUpdate = sh;
+    for (const [o, p, q] of back) { o.position.copy(p); o.quaternion.copy(q); } for (const [o, v] of flip) o.visible = v;
+  }, plainM = new MeshBasicMaterial({ side: 2 });
+  const photos = makePhotos({ renderer, books, ends, rest, draw, invalidate: () => s.invalidate(), reduced, phone: innerWidth < 760 }); photos.joinery = [paint, deep, low, under];
+  const solid = [...wall.children, ...scene.children.filter((o) => o.name == 'bracket')];
   const q1 = new Quaternion(), q2 = new Quaternion(), qa = new Quaternion(), v1 = new Vector3(), v2 = new Vector3(), m4 = new Matrix4(), fwd = new Vector3(), right = new Vector3(), up = new Vector3();
   // lying on the counter: front cover up, spine to the viewer
   const flat = new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(new Vector3(0, 0, -1), new Vector3(-1, 0, 0), new Vector3(0, 1, 0)));
@@ -81,18 +99,18 @@ export async function createShop(canvas, on) {
       g.position.copy(b.ps); g.quaternion.copy(b.qs); let on = 1;
       if (b.a > 0) { const t = io(b.a); counterPose(b, v2.clone(), q2); const p2 = v3; counterPose(b, p2, q2); g.position.lerp(p2, t); g.position.z += Math.sin(PI * t) * 30; g.quaternion.slerp(q2, io((b.a - 0.1) / 0.8)); on = 0; }
       if (rd.b == b && rd.fly > 0) { const t = io(rd.fly), dR = st.readD, gut = b.w / 2 - 0.35, sh = lerp(0, st.phone ? (rd.side > 0 ? gut - st.pl / 2 : gut + st.pl / 2) : gut, ss(rd.open)); v3.copy(camera.position).addScaledVector(fwd, -dR).addScaledVector(right, st.phone ? lerp(0, lerp(gut + st.pl / 2, gut - st.pl / 2, rd.sideA), ss(rd.open)) : sh).addScaledVector(up, -b.h / 2 + st.readUp); q2.copy(camera.quaternion).multiply(qa.setFromAxisAngle(v2.set(1, 0, 0), -0.13)); g.position.lerp(v3, t); g.position.z += Math.sin(PI * t) * 8; g.quaternion.slerp(q2, t); on *= 1 - t; }
-      b.shelf = on * (1 - ss(b.f) * 0.75) * b.p; const q = b.pool; q.visible = on > 0.01 && b.p > 0.5; if (q.visible) { q.position.x = b.ps.x; q.position.z = b.ps.z; q.rotation.y = b.th; q.scale.set(b.w * 1.5, b.t * 1.55 + 1.1, 1); q.material.opacity = 0.46 * on * b.p; }
+      b.shelf = on * (1 - ss(b.f) * 0.75) * b.p; const q = b.pool; q.visible = on > 0.01 && b.p > 0.5; if (q.visible) { q.position.x = b.ps.x; q.position.z = b.ps.z; q.rotation.y = b.th; q.scale.set(b.w * 1.5, b.t * 1.55 + 1.1, 1); q.material.opacity = 0.46 * on * b.p * (1 - photos.wall); } b.own = (1 - ss(b.a * 3)) * (rd.b == b ? 1 - ss(rd.fly * 3) : 1);
       if (b.a > 0.9 && kept[0] == b) { q.visible = true; q.position.set(b.h / 2 - 0 + v3.x * 0, COUNTER + 0.04, 9); q.rotation.y = PI / 2; q.scale.set(b.w * 1.5, b.h * 1.45, 1); q.position.x = v3.x + (b.a > 0.9 ? -b.h / 2 : 0); q.material.opacity = 0.5; } else if (b.a > 0) q.position.y = 0.03; if (b.a == 0) q.position.y = 0.03;
     }
     if (rd.b && rd.fly > 0.5) aim(camera.position.x, camera.position.y + st.readUp, camera.position.z - st.readD, 30, 27); else aim(cx * 0.6, lerp(6, COUNTER + 8, px), -2, (st.phone ? 34 : 56) * lerp(1, 1.25 * st.F, px), 34 * lerp(1, 1.25 * st.F, px));
-    scrim.material.opacity = ss(rd.fly * 1.3) * 0.93 + 0.07 * ss(rd.open * 2.5); scrim.visible = rd.fly > 0;
+    scrim.material.opacity = ss(rd.fly * 1.3) * 0.93 + 0.07 * ss(rd.open * 2.5); scrim.visible = rd.fly > 0; fakes.forEach((o, i) => { o.material.opacity = fakeA[i] * (1 - photos.plain); }); const own = photos.plain < 0.5; if (own != st.own) { st.own = own; for (const o of solid) o.castShadow = own; } // a photograph has the shade of the joinery already
     // behind the open book the shop is covered, so it is not drawn at all
     const covered = !!rd.b && rd.fly >= 1 && rd.open > 0.45; for (const o of still) o.visible = !covered; if (covered) for (const b of books) if (b != rd.b) b.group.visible = b.pool.visible = false; if (scrim.visible) { scrim.position.copy(camera.position).addScaledVector(fwd, -st.readD - 24); scrim.quaternion.copy(camera.quaternion); }
     if (rd.b) bend();
   };
   const v3 = new Vector3(); const scC = document.createElement('canvas'); scC.width = scC.height = 256; { const g = scC.getContext('2d'), q = g.createRadialGradient(128, 118, 10, 128, 128, 170); q.addColorStop(0, '#c3c6ea'); q.addColorStop(1, '#8f93c4'); g.fillStyle = q; g.fillRect(0, 0, 256, 256); } const scT = new CanvasTexture(scC); scT.colorSpace = SRGBColorSpace; const scrim = new Mesh(new PlaneGeometry(170, 110), new MeshBasicMaterial({ map: scT, transparent: true, toneMapped: false })); scrim.renderOrder = 2; scrim.visible = false; const still = scene.children.filter((o) => (o.isMesh || o.isGroup) && !books.some((b) => b.group == o || b.pool == o)); scene.add(scrim);
 
-  s.onResize((w, h) => { st.W = w; st.H = h; st.phone = w < 760; const tan = Math.tan(degToRad(9)) * 2, vh = st.phone ? Math.max(40, 26.5 / (w / h)) : Math.max(51, 70 / (w / h)); st.vh = vh; st.vw = vh * w / h; st.dist = vh / tan; st.baseY = vh * (st.phone ? 0.102 : 0.158); st.snap = 1; readFit(); });
+  s.onResize((w, h) => { st.W = w; st.H = h; st.phone = w < 760; const tan = Math.tan(degToRad(9)) * 2, vh = st.phone ? Math.max(40, 26.5 / (w / h)) : Math.max(51, 70 / (w / h)); st.vh = vh; st.vw = vh * w / h; st.dist = vh / tan; st.baseY = vh * (st.phone ? 0.102 : 0.158); st.snap = 1; readFit(); if (canvas.dataset.ready !== undefined) queueMicrotask(() => renderer.render(scene, camera)); }); // a resized canvas is empty: fill it before it is shown
   const readFit = () => { const b = rd.b; if (!b) return; const tan = Math.tan(degToRad(9)) * 2, asp = st.W / st.H, need = st.phone ? Math.max(b.h / 0.74, (b.w * 1.03) / asp) : Math.max(b.h / 0.76, (b.w * 2.12) / asp); st.readD = need / tan; st.readUp = need * (st.phone ? 0.035 : 0.035); st.pl = b.w - b.sq - 0.3; };
 
   // ---- reading
@@ -113,7 +131,7 @@ export async function createShop(canvas, on) {
 
   // ---- full-resolution covers, only for the book in front and its neighbours
   const hot = []; const sharp = (b) => (b.want ??= Promise.all([tex(b.id + '.webp', true), tex(b.id + '-m.webp')]).then(([map, mask]) => { renderer.initTexture(map); renderer.initTexture(mask); b.skin({ map, mask }); hot.push(b); const keep = [cur(), rd.b, ...kept]; while (hot.length > 6) { const i = hot.findIndex((q) => !keep.includes(q) && q != b); if (i < 0) break; const [o] = hot.splice(i, 1), t = o.hi; o.skin(null); o.want = null; t?.map.dispose(); t?.mask.dispose(); } s.invalidate(); }).catch(() => { b.want = null; }));
-  let timer = 0; const refine = () => { clearTimeout(timer); timer = setTimeout(async () => { const i = Math.round(st.to), b = vis[i]; if (!b) return; await sharp(b); if (st.touched) for (const q of [vis[i + 1], vis[i - 1]]) if (q && cur() == b) await sharp(q); }, reduced ? 0 : 160); };
+  let timer = 0; const refine = () => { clearTimeout(timer); timer = setTimeout(async () => { const i = Math.round(st.to), b = vis[i]; if (!b) return; if (await photos.want(b.i)) { if (st.touched) for (const q of [vis[i + 1], vis[i - 1]]) if (q && cur() == b) photos.fetch(q.i); return; } await sharp(b); if (st.touched) for (const q of [vis[i + 1], vis[i - 1]]) if (q && cur() == b) await sharp(q); }, reduced ? 0 : 160); };
 
   // ---- moving along the row
   const say = () => { const b = cur(); on.feature(b, b ? vis.indexOf(b) : -1, vis.length); refine(); s.invalidate(); };
@@ -125,6 +143,7 @@ export async function createShop(canvas, on) {
     vis.forEach((b, i) => { b.tf = clamp(1 - Math.abs(i - st.pos), 0, 1) * ss(st.enter * 1.5 - 0.5); }); for (const b of books) { const f = b.member && !b.kept ? b.tf ?? 0 : 0; if (!near(b.f, f)) { b.f += (f - b.f) * (reduced ? 1 : 1 - Math.exp(-dt * 11)); move = true; } else b.f = f; const h = b == st.hover && b.f < 0.2 ? 1 : 0; if (!near(b.hov, h, 0.01)) { b.hov += (h - b.hov) * k; move = true; } else b.hov = h; }
     for (const [a, b] of [['cx', 'mx'], ['cy', 'my']]) if (!near(st[a], st[b], 0.002)) { st[a] += (st[b] - st[a]) * Math.min(1, dt * 3.5); move = true; }
     if (Math.abs(st.wantX - st.camX) > 0.02) move = true; if (gsap.globalTimeline.getChildren(true, true, false).some((t) => t.isActive())) move = true; for (const b of kept) if (b.py !== undefined && b.a > 0 && Math.abs(b.py - (b.pyL ?? 0)) > 0.002) { b.pyL = b.py; move = true; }
+    photos.px = renderer.domElement.width / st.vw; if (photos.step(dt, books.every((b) => b.p == 1 && b.a == 0))) move = true;
     place(dt); idle = move ? 0 : idle + 1; for (const b of books) { const v = b.shelf ?? 1; if (b.sv != v) { b.sv = v; b.shelf_ = v; b.mat.userData.u.uShelf.value = v; b.plain.userData.u.uShelf.value = v; } } if (reduced) return false; if (move) { calm = 0; if (!busy) { busy = true; setRatio(Math.min(full, native)); } return true; } if (busy) { calm += dt; if (calm > 0.25) { busy = false; setRatio(full); s.invalidate(); } return true; } return false;
   });
 
@@ -148,13 +167,14 @@ export async function createShop(canvas, on) {
     filter(kind) { let n = 0; for (const b of books) { const m = !kind || b.kind == kind; if (m != b.member) { b.member = m; if (!b.kept) tween(b, { p: m ? 1 : 0 }, 0.75, n++ * 0.035, 'power1.inOut'); else b.p = 1; } } relist(); },
     keep(b) { if (b.kept) return; b.kept = true; b.py = undefined; kept.push(b); b.pyL = undefined; tween(b, { a: 1 }, 1.25); relist(b); on.kept(kept); sharp(b); },
     drop(b) { const i = kept.indexOf(b); if (i < 0) return; kept.splice(i, 1); b.kept = false; b.p = b.member ? 1 : 0; tween(b, { a: 0 }, 1.1); relist(b.member ? b : undefined); on.kept(kept); },
-    counter(v) { if (v && rd.b) close(); tween(st, { view: v ? 1 : 0 }, 1.35, 0, 'power3.inOut'); },
+    warm() { const b = cur(); if (b) sharp(b); }, counting: () => photos.counter(),
+    counter(v) { if (v) photos.counter(); if (v && rd.b) close(); tween(st, { view: v ? 1 : 0 }, 1.35, 0, 'power3.inOut'); },
     enter() { if (reduced) return; gsap.fromTo(st, { enter: 0 }, { enter: 1, duration: 1.3, ease: 'power1.inOut', onUpdate: s.invalidate }); },
     tris() { let n = 0; scene.traverse((o) => { if (o.isMesh && o.visible) n += (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3; }); return n; },
-    async start(id) { const i = vis.findIndex((b) => b.id == id); st.pos = st.to = i < 0 ? 8 : i; st.snap = 1; if (reduced) { for (const [k, b] of vis.entries()) b.f = k == st.to ? 1 : 0; await sharp(cur()); } place(0.016); st.snap = 1; await s.start(); canvas.dataset.tris = api.tris(); say(); api.enter();
+    async start(id) { const i = vis.findIndex((b) => b.id == id); st.pos = st.to = i < 0 ? 8 : i; st.snap = 1; if (reduced) { for (const [k, b] of vis.entries()) b.f = k == st.to ? 1 : 0; if (!await photos.want(cur().i)) await sharp(cur()); } place(0.016); st.snap = 1; await s.start(); canvas.dataset.tris = api.tris(); say(); api.enter();
       // compile what the reader needs while nothing is happening, so opening the first book does not stall
       setTimeout(() => { const d = new Mesh(new PlaneGeometry(0.01, 0.01), new MeshStandardMaterial({ side: 2 })); d.receiveShadow = true; const e = new Mesh(d.geometry, scrim.material.clone()); e.material.opacity = 0; for (const m of [d, e]) { m.frustumCulled = false; m.position.set(0, -12, -19); scene.add(m); } const done = () => { s.invalidate(); setTimeout(() => { scene.remove(d, e); s.invalidate(); }, 250); }; renderer.compileAsync(scene, camera).then(done, done); }, reduced ? 0 : 1600); },
-    s,
+    s, rest, parts: { books, ends, wall },
   };
   return api;
 }

@@ -1,6 +1,7 @@
 // The terminal yard. Ten doors, ten trailers, one name; the last three trucks back in to finish it.
-import { BufferAttribute, CanvasTexture, Color, DirectionalLight, DynamicDrawUsage, Group, HemisphereLight, InstancedMesh, MathUtils, Matrix4, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, NeutralToneMapping, Object3D, PlaneGeometry, Quaternion, SRGBColorSpace, SphereGeometry, Vector3 } from 'three';
-import { createStage, reduced } from '../stage3d.js';
+import { BufferAttribute, CanvasTexture, Color, DirectionalLight, DynamicDrawUsage, Group, HemisphereLight, InstancedMesh, MathUtils, Matrix4, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, NeutralToneMapping, Object3D, PlaneGeometry, Quaternion, SRGBColorSpace, SphereGeometry, Vector3 } from 'three';
+import { createStage, reduced, small } from '../stage3d.js';
+import { loadPictures } from './photo.js';
 
 const { clamp, degToRad, lerp } = MathUtils, P = 3.73, UP = new Vector3(0, 1, 0), KING = 10.2, REAR = 0.32;
 const X = (i) => (i - 4.5) * P, NAME = 'LOUDERMILE';
@@ -53,7 +54,7 @@ function signTexture(n) {
 export default async function yard() {
   const canvas = document.getElementById('yard'), tip = document.getElementById('door');
   const s = await createStage(canvas, { fov: 9, near: 10, far: 400, exposure: 1.02, environment: 0.5, toneMapping: NeutralToneMapping });
-  const [gltf] = await Promise.all([s.load('/work/models/logistics.glb'), document.fonts.load('900 100px "Overpass Variable"', NAME), document.fonts.load('800 74px "Overpass Variable"')]);
+  const [gltf, pic] = await Promise.all([s.load('/work/models/logistics.glb'), loadPictures(s.renderer, small).catch((e) => { console.warn('Drawing the yard live:', e.message); return null; }), document.fonts.load('900 100px "Overpass Variable"', NAME), document.fonts.load('800 74px "Overpass Variable"')]);
   // Extra sharpness is for the still picture; while trucks move the yard draws at the screen's own resolution.
   const setRatio = s.renderer.setPixelRatio.bind(s.renderer), native = Math.max(1, Math.min(devicePixelRatio, 2)); let full = native, busy = !reduced, calm = 0;
   s.renderer.setPixelRatio = (r) => { full = r; setRatio(busy ? Math.min(r, native) : r); };
@@ -71,36 +72,38 @@ export default async function yard() {
   // coloured trailers get coloured sides too
   trailers.forEach(({ im }) => { if (im.material.name == 'side') for (let i = 0; i < 10; i++) im.setColorAt(i, new Color(LIVERY[FLEET[i].trailer][0])); });
   const roofGeo = prims('trailer_roof')[0]; { const a = roofGeo.geometry.attributes.position, b = roofGeo.geometry.boundingBox ?? (roofGeo.geometry.computeBoundingBox(), roofGeo.geometry.boundingBox), uv = new Float32Array(a.count * 2); for (let i = 0; i < a.count; i++) { uv[i * 2] = (a.getX(i) - b.min.x) / (b.max.x - b.min.x); uv[i * 2 + 1] = (a.getZ(i) - b.min.z) / (b.max.z - b.min.z); } roofGeo.geometry.setAttribute('uv', new BufferAttribute(uv, 2)); }
-  const roofs = FLEET.map((f, i) => { const o = new Mesh(roofGeo.geometry, new MeshStandardMaterial({ map: letterTexture(NAME[i], LIVERY[f.trailer]), roughness: 0.5, vertexColors: true })); o.castShadow = o.receiveShadow = true; o.matrixAutoUpdate = false; root.add(o); return o; });
+  const roofs = FLEET.map((f, i) => { const o = new Mesh(roofGeo.geometry, pic ? undefined : new MeshStandardMaterial({ map: letterTexture(NAME[i], LIVERY[f.trailer]), roughness: 0.5, vertexColors: true })); o.castShadow = o.receiveShadow = true; o.matrixAutoUpdate = false; root.add(o); return o; });
   const m4 = new Matrix4(), q = new Quaternion(), pos = new Vector3(), one = new Vector3(1, 1, 1), tmp = new Matrix4();
   const put = (list, i, x, y, z, ry) => { m4.compose(pos.set(x, y, z), q.setFromAxisAngle(UP, ry), one); for (const { im, local } of list) { im.setMatrixAt(i, tmp.multiplyMatrices(m4, local)); im.instanceMatrix.needsUpdate = true; } };
   const truck = (i, [px, pz, th, ph], y = 0) => {
     const k = cabs.indexOf(i); if (k >= 0) put(tractors, k, px, y, pz, Math.PI + th);
-    const tx = px - KING * Math.sin(ph), tz = pz - KING * Math.cos(ph); put(trailers, i, tx, 0, tz, Math.PI + ph); roofs[i].matrix.copy(m4).multiply(roofGeo.matrixWorld); roofs[i].matrixWorldNeedsUpdate = true;
+    const tx = px - KING * Math.sin(ph), tz = pz - KING * Math.cos(ph); put(trailers, i, tx, 0, tz, Math.PI + ph); roofs[i].matrix.copy(m4).multiply(roofGeo.matrixWorld); roofs[i].matrixWorldNeedsUpdate = true; pic?.moved(i, tx, tz, ph);
   };
 
   // building
   const N = 14, bays = many('bay', N), shut = many('shutter', N), tops = many('top', N);
   for (let i = 0; i < N; i++) { const x = X(i - 2); put(bays, i, x, 0, 0, Math.PI); put(tops, i, x, 0, 0, Math.PI); put(shut, i, x, 0, 0, Math.PI); }
   const units = many('unit', 4), sky = many('skylight', 9); [-15.2, -2.2, 6.6, 21].forEach((x, i) => put(units, i, x, 5.47, -10.5 - (i % 2) * 2, i % 2 ? 0 : Math.PI)); for (let i = 0; i < 9; i++) put(sky, i, X(i * 2 - 3.5), 5.47, -4.9, 0);
-  for (let i = 0; i < 10; i++) { const o = new Mesh(new PlaneGeometry(1.55, 0.45), new MeshStandardMaterial({ map: signTexture(i + 1), roughness: 0.5 })); o.position.set(X(i) + 0.05, 5.02, 0.06); root.add(o); }
-  const go = new MeshStandardMaterial({ color: '#0b3d1c', emissive: '#26d65b' }), stop = new MeshStandardMaterial({ color: '#4a0d06', emissive: '#ff3a1e' }), lights = FLEET.map((_, i) => { const o = new Mesh(new SphereGeometry(0.085, 16, 12), stop); o.position.set(X(i) + 1.1, 5.0, 0.13); root.add(o); return o; });
+  if (!pic) for (let i = 0; i < 10; i++) { const o = new Mesh(new PlaneGeometry(1.55, 0.45), new MeshStandardMaterial({ map: signTexture(i + 1), roughness: 0.5 })); o.position.set(X(i) + 0.05, 5.02, 0.06); root.add(o); }
+  const lamp = (color, emissive) => (pic ? new MeshBasicMaterial({ color: emissive, toneMapped: false }) : new MeshStandardMaterial({ color, emissive })), go = lamp('#0b3d1c', '#26d65b'), stop = lamp('#4a0d06', '#ff3a1e'), lights = FLEET.map((_, i) => { const o = new Mesh(new SphereGeometry(0.085, 16, 12), stop); o.position.set(X(i) + 1.1, 5.0, 0.13); root.add(o); return o; });
 
-  const ground = new Mesh(new PlaneGeometry(60, 30), new MeshStandardMaterial({ map: groundTexture(), roughness: 0.93, envMapIntensity: 0.7 })); ground.rotation.x = -Math.PI / 2; ground.position.set(0, 0, 13); ground.receiveShadow = true; root.add(ground);
+  const ground = new Mesh(new PlaneGeometry(60, 30), pic ? pic.ground : new MeshStandardMaterial({ map: groundTexture(), roughness: 0.93, envMapIntensity: 0.7 })); ground.rotation.x = -Math.PI / 2; ground.position.set(0, 0, 13); ground.receiveShadow = true; root.add(ground);
   const sun = new DirectionalLight('#fff1d6', 3.7); sun.position.set(-17, 22, 1); sun.target.position.set(0, 0, 4); sun.castShadow = true; sun.shadow.mapSize.set(3072, 1883); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.035; sun.shadow.radius = 1.6;
   Object.assign(sun.shadow.camera, { left: -31, right: 31, top: 19, bottom: -19, near: 2, far: 60 }); s.scene.add(sun, sun.target, new HemisphereLight('#dfeaff', '#f4c64a', 0.55));
-  s.renderer.shadowMap.autoUpdate = false;
+  s.renderer.shadowMap.autoUpdate = false; if (pic) sun.castShadow = s.renderer.shadowMap.enabled = false; // the pictures carry their own shadows
 
   const drive = {}; LATE.forEach(([i, t]) => { drive[i] = route(i, t); }); cabs.forEach((i) => { drive[i] ??= route(i, 0); });
   const pose = FLEET.map((_, i) => ({ d: 0, v: 0, to: 0 }));
   const set = (i) => { const d = pose[i].d; truck(i, drive[i] ? drive[i](d) : [X(i), REAR + KING, 0, 0]); lights[i].material = d > 0.05 ? go : stop; const k = cabs.indexOf(i); s.renderer.shadowMap.needsUpdate = true; return k; };
 
+  if (pic) { FLEET.forEach((_, i) => set(i)); pic.still([bays, tops, shut, units, sky].flat()); pic.trucks(tractors, cabs); pic.trucks(trailers, FLEET.map((_, i) => i)); roofs.forEach(pic.roof); cabs.forEach(pic.cab); }
+
   // camera
   let W = 1, H = 1, phone = false, mx = 0, my = 0, cx = 0, cy = 0, roll = 0, rollTo = 0; const eye = new Vector3(), look = new Vector3();
   s.onResize((w, h) => { W = w; H = h; phone = w < 760; });
   const camera = () => {
-    const width = phone ? 38.6 : 40.6 * Math.max(1, W / 1440) ** 0.55, el = degToRad((phone ? 58 : 55) + cy * 3 - roll * 11), a = cx * 0.055, mpp = width / W, dist = H * mpp / 2 / Math.tan(degToRad(s.camera.fov / 2));
-    look.set(0, 3, phone ? 6.5 : W < 1241 ? 6.2 : 6.85); eye.set(Math.sin(a) * Math.cos(el), Math.sin(el), Math.cos(a) * Math.cos(el)).multiplyScalar(dist).add(look);
+    const width = phone ? 38.6 : Math.min(47.6, 40.6 * Math.max(1, W / 1440)), el = degToRad((phone ? 58 : 55) + cy * 3 - roll * 11), a = cx * 0.055, mpp = width / W, dist = H * mpp / 2 / Math.tan(degToRad(s.camera.fov / 2));
+    look.set(0, 3, phone ? 6.5 : W < 1241 ? 6.2 : ((H / 2 - 80) * mpp - 1.49) / 0.819); /* on wide screens the menu always lies on the white roof */ eye.set(Math.sin(a) * Math.cos(el), Math.sin(el), Math.cos(a) * Math.cos(el)).multiplyScalar(dist).add(look);
     s.camera.position.copy(eye); s.camera.near = dist * 0.5; s.camera.far = dist * 1.8; s.camera.lookAt(look); s.camera.updateProjectionMatrix();
   };
   const t0 = { t: reduced ? 9 : 0 }, D = 17; let intro = !reduced;
@@ -131,7 +134,7 @@ export default async function yard() {
   canvas.addEventListener('pointermove', (e) => { const i = pick(e); canvas.style.cursor = i >= 0 && drive[i] ? 'pointer' : ''; });
   canvas.addEventListener('click', (e) => { const i = pick(e); if (i < 0 || !drive[i] || intro) return; pose.forEach((p, k) => { p.to = k == i && !p.to ? 3.6 : 0; }); if (reduced) { pose.forEach((p, k) => { p.d = p.to; set(k); }); } if (tip) tip.textContent = pose[i].to ? `Door ${i + 1} is open.` : `Door ${i + 1} is loading.`; s.invalidate(); });
   // Hand the pictures to the GPU one at a time, so the page keeps scrolling while the yard loads.
-  const maps = []; root.traverse((o) => { if (o.material?.map) maps.push(o.material.map); });
+  const maps = pic ? [...pic.maps] : []; root.traverse((o) => { if (o.material?.map) maps.push(o.material.map); });
   for (const t of maps) { s.renderer.initTexture(t); await new Promise((r) => setTimeout(r)); }
   await s.start(); let tris = 0; root.traverse((o) => { if (o.isMesh) tris += (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3 * (o.count ?? 1); }); canvas.dataset.tris = tris;
 }

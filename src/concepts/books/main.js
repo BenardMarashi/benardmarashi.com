@@ -17,6 +17,7 @@ const counter = (v, push = true) => { view = v ? 'aside' : 'shelf'; shop.classLi
 const route = () => { if (quiet || !S) return; const [id, r] = location.hash.slice(1).split('/'); if (id == 'aside') return counter(true, false); if (view == 'aside') counter(false, false); const b = BOOKS.find((q) => q.id == id); if (S.reading && (r != 'read' || S.reading.id != id)) { view = 'shelf'; S.close(); }
   const go = () => { if (location.hash.slice(1).split('/')[0] != id) return; if (S.reading) { if (S.reading.id != id) setTimeout(go, 80); return; } routing = true; S.show(id); routing = false; if (r == 'read' && S.current?.id == id) read(S.current, false); }; if (b) go(); };
 addEventListener('popstate', route);
+for (const e of ['pointerenter', 'focus']) { $('open').addEventListener(e, () => S?.warm()); $('tray').addEventListener(e, () => S?.counting()); }
 
 const act = (id, f) => $(id).addEventListener('click', () => { moved = true; f(); });
 act('prev', () => S?.step(-1)); act('next', () => S?.step(1)); act('open', () => read()); act('keep', () => S?.current && S.keep(S.current)); act('pp', () => S.page(-1)); act('pn', () => S.page(1)); act('shut', () => S.close()); act('tray', () => { if (S?.reading) S.close(); counter(view != 'aside'); }); act('up', () => counter(false));

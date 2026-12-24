@@ -7,7 +7,7 @@ const TILT = .2, CT = Math.cos(TILT), ST = Math.sin(TILT);
 export const MAX = .7;
 const STEPS = 14, Z = .55; // turned pictures each way, and the height at which two neighbours are lined up (the chewing surfaces)
 export const STEP = MAX / STEPS;
-const V = '?v=1';
+const V = '?v=2';
 
 /** Model point to units on the picture plane, x right and y up from the middle. */
 export function project([x, y, z], turn) {

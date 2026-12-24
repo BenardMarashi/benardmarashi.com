@@ -4,6 +4,7 @@ import gsap from 'gsap';
 import { createStage, reduced } from '../stage3d.js';
 import { finishes, studio } from './metal.js';
 import * as P from './parts.js';
+import { DIST, makePhoto } from './photo.js';
 
 const { clamp, lerp, degToRad } = MathUtils;
 const ease = (x) => x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2;
@@ -51,19 +52,24 @@ export default async function hero() {
     q.rotation.x = -Math.PI / 2; q.position.set(0, FLOOR * 100 + 0.4, z); q.scale.set(r * 3.1, len * 1.25 + 70, 1); q.userData.z = z; asm.add(q); return q;
   });
 
+  // at rest a photograph; the shaft gear comes home to the same tooth every time (four turns, one of the carrier)
+  const CYCLE = Math.PI * 8, photo = makePhoto({ scene: s.scene, renderer: s.renderer, invalidate: () => s.invalidate(), dense: Math.min(innerWidth, 1440) * devicePixelRatio > 1100 }); let land = null, view = 'w', at = [0, 0, 100], idle = 0;
+
   // numbers
   const NS = 'http://www.w3.org/2000/svg', el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); p.append(e); return e; };
   const tags = SPEC.map((_, i) => { const red = RED.includes(i), c = red ? '#d4351c' : '#15302a', G = el('g', {}, svg);
     const line = el('path', { stroke: c, 'stroke-width': 1.4 }, G), dot = el('circle', { r: 3, fill: c }, G), b = el('g', {}, G), k = el('g', {}, b);
     el('circle', { r: 15, fill: red ? c : '#bccbc0', stroke: c, 'stroke-width': 1.6 }, k); el('text', { y: 5.3, fill: red ? '#fff' : c }, k).textContent = i + 1; return { G, line, dot, b, k }; });
 
-  const st = { t: reduced ? 1 : 0, open: 1, spin: 0, speed: 0, yaw: 0, tilt: 0, vy: 0, scroll: 0, intro: !reduced, drag: false, side: 0, free: 0 };
+  const st = { t: reduced ? 1 : 0, open: 1, spin: reduced ? 0 : -9, speed: 0, yaw: 0, tilt: 0, vy: 0, scroll: 0, intro: !reduced, drag: false, side: 0, free: 0 };
   const lift = SPEC.map(() => 0); let hot = -1, W = 1, H = 1, wide = true, fit = 1, mid = [0, 0], tight = 1.7, rest = [0, 0], az = 40, elev = 35.5, dirty = true;
   const slot = box.querySelector('.gap'), seat = () => box.style.setProperty('--c', slot.offsetTop + 'px'); seat(); new ResizeObserver(seat).observe(box);
   const v = new Vector3(), tgt = new Vector3();
 
   s.onResize((w, h) => {
     W = w; H = h; wide = w > 1180; svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    view = wide ? 'w' : w < 700 ? 't' : 'm';
+    s.scene.environmentRotation.set(view === 't' ? .12 : 0, view === 't' ? .42 : 0, 0); s.scene.environmentIntensity = view === 't' ? 1.12 : 1; // phones look from further round: the softboxes follow
     if (wide) { const k = Math.min(1, w / 1440); az = 40; elev = 35.5; fit = 0.9 * k; mid = [w / 2 - 24 * k, 452 - (1 - k) * 60]; tight = 1.36; rest = [w / 2 + 274 * k, 268]; }
     else { const tall = w < 700; az = tall ? 70 : 47; elev = tall ? 40 : 36; const a = degToRad(az), e = degToRad(elev), L = 1640; fit = Math.min(w * 0.97 / (L * Math.cos(a) + 215), h * 0.97 / (L * Math.sin(a) * Math.sin(e) + 235)); mid = [w / 2, h / 2]; tight = Math.min(w / 400, h / 380) * 0.92 / fit; rest = [w / 2, h / 2]; }
   });
@@ -83,7 +89,7 @@ export default async function hero() {
     asm.rotation.y = AXIS + degToRad(40 - az) * -1 + st.yaw;
     const sd = wide ? st.side : 0, k = fit * lerp(tight * lerp(1, 0.86, sd), 1, z0), cz = lerp(58, MID, z0), cx = lerp(lerp(rest[0], W / 2 - 440 * Math.min(1, W / 1440), sd), mid[0], z0), cy = lerp(lerp(rest[1], 632, sd), mid[1], z0), e = degToRad(elev) + st.tilt;
     asm.updateMatrixWorld(true); tgt.set(0, 0, cz).applyMatrix4(asm.matrixWorld);
-    const dist = H / (k * 100) / 2 / Math.tan(degToRad(s.camera.fov / 2));
+    const dist = DIST; s.camera.fov = 2 * Math.atan(H / (k * 100) / 2 / dist) * 180 / Math.PI; at = [cx, cy, k * 100];   // the lens of the photograph at every size
     s.camera.position.set(tgt.x, tgt.y + Math.sin(e) * dist, tgt.z + Math.cos(e) * dist); s.camera.near = dist * 0.5; s.camera.far = dist * 2.2; s.camera.lookAt(tgt);
     s.camera.setViewOffset(W, H, W / 2 - cx, H / 2 - cy, W, H); s.camera.updateMatrixWorld();
     // key light keeps its shadow map wrapped around whatever length the assembly has now
@@ -103,14 +109,21 @@ export default async function hero() {
     aim = st.free ? 1 : st.open * (1 - ease(clamp((st.scroll - 0.06) / 0.36, 0, 1)));
     const say = aim > 0.5 ? 'Put it together' : 'Take it apart'; if (btn.textContent != say) btn.textContent = say;
     if (!st.intro) { const to = st.open; st.side = st.t > 0.98 ? to : st.side + (to - st.side) * Math.min(1, dt * 5); const d = aim - st.t; st.t = Math.abs(d) < 0.0004 ? aim : st.t + clamp(d * 4.5, -1.25, 1.25) * dt; }
-    if (!reduced) { const w = st.t < 0.06 && !st.open ? 5.5 : 0.55; st.speed += (w - st.speed) * Math.min(1, dt * 1.6); st.spin += st.speed * dt; } else st.t = st.open;
-    if (!st.drag) { st.yaw += st.vy * dt; st.vy *= Math.exp(-dt * 2.4); const back = st.t > 0.1 ? 2.2 : 0; st.yaw *= Math.exp(-dt * back); st.tilt *= Math.exp(-dt * back); }
-    lift.forEach((l, i) => { lift[i] += ((i == hot ? 1 : 0) - l) * (reduced ? 1 : Math.min(1, dt * 9)); });
-    place(); return !reduced;
+    if (reduced) st.t = st.open;
+    else if (aim > 0.9) { // apart: the gears run out and stop
+      land ??= Math.ceil((st.spin + 4) / CYCLE) * CYCLE; const left = land - st.spin, w = clamp(left * 1.9, 0.25, 13); st.speed += (w - st.speed) * Math.min(1, dt * 7); st.spin = Math.min(land, st.spin + st.speed * dt); if (st.spin === land) st.speed = 0;
+    } else { land = null; const w = st.t < 0.06 && !st.open ? 5.5 : 0.55; st.speed += (w - st.speed) * Math.min(1, dt * 1.6); st.spin += st.speed * dt; }
+    if (!st.drag) { st.yaw += st.vy * dt; st.vy *= Math.exp(-dt * 2.4); idle += dt; const back = st.t > 0.1 ? 2.2 : idle > 1.4 ? 1.8 * Math.min(1, idle - 1.4) : 0, home = st.t > 0.1 ? 0 : Math.round(st.yaw / Math.PI / 2) * Math.PI * 2; // left alone, it turns back
+      st.yaw = home + (st.yaw - home) * Math.exp(-dt * back); st.tilt *= Math.exp(-dt * back); if (back && Math.abs(st.yaw - home) + Math.abs(st.tilt) < 0.0012) { st.yaw = st.tilt = st.vy = 0; } } else idle = 0;
+    lift.forEach((l, i) => { const to = i == hot ? 1 : 0; lift[i] = reduced || Math.abs(to - l) < 0.002 ? to : l + (to - l) * Math.min(1, dt * 9); });
+    const still = !st.drag && !st.yaw && !st.tilt && hot < 0 && lift.every((l) => !l), open = st.t === 1 && (reduced || st.spin === land), n = still && !st.intro ? (open ? 'open-' + view : st.t === 0 ? 'closed-' + view : '') : '';
+    place(); const fading = photo.step(dt, n, ...at, W, H, reduced), solid = open && photo.op === 1; asm.visible = floor.visible = !solid;
+    return fading || (!reduced && !(open && still && aim === 1 && (solid || !n)));
   });
 
   const kick = () => s.invalidate();
-  addEventListener('scroll', () => { if (reduced) return; const r = canvas.getBoundingClientRect(); st.scroll = clamp((44 - r.top) / r.height, 0, 1); if (st.free && Math.abs(scrollY - st.free) > 90) st.free = 0; if (st.intro && st.scroll > 0.04) { gsap.killTweensOf(st); st.intro = false; } kick(); }, { passive: true });
+  addEventListener('scroll', () => { if (reduced) return; photo.load('closed-' + view); const r = canvas.getBoundingClientRect(); st.scroll = clamp((44 - r.top) / r.height, 0, 1); if (st.free && Math.abs(scrollY - st.free) > 90) st.free = 0; if (st.intro && st.scroll > 0.04) { gsap.killTweensOf(st); st.intro = false; } kick(); }, { passive: true });
+  for (const n of ['pointerenter', 'focus']) btn.addEventListener(n, () => photo.load('closed-' + view));
   btn.addEventListener('click', () => { st.open = aim > 0.5 ? 0 : 1; st.free = st.open && Math.max(scrollY, 1); st.intro = false; gsap.killTweensOf(st); kick(); });
   let px = 0, py = 0;
   canvas.addEventListener('pointerdown', (e) => { st.drag = true; px = e.clientX; py = e.clientY; st.vy = 0; canvas.setPointerCapture(e.pointerId); });
@@ -120,7 +133,7 @@ export default async function hero() {
     r.addEventListener('pointerenter', on); r.addEventListener('pointerleave', off); });
 
   let tris = 0; asm.traverse((o) => { if (o.isMesh) tris += (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3 * (o.count ?? 1); }); canvas.dataset.tris = tris;
-  await s.start();
+  await s.start(); photo.load('open-' + view);
   if (!reduced) {
     gsap.fromTo(canvas, { opacity: 0 }, { opacity: 1, duration: 0.45 });
     st.speed = 5; gsap.to(st, { t: 1, duration: 2.3, delay: 0.35, ease: 'none', onComplete: () => { st.intro = false; } });

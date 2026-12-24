@@ -8,6 +8,7 @@ import { day, tints } from './sky.js';
 import { items, links, nodes, ovenPlan, rooms, stock, views } from './data.js';
 import * as draw from './textures.js';
 import { makePhotos } from './photo.js';
+import { MAX, STEP } from './turn.js';
 
 const V = (x, y, z) => new Vector3(x, z, -y), lerp = MathUtils.lerp, clamp = MathUtils.clamp, damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 const phone = () => innerWidth <= 760;
@@ -130,6 +131,7 @@ export async function createBakery(canvas, S, on) {
     const g = (n, r, gr, b, v) => glow[n]?.color.setRGB(r * v, gr * v, b * v); g('lampsA', 1.9, 1.75, 1.5, .18 + S.lights); g('lampsB', 1.9, 1.8, 1.6, .18 + S.lights); g('caseLight', 1.8, 1.7, 1.5, .2 + S.lights); g('ovenLamp', 2.4, 1.3, .5, .05 + S.ovens); g('lampStreet', 2, 1.6, 1.1, .3 + S.sign * (1 - d)); if (glow.neon) glow.neon.color.setRGB(lerp(.28, 2.3, S.sign), lerp(.12, .42, S.sign), lerp(.12, .16, S.sign));
     ovenLit.copy(lift(z.oven, .9)); const om = (ovenLit.r + ovenLit.g + ovenLit.b) / 3; ovenLit.lerp(off.setRGB(om * 1.12, om, om * .82), .7); // the glow is orange, the crust should still read brown
     for (const lv in food.sets) for (const it of items) { food.sets[lv][it.id].material.userData.lit.value.copy(lift(z[zoneOf[it.id]])); food.sets[lv]['oven_' + it.id].material.userData.lit.value.copy(ovenLit); }
+    for (const k in mats) if (k.startsWith('hot')) mats[k].color.set('#3d3833').lerp(off.set('#c08a5a'), S.ovens); // cold stone is grey
     dark.material.opacity = 1 - S.ovens; dark.visible = S.ovens < .99 && !!parts.roomBack; board.color.copy(lift(z.wall, 1.15)); boxLit.copy(lift(z.box)); heroLit.copy(lift(z.box, 1.05)); if (photo.solo) heroLit.multiply(warm); mixDirty = true; st.invalidate();
   }
   const lift = (c, k = 1) => off.copy(c).multiplyScalar(k / Math.PI), boxLit = new Color(), heroLit = new Color(), ovenLit = new Color(); let mixDirty = true;
@@ -179,7 +181,7 @@ export async function createBakery(canvas, S, on) {
     const tl = flight = gsap.timeline({ onUpdate: st.invalidate, onComplete() { mode.busy = false; show(); on.move?.(false); st.invalidate(); } }), D = instant ? 0 : 1;
     if (view === 'walk') {
       if (from.k > .98 && !instant) tl.add(walkTo(at, from.at), 0); else { setEye(at); tl.to(mode, { k: 1, duration: 1.8 * D, ease: 'power2.inOut', onUpdate: show }, 0); }
-    } else { fit(); const h = home[view]; const az = ((orb.az + drag.yaw + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; orb.az = az; orb.pitch = clamp(orb.pitch + drag.pit, .2, 1.57); drag.yaw = drag.pit = drag.y = drag.p = 0; tl.to(mode, { k: 0, duration: (from.k ? 1.6 : 0) * D, ease: 'power2.inOut', onUpdate: show }, 0).to(orb, { ...h, duration: 1.5 * D, ease: 'power2.inOut' }, 0); }
+    } else { fit(); const h = home[view]; const az = ((orb.az + drag.yaw + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; orb.az = az; orb.pitch = clamp(orb.pitch + drag.pit, .2, 1.57); drag.yaw = drag.pit = drag.y = drag.p = wantY = 0; tl.to(mode, { k: 0, duration: (from.k ? 1.6 : 0) * D, ease: 'power2.inOut', onUpdate: show }, 0).to(orb, { ...h, duration: 1.5 * D, ease: 'power2.inOut' }, 0); }
     tl.to(plan.material, { opacity: view === 'plan' ? .0 : 0, duration: .3 * D }, 0); tl.to(panel, { k: view === 'walk' && at === 'case' ? 1 : 0, duration: 1.1 * D, ease: 'power2.inOut' }, 0); if (instant) { tl.progress(1); pose(); }
   }
   // ------------------------------------------------ the box
@@ -188,7 +190,7 @@ export async function createBakery(canvas, S, on) {
   const photo = makePhotos({ scene, renderer, invalidate: st.invalidate, V, views, small, keep: [box.group] });
   function pictured() { // the picture for exactly this moment, if there is one
     if (!built || mode.busy || Math.abs(S.t - 7.3333) > .045 || S.awning > .01 || S.mixer > .01 || S.door > .01 || S.sign < .99 || S.steam > .01 || S.od0 + S.od1 + S.od2 > .01) return '';
-    if (mode.view === 'overview') { tilt = photo.has('overview') ? 0 : 1; const e = .0035; return mode.k === 0 && Math.abs(drag.yaw) < e && Math.abs(drag.pit) < e && Math.abs(orb.az + .5) < e && Math.abs(orb.pitch - .78) < e ? 'overview' : ''; }
+    if (mode.view === 'overview') { tilt = photo.has('overview') ? 0 : 1; const e = .0035, [a, b] = photo.turn.range, y = drag.yaw; return mode.k === 0 && y > a - e && y < b + e && Math.abs(orb.az + .5) < e && Math.abs(orb.pitch - .78) < e ? 'overview' : ''; }
     return mode.view === 'walk' && mode.k > .999 && !(mode.at === 'ovens' && batch.on && batch.p < 1) ? mode.at : '';
   }
   const warm = new Color(1, .87, .80); let built = false; const gone = () => { const o = []; if (mode.view === 'walk') for (const id in taken) for (const i of taken[id]) o.push([id, slots[id][i]]); return o; };
@@ -196,13 +198,13 @@ export async function createBakery(canvas, S, on) {
   const mv = { bowl: 0, door: 0, steam: 0 };
   st.onFrame((dt, t) => {
     tilt = 1; const pic = pictured(); let moving = mode.busy; const ps = [ptr.x, ptr.y]; ptr.x = damp(ptr.x, ptr.tx, 5, dt); ptr.y = damp(ptr.y, ptr.ty, 5, dt); if (Math.abs(ptr.x - ps[0]) + Math.abs(ptr.y - ps[1]) > .0004) moving = true;
-    if (mode.k < .5) { const a = drag.yaw, b = drag.pit; drag.yaw = damp(drag.yaw, drag.y, 9, dt); drag.pit = damp(drag.pit, drag.p, 9, dt); if (Math.abs(a - drag.yaw) + Math.abs(b - drag.pit) > .0003) moving = true; } else { const a = eye.yaw, b = eye.pit; if (!mode.busy) { eye.yaw = damp(eye.yaw, look2.y, 10, dt); eye.pit = damp(eye.pit, look2.p, 10, dt); } photo.limit(look2, camera.fov, W / H, phone() ? 0 : .13 * panel.k, phone() ? .17 * panel.k : 0, Math.abs(Math.asin(2 * (camera.quaternion.w * camera.quaternion.x - camera.quaternion.y * camera.quaternion.z)))); if (Math.abs(a - eye.yaw) + Math.abs(b - eye.pit) > .0002) moving = true; }
+    if (mode.k < .5) { const a = drag.yaw, b = drag.pit; drag.yaw = damp(drag.yaw, drag.y, 9, dt); if (Math.abs(drag.yaw - drag.y) < .003) drag.yaw = drag.y; drag.pit = damp(drag.pit, drag.p, 9, dt); if (Math.abs(a - drag.yaw) + Math.abs(b - drag.pit) > .0003) moving = true; } else { const a = eye.yaw, b = eye.pit; if (!mode.busy) { eye.yaw = damp(eye.yaw, look2.y, 10, dt); eye.pit = damp(eye.pit, look2.p, 10, dt); } photo.limit(look2, camera.fov, W / H, phone() ? 0 : .13 * panel.k, phone() ? .17 * panel.k : 0, Math.abs(Math.asin(2 * (camera.quaternion.w * camera.quaternion.x - camera.quaternion.y * camera.quaternion.z)))); if (Math.abs(a - eye.yaw) + Math.abs(b - eye.pit) > .0002) moving = true; }
     if (walls(dt)) moving = true;
     if (S.mixer > .01 && !reduced) { mv.bowl += dt * S.mixer; if (parts.mixBowl) { parts.mixBowl.rotation.y = mv.bowl * 1.7; parts.mixHook.rotation.y = -mv.bowl * 7.5; } moving = true; }
     if (parts.awning) { const a = S.awning; parts.awning.scale.set(1, lerp(.14, 1, a), lerp(.09, 1, a)); }
     if (parts.door) parts.door.rotation.y = S.door * 1.45; for (let k = 0; k < 3; k++) if (parts['odoor' + k]) parts['odoor' + k].rotation.x = -(S['od' + k] ?? 0) * 1.35;
     if (S.steam > .01 && !reduced) { mv.steam += dt; steam.forEach((s, i) => { const p = (mv.steam * .34 + s.userData.p) % 1, k = i % 3; s.position.copy(V(3.7 + ((i * 37) % 14) / 9, 7.6 - p * .22, pts.decks[k][3] + .42 + p * .95)); s.scale.setScalar(.18 + p * .62); s.material.opacity = S.steam * .34 * Math.sin(Math.PI * p); }); moving = true; } else for (const s of steam) s.material.opacity = 0;
-    if (box.tick(dt)) moving = true; if (mixDirty) { light.mix(); mixDirty = false; } pose(); if (photo.step(dt, pic, S.lights, S.ovens, gone(), reduced)) moving = true; if (box.over(photo.solo)) relight(); on.frame?.(); return moving;
+    if (box.tick(dt)) moving = true; if (mixDirty) { light.mix(); mixDirty = false; } pose(); if (photo.step(dt, pic, S.lights, S.ovens, gone(), reduced, drag.yaw, orb, W, H)) moving = true; if (box.over(photo.solo)) relight(); on.frame?.(); return moving;
   });
   const look2 = { y: 0, p: 0 };
   // ------------------------------------------------ pointer
@@ -210,13 +212,15 @@ export async function createBakery(canvas, S, on) {
   function pick(e) { if (mode.k < .9 || food.level !== 'near') return null; const r = canvas.getBoundingClientRect(); nd.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); ray.setFromCamera(nd, camera); const list = items.map((i) => food.inst[i.id]); for (const m of list) m.boundingSphere ??= null; const h = ray.intersectObjects([...list, ...box.hits()], false)[0]; if (!h || h.distance > 4.5) return null; return h.object.userData.box ? { box: h.object.userData.box } : { id: h.object.userData.id, slot: h.instanceId, p: h.point }; }
   canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, a: mode.k > .5 ? look2.y : drag.y, b: mode.k > .5 ? look2.p : drag.p, id: e.pointerId, moved: false }; });
   canvas.addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'mouse' && !down) { ptr.tx = e.clientX / innerWidth * 2 - 1; ptr.ty = e.clientY / innerHeight * 2 - 1; const h = pick(e); canvas.style.cursor = h ? 'pointer' : 'grab'; on.hover?.(h); st.invalidate(); }
+    if (e.pointerType === 'mouse' && !down) { if (mode.view === 'overview' && built && !navigator.connection?.saveData) reachTurns(); ptr.tx = e.clientX / innerWidth * 2 - 1; ptr.ty = e.clientY / innerHeight * 2 - 1; const h = pick(e); canvas.style.cursor = h ? 'pointer' : 'grab'; on.hover?.(h); st.invalidate(); }
     if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; if (!down.moved && Math.hypot(dx, dy) > 6) { down.moved = true; try { canvas.setPointerCapture(down.id); } catch { /* synthetic */ } canvas.style.cursor = 'grabbing'; on.hover?.(null); } if (!down.moved) return; const touch = e.pointerType !== 'mouse';
-    if (mode.k > .5) { if (mode.busy) return; look2.y = down.a + dx * .0032; if (!touch) look2.p = clamp(down.b + dy * .0026, -.55, .55); } else if (mode.view === 'overview') { drag.y = down.a - dx * .0052; if (!touch) drag.p = clamp(down.b + dy * .003, -.42, .6); } st.invalidate();
+    if (mode.k > .5) { if (mode.busy) return; look2.y = down.a + dx * .0032; if (!touch) look2.p = clamp(down.b + dy * .0026, -.55, .55); } else if (mode.view === 'overview') { wantY = down.a - dx * .0046; reachTurns(); drag.y = clamp(wantY, ...limits()); } st.invalidate();
   });
-  const settle = () => { if (mode.view !== 'overview' || mode.busy) return; const n = Math.round(drag.y / 6.28319) * 6.28319; if (Math.abs(drag.y - n) < .2 && Math.abs(drag.p) < .16 && Math.abs(orb.az + .5) < .01) { drag.y -= n; drag.yaw -= n; drag.y = drag.p = 0; } }; // let go near where it started and it slides home
+  // the building turns through rendered pictures; they are fetched when a mouse first moves over it, and a drag that began before they came catches up
+  let wantY = 0; const limits = () => ((photo.solo || photo.mesh.visible) && !photo.turn.failed ? photo.turn.range : [-MAX, MAX]), snap = (v) => clamp(Math.round(v / STEP) * STEP, -MAX, MAX), reachTurns = () => photo.turn.reach(() => { if (mode.view === 'overview') drag.y = clamp(down?.moved ? wantY : snap(wantY), ...limits()); st.invalidate(); });
+  const settle = () => { if (mode.view !== 'overview' || mode.busy) return; wantY = snap(wantY); drag.y = clamp(wantY, ...limits()); st.invalidate(); }; // come to rest on a rendered angle
   const lift_ = (e) => { if (!down) return; const m = down.moved; down = null; if (m) settle(); canvas.style.cursor = 'grab'; if (!m && e.type === 'pointerup') { const h = pick(e); if (h) on.pick?.(h); } }; canvas.addEventListener('pointerup', lift_); canvas.addEventListener('pointercancel', lift_); canvas.addEventListener('pointerleave', () => { ptr.tx = ptr.ty = 0; on.hover?.(null); st.invalidate(); });
-  const turn = (d) => { if (mode.k > .5) look2.y -= d * .4; else drag.y -= d * .4; st.invalidate(); };
+  const turn = (d) => { if (mode.k > .5) look2.y -= d * .4; else { wantY = snap(drag.y - d * STEP * 2); reachTurns(); drag.y = clamp(wantY, ...limits()); } st.invalidate(); };
   // ------------------------------------------------ loading, in the order you would build it
   const pv = new Vector3(), project = (x, y, z) => { pv.copy(V(x, y, z)).project(camera); return { x: (pv.x + 1) / 2 * W, y: (1 - pv.y) / 2 * H, ok: pv.z < 1 && pv.z > -1 }; };
   async function build() {

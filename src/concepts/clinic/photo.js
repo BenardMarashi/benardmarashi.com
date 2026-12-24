@@ -1,6 +1,7 @@
-// The clinic at rest is a photo-quality picture; the live model only takes over while someone turns the building.
+// The clinic is a photo-quality picture, at rest and while someone turns it (turn.js). The live model is only for browsers where the pictures fail.
 // Two pictures (every room lit, every room dark) are mixed room by room, so any set of light switches is true. The lift car is a third, small one.
 // Rendered by models-src/photo/clinic.py and clinic_shot.py with the same eye as main.js.
+import { makeTurn } from './turn.js';
 import { BufferAttribute, BufferGeometry, CustomBlending, LinearFilter, LinearMipmapLinearFilter, Mesh, NoColorSpace, OneFactor, OneMinusSrcAlphaFactor, ShaderMaterial, Texture, Vector2, Vector4 } from 'three';
 
 export const DIST = 42, YAW = -.085, PITCH_ = .085, AIM = [9.2, 4.4, -.4];
@@ -45,10 +46,11 @@ export async function makePicture({ scene, renderer, rooms, pitch, small, invali
   });
   const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array([-.5, -.5, 0, .5, -.5, 0, .5, .5, 0, -.5, .5, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
   const mesh = new Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = 999; scene.add(mesh); invalidate();
+  const turn = makeTurn({ scene, renderer, small, rest: u, rooms, pitch, DIST, YAW, PITCH_, AIM, WM, HM }); let mid = [0, 0, 60, 1, 1];
   return {
-    mesh, get opacity() { return u.op.value; }, set opacity(v) { u.op.value = v; mesh.visible = v > .002; },
+    mesh, turn, /** turned by t: the turned pictures lie over the rest picture */ turned(t) { mesh.visible = turn.show(t, 1, ...mid) < 1; }, get opacity() { return u.op.value; }, set opacity(v) { u.op.value = v; mesh.visible = v > .002; },
     /** where the aim point is on screen, in pixels, and how many pixels a metre is */
-    put(x, y, px, W, H) { u.mid.value.set(x / W * 2 - 1, 1 - y / H * 2); u.size.value.set(WM * px / W * 2, HM * px / H * 2); u.soft.value = .7 / px; },
+    put(x, y, px, W, H) { mid = [x, y, px, W, H]; u.mid.value.set(x / W * 2 - 1, 1 - y / H * 2); u.size.value.set(WM * px / W * 2, HM * px / H * 2); u.soft.value = .7 / px; },
     set(v, hot, all, carOn, carY) { u.on.value = v; u.hot.value = hot; u.all.value = all; u.carOn.value = carOn; u.carUp.value = (carY - pitch) * cp / HM; },
   };
 }
