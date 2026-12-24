@@ -6,6 +6,20 @@ import { createHome, prefetch } from './home.js';
 import { makePhotos } from './photo.js';
 
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), D2R = Math.PI / 180;
+// evening: how far the live room is pulled towards the tones of its rendered picture (colour x gain ^ gamma, measured per room)
+const GRADE = {
+  terrace: [[1, 1, 1], [1, 1, 1]], any: [[1.00, .87, .82], [.88, .88, .88]],
+  'three-living': [[1.02, .87, .78], [.86, .86, .86]],
+  'three-kitchen': [[1.08, .94, .83], [.86, .86, .86]],
+  'three-main': [[.90, .74, .62], [.86, .86, .86]],
+  'one-living': [[.98, .84, .83], [.86, .86, .86]],
+  'one-bedroom': [[.95, .77, .66], [.95, .95, .95]],
+  'pent-living': [[1.07, 1.00, 1.05], [.86, .86, .86]],
+  'pent-kitchen': [[1.09, 1.03, 1.05], [.86, .86, .86]],
+  'pent-main': [[.95, .82, .77], [.86, .86, .86]],
+  'pent-dining': [[1.10, 1.00, 1.00], [.86, .86, .86]],
+  'pent-ensuite': [[.90, .80, .74], [.92, .92, .92]],
+}, T3 = new Vector3(), T4 = new Vector3();
 export async function start({ S, bus, go, pick, eye, say }) {
   const canvas = document.querySelector('.ex-c'), st = await createStage(canvas, { fov: 30, near: 1, far: 5200, exposure: 1, environment: 0, shadows: false, toneMapping: NeutralToneMapping });
   const { scene, camera, renderer } = st; scene.environment?.dispose(); scene.environment = null; U.uEve.value = S.eve ? 1 : 0;
@@ -57,7 +71,7 @@ export async function start({ S, bus, go, pick, eye, say }) {
   }
 
   // ------------------------------------------------------------ the home builds itself
-  const grow = { on: false, t: 0, speed: 1, walls: false, furn: false, full: false, lift: 0 }; let eve = S.eve ? 1 : 0, gain = 1, focus = 0, lastProbe = '', ride = null;
+  const grow = { on: false, t: 0, speed: 1, walls: false, furn: false, full: false, lift: 0 }; let eve = S.eve ? 1 : 0, gain = S.state === 'room' ? 1 : 0, focus = 0, lastProbe = '', ride = null;
   async function open(h) {
     const my = ++seq, fast = home && home.home.type === h.type; home?.dispose(); home = null; say('Drawing the plan'); const n = await createHome(h, renderer, small, st.invalidate); if (my !== seq) return n.dispose(); n.camera = camera; home = n; const y = baseY(h.floor); n.group.position.y = n.slab.position.y = y; scene.add(n.slab, n.group);
     TU.uCut.value = h.floor; Object.assign(grow, { on: true, t: 0, speed: fast ? 1.7 : 1, walls: false, furn: false, full: false, wt: 0, ft: 0, lt: 0 }); lastProbe = ''; st.invalidate();
@@ -81,11 +95,12 @@ export async function start({ S, bus, go, pick, eye, say }) {
   function moods(dt) {
     let moving = false; const go1 = (v, t, s) => { if (Math.abs(v - t) < 0.002) return t; moving = true; return reduced ? t : v + clamp(t - v, -dt * s, dt * s); };
     const e = home?.u.uWall.value && !home.ready(S.eve) ? eve : go1(eve, S.eve ? 1 : 0, 0.8); if (e !== eve) { eve = e; U.uEve.value = eve; sky.update(); home?.setEve(eve); if (eve === (S.eve ? 1 : 0)) { lastProbe = ''; if (S.room) probe(); } }
-    focus = go1(focus, S.state === 'home' ? 1 : 0, 0.9); U.uFocus.value = ease(focus); gain = go1(gain, S.state === 'room' ? 1 : 0, 0.8); renderer.toneMappingExposure = 1; if (home) { home.u.uGain.value = (1.2 + 0.1 * eve) * (1 - gain) + (1.15 + 0.25 * eve) * gain; U.uFocusY.value = home.group.position.y; } return moving;
+    focus = go1(focus, S.state === 'home' ? 1 : 0, 0.9); U.uFocus.value = ease(focus); gain = go1(gain, S.state === 'room' ? 1 : 0, 0.8); renderer.toneMappingExposure = 1; const du = ease(gain) * eve; if (du !== U.uDusk.value) { U.uDusk.value = du; if (gain === 1 && eve === 1 && S.room) { lastProbe = ''; probe(); } } if (home && S.room) { const [A, G] = GRADE[`${home.home.type}-${S.room}`] || GRADE[S.room] || GRADE.any, q = !du || reduced ? 1 : Math.min(1, dt * 3), a = home.u.uGradeA.value, g = home.u.uGradeG.value; T3.set(...A); if (T3.distanceTo(a) > 0.004) { a.lerp(T3, q); g.lerp(T4.set(...G), q); moving = true; } }
+    if (home) { home.u.uGain.value = (1.2 + 0.1 * eve) * (1 - gain) + (1.15 + 0.25 * eve) * gain; U.uFocusY.value = home.group.position.y; } return moving;
   }
   // next floor of the same plan: the whole home rides up or down with you
   function rideTo(h) { const y0 = home.group.position.y, y1 = baseY(h.floor), my = ++seq, hv = S.state === 'room' ? null : homeView(h); home.home = h; home.dress(h); ride = { t: 0, y0, y1, f0: TU.uCut.value, f1: h.floor, time: reduced ? 0.001 : clamp(0.9 + Math.abs(y1 - y0) / 40, 0.9, 1.6), my }; if (fly) { settle(fly.k, fly.o); fly = null; } st.invalidate(); }
-  function riding(dt) { if (!ride) return false; const y = home.group.position.y; ride.t = Math.min(1, ride.t + dt / ride.time); const e = ease(ride.t), n = ride.y0 + (ride.y1 - ride.y0) * e; home.group.position.y = home.slab.position.y = n; TU.uCut.value = ride.f0 + (ride.f1 - ride.f0) * e; if (mode === 'orbit') orbit.t.y += n - y; else look.p.y += n - y; if (home.u.uProbeOn.value) for (const k of ['uBox0', 'uBox1', 'uProbeAt']) home.u[k].value.y += n - y; if (ride.t >= 1) { ride = null; TU.uCut.value = S.floor; if (S.room) { lastProbe = ''; probe(); } } return true; }
+  function riding(dt) { if (!ride) return false; const y = home.group.position.y; ride.t = Math.min(1, ride.t + dt / ride.time); const e = ease(ride.t), n = ride.y0 + (ride.y1 - ride.y0) * e; home.group.position.y = home.slab.position.y = n; TU.uCut.value = S.state === 'room' && e < 1 ? Math.min(ride.f0, ride.f1) : ride.f0 + (ride.f1 - ride.f0) * e; if (mode === 'orbit') orbit.t.y += n - y; else look.p.y += n - y; if (home.u.uProbeOn.value) for (const k of ['uBox0', 'uBox1', 'uProbeAt']) home.u[k].value.y += n - y; if (ride.t >= 1) { ride = null; TU.uCut.value = S.floor; if (S.room) { lastProbe = ''; probe(); } } return true; }
 
   // ------------------------------------------------------------ following the address
   const walk = (a, b) => { const P = home.plan.paths, k = P[`${a}>${b}`] || P[`${b}>${a}`]; if (!k) return []; const l = P[`${a}>${b}`] ? k : [...k].reverse(); return l.map(([x, y]) => home.world(x, y, 1.5)); };

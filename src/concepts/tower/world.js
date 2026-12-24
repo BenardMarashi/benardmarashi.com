@@ -9,21 +9,27 @@ export const SUN = new Vector3(0.62, 0.5, 0.7).normalize();
 const lin = (h) => new Color(h);
 export const U = {
   uEve: { value: 0 }, uSky: { value: null }, uSun: { value: SUN }, uSunC: { value: new Color(2.5, 1.9, 1.28) }, uHeight: { value: null }, uGround: { value: null },
+  uDusk: { value: 0 }, // 1 inside a room in the evening: the sky and the city take the light of the rendered rooms
   uHaze: { value: 1 }, uFocus: { value: 0 }, uFocusY: { value: 0 },
 };
 const COMMON = /* glsl */ `
-uniform float uEve, uHaze, uFocus, uFocusY; uniform samplerCube uSky; uniform vec3 uSun, uSunC; uniform sampler2D uHeight;
-vec3 sky(vec3 d, float l) { return textureLod(uSky, d, l).rgb; }
+uniform float uEve, uDusk, uHaze, uFocus, uFocusY; uniform samplerCube uSky; uniform vec3 uSun, uSunC; uniform sampler2D uHeight;
+vec3 sky(vec3 d, float l) {
+  vec3 c = textureLod(uSky, d, l).rgb; if (uDusk <= 0.) return c;
+  float y = max(d.y, 0.), t = max(dot(normalize(vec3(d.x, .001, d.z)), vec3(-.933, 0., .36)), 0.), k = dot(c, vec3(.33)) / max(dot(textureLod(uSky, d, 5.5).rgb, vec3(.33)), .01);
+  vec3 e = mix(mix(vec3(.38,.30,.345), vec3(.33,.385,.56), smoothstep(0., .13, y)), vec3(.47,.53,.70), smoothstep(.1, .5, y)); e += vec3(.42,.37,.27) * pow(t, 1.6) * exp(-y * 1.6);
+  return mix(c, e * mix(1., clamp(k, .6, 1.5), .3), uDusk);
+}
 float h11(float p) { p = fract(p * .1031); p *= p + 33.33; return fract(p * (p + p)); }
 float h12(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 vec3 haze(vec3 c, vec3 w) {
   vec3 v = w - cameraPosition; float d = length(v); v /= d; float hm = .5 * (w.y + cameraPosition.y);
-  float f = 1. - exp(-d * .00036 * mix(1., .72, uEve) * uHaze * mix(1.25, .7, clamp(hm / 160., 0., 1.)));
+  float f = 1. - exp(-d * .00036 * mix(1., .72, uEve) * uHaze * mix(1.25, .7, clamp(hm / 160., 0., 1.)) * (1. + .9 * uDusk));
   vec3 a = sky(normalize(vec3(v.x, .035 + max(v.y, 0.) * .5, v.z)), 3.5); c = mix(c, a, f);
   // while a home is open the city steps back behind a veil of its own air
   return mix(c, a * .96 + .02, uFocus * smoothstep(0., 26., uFocusY - w.y) * .62);
 }
-vec3 ambient(vec3 n) { vec3 up = mix(vec3(.19, .28, .45), vec3(.10, .11, .24), uEve), dn = mix(vec3(.17, .15, .13), vec3(.05, .04, .055), uEve), side = sky(normalize(vec3(n.x, .3, n.z)), 5.5)*.42; return mix(mix(dn, side, clamp(n.y + 1., 0., 1.)), up, clamp(n.y, 0., 1.)); }
+vec3 ambient(vec3 n) { vec3 up = mix(vec3(.19, .28, .45), mix(vec3(.10, .11, .24), vec3(.17, .175, .24), uDusk), uEve), dn = mix(vec3(.17, .15, .13), vec3(.05, .04, .055), uEve), side = sky(normalize(vec3(n.x, .3, n.z)), 5.5)*.42; return mix(mix(dn, side, clamp(n.y + 1., 0., 1.)), up, clamp(n.y, 0., 1.)); }
 vec2 column(vec2 p) { return texture2D(uHeight, p / 2000. + .5).rg; }
 float sunlit(vec3 w, vec3 n) { vec2 q = column(w.xz + n.xz * 3.); return smoothstep(-1.5, 2.5, w.y - q.x) * (1. - uEve); }
 float open_(vec3 w, vec3 n) { return mix(.36, 1., exp(-max(0., column(w.xz + n.xz * 5.).g - w.y) / 26.)); }
@@ -158,7 +164,7 @@ export function makeCity(small) {
           float h = h12(i*vec2(1.,1.)+k.y*7.31), h2 = h12(floor(g*vec2(.5,1.))+k.y*3.7+5.); float on = mix(step(.64,h2)*(.3+.8*h), .3, far); gl = m;
           vec3 r = reflect(v,N), wc = mix(vec3(.05,.065,.08), a*.35, gb)*(.6+.8*h); float fr = .08+.92*pow(1.-abs(dot(v,N)),4.); r.y = abs(r.y); wc = mix(wc*ambient(N)*2., sky(r, 2.5)*mix(.75,1.,gb), clamp(fr+gb*.42+.1,0.,.95)); e = uEve*m*on*mix(vec3(1.,.55,.22), vec3(1.,.78,.5), h)*(gb > .5 ? .42 : .95)*mix(1.,.6,far); 
           vec3 c = a*(1.-.10*step(f.y,.08)*(1.-far))*(ambient(N)*open_(w,N) + uSunC*max(dot(N,uSun),0.)*sunlit(w,N)); c = mix(c, wc*mix(open_(w,N),1.,.5) + uSunC*max(dot(N,uSun),0.)*sunlit(w,N)*.05, m) + e; gl_FragColor = vec4(haze(c,w),1.); }
-        else { vec3 c = a*(ambient(N)*open_(w,N) + uSunC*max(dot(N,uSun),0.)*sunlit(w,N)); if(kd > 3.5) c += a*uEve*.42; gl_FragColor = vec4(haze(c,w),1.); }
+        else { vec3 c = a*(ambient(N)*open_(w,N) + uSunC*max(dot(N,uSun),0.)*sunlit(w,N)); if(kd > 3.5) c = mix(c + a*uEve*.42, mix(vec3(dot(c,vec3(.33))), c, .45), uDusk); gl_FragColor = vec4(haze(c,w),1.); }
         ${OUT} }`,
   }));
   city.frustumCulled = ground.frustumCulled = false;

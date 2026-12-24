@@ -34,6 +34,7 @@ year($('#Y'), $('.jobs'));
 if (!still) {
   const tl = gsap.timeline({ scrollTrigger: { trigger: '#Y', start: narrow.matches ? 'top 75%' : 'top 45%' } });
   tl.fromTo('#Y .wipe', { scaleX: .02, transformOrigin: '0 0' }, { scaleX: 1, duration: 1.7, ease: 'power1.inOut' });
+  tl.fromTo('#Y .marks', { opacity: 0 }, { opacity: 1, duration: .5 }, 1);
   $$('#Y .pin').forEach((p, i) => tl.fromTo(p, { scale: 0, svgOrigin: `${(narrow.matches ? 32.5 : 120) * ([2, 3.6, 6.5, 8, 9.6][i] + .5)} ${narrow.matches ? 352 : 722}` }, { scale: 1, duration: .45, ease: 'back.out(1.6)' }, .3 + i * .27));
 }
 

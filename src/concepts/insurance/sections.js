@@ -1,6 +1,6 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { reduced } from '../stage3d.js';
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 import { drawStreet } from './street.js';
 gsap.registerPlugin(ScrollTrigger);
 const $ = (q) => document.querySelector(q), $$ = (q) => [...document.querySelectorAll(q)];

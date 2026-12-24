@@ -1,5 +1,5 @@
 import gsap from 'gsap';
-import { HOME, aim, frame, land, rest, spots, wide } from './pose.js';
+import { HOME, STEP, aim, frame, land, rest, spots, wide } from './pose.js';
 import { createPhoto } from './photo.js';
 import { createRain } from './rain.js';
 
@@ -8,15 +8,16 @@ const NS = 'http://www.w3.org/2000/svg', reduced = matchMedia('(prefers-reduced-
 const seats = [[0.856, 0.155], [0.856, 0.31], [0.856, 0.465], [0.362, 0.866], [0.856, 0.805]];
 // the closer exposures: left, top, right, bottom on the main picture
 const CLOSE = [[0.32, 0.02, 0.79, 0.62], [0.37, 0.23, 0.74, 0.7], [0.39, 0.35, 0.74, 0.8], [0.15, 0.4, 0.57, 0.93], [0.48, 0.36, 0.99, 1]];
+// when each leak begins and how long it takes to spread
 const POINTS = [[1.5, 1.5, 1.8, 1.9, 2.2], [0.35, 0.7, 1.05, 1.4, 1.75]];
 
 export async function hero() {
-  const model = document.getElementById('model'), canvas = document.getElementById('house'), leads = document.getElementById('leads'), shot = document.getElementById('photo');
+  const model = document.getElementById('model'), leads = document.getElementById('leads'), shot = document.getElementById('photo');
   const btns = [...document.querySelectorAll('#spots button')];
   const lines = btns.map(() => { const g = document.createElementNS(NS, 'g'); g.innerHTML = '<path/><circle r="6"/>'; leads.append(g); return { g, p: g.firstChild, c: g.lastChild }; });
   gsap.set([...btns, ...lines.map((l) => l.g)], { autoAlpha: 0 });
-  let picked = -1, boxes = [], W = 1, H = 1, house = null, asked = null, dirty = true, raf = 0, seen = true, last = 0, idle = 0;
-  const cam = { ...rest(innerWidth), az: 0 }, drag = { on: false, v: 0 }, live = { on: false, k: 0 };
+  let picked = -1, boxes = [], W = 1, H = 1, raf = 0, seen = true, last = 0, slow = 0, cap = 2;
+  const cam = rest(innerWidth), clamp = gsap.utils.clamp; let drag = null, turn = 0, seenTurn = 0, still = 0; // turn: where the house should stand, in radians from the resting view
   const size = () => {
     W = model.clientWidth; H = shot.clientHeight;
     btns.forEach((b, i) => { b.style.left = wide(innerWidth) ? `${seats[i][0] * 100}%` : ''; b.style.top = wide(innerWidth) ? `${seats[i][1] * 100}%` : ''; });
@@ -26,8 +27,8 @@ export async function hero() {
   };
   let photo;
   try { photo = await createPhoto(shot, { few: innerWidth * Math.min(devicePixelRatio, 3) < 1500 }); } catch (e) { // no WebGL: the same picture as a plain image
-    console.info('still picture', e); const img = Object.assign(new Image(), { src: '/work/insurance-tex-still.webp', alt: canvas.getAttribute('aria-label'), className: 'still' });
-    shot.remove(); canvas.replaceWith(img); leads.remove(); gsap.set(btns, { autoAlpha: 1 }); btns.forEach((b) => { b.disabled = true; });
+    console.info('still picture', e); const img = Object.assign(new Image(), { src: '/work/insurance-tex-still.webp', alt: shot.getAttribute('aria-label'), className: 'still' });
+    document.getElementById('rain').remove(); shot.replaceWith(img); leads.remove(); gsap.set(btns, { autoAlpha: 1 }); btns.forEach((b) => { b.disabled = true; });
     btns.forEach((b, i) => { b.style.left = wide(innerWidth) ? `${seats[i][0] * 100}%` : ''; b.style.top = wide(innerWidth) ? `${seats[i][1] * 100}%` : ''; }); return;
   }
   const rain = createRain(document.getElementById('rain'));
@@ -41,50 +42,29 @@ export async function hero() {
     });
   }
   function tick(now) {
-    raf = 0; const t = now / 1000, dt = Math.min(0.05, t - last || 0.016); last = t;
-    const f = frame(W, H, cam), dpr = Math.min(devicePixelRatio, 2);
-    if (live.k < 1) { photo.draw(f, W, H, dpr, reduced ? 1.3 : t); rain.draw(f, W, H, dpr, reduced ? 3.1 : t, photo.amount); callouts(f); }
-    dirty = false; if (!reduced && live.k < 1) wake();
+    raf = 0; const t = now / 1000, gap = t - last, dt = Math.min(0.05, gap || 0.016); last = t;
+    if (drag && (still += dt) > 0.18) settle();
+    seenTurn = reduced ? turn : seenTurn + (turn - seenTurn) * (1 - Math.exp(-dt * 7)); if (Math.abs(turn - seenTurn) < 0.0005) seenTurn = turn;
+    const moving = seenTurn !== turn || !!drag; if (moving && gap < 0.2) { slow = gap > 0.021 ? slow + 1 : Math.max(0, slow - 0.5); if (slow > 14 && cap > 1) { cap = Math.max(1, cap - 0.25); slow = 0; } } // a weak graphics card turns a slightly softer house
+    const az = HOME.az + (seenTurn * 180) / Math.PI, f = frame(W, H, cam, az), full = Math.min(devicePixelRatio, 2), dpr = moving ? Math.min(full, cap) : full;
+    photo.draw(f, W, H, dpr, reduced ? 1.3 : t, seenTurn); rain.draw(f, W, H, full, reduced ? 3.1 : t, photo.amount, az); callouts(f, az);
+    if (!reduced || moving) wake();
   }
-  function wake() { dirty = true; if (seen && !raf && !document.hidden) raf = requestAnimationFrame(tick); }
+  function wake() { if (seen && !raf && !document.hidden) raf = requestAnimationFrame(tick); }
 
-  // ---- turning: the live model takes over while the house is turned and hands back when it stands still again
-  const pose = (dt, w, h) => {
-    if (!drag.on && live.on) {
-      cam.az = gsap.utils.clamp(-34, 32, cam.az + drag.v * dt); drag.v *= Math.exp(-dt * 4);
-      if (Math.abs(drag.v) < 1) idle += dt; if (idle > 2.2 && !gsap.isTweening(cam)) back();
-    }
-    const az = HOME.az + cam.az; return { az, el: HOME.el, frame: frame(w, h, cam, az) };
-  };
-  const ask = () => asked ??= import('./house.js').then((m) => m.createHouse(canvas, { pose, onDraw: () => { if (live.on) callouts(frame(W, H, cam, HOME.az + cam.az), HOME.az + cam.az); } }))
-    .then((h) => { house = h; h.wake(live.on); if (drag.on) turn(); }).catch((e) => { console.info('live model unavailable', e); });
-  function turn() {
-    if (!house) { ask(); return; }
-    idle = 0; if (live.on) return; live.on = true; house.wake(true); gsap.killTweensOf(live);
-    canvas.style.visibility = 'visible';
-    gsap.to(live, { k: 1, duration: reduced ? 0 : 0.28, ease: 'none', onUpdate: mix, onComplete: mix });
-  }
-  function mix() { canvas.style.opacity = Math.min(1, live.k * 2); model.style.setProperty('--shot', live.k < 0.5 ? 1 : 2 - live.k * 2); if (live.k < 1) wake(); }
-  function back(then) {
-    drag.v = 0; idle = 0;
-    const done = () => { cam.az = 0; wake(); gsap.to(live, { k: 0, duration: reduced ? 0 : 0.45, ease: 'none', onUpdate: mix, onComplete() { mix(); live.on = false; house?.wake(false); canvas.style.visibility = 'hidden'; } }); };
-    if (reduced) done(); else gsap.to(cam, { az: 0, duration: 0.3 + Math.abs(cam.az) * 0.03, ease: 'power2.inOut', onComplete: done });
-  }
-  let px = 0, pt = 0;
-  canvas.addEventListener('pointerdown', (e) => { drag.on = true; px = e.clientX; pt = e.timeStamp; drag.v = 0; gsap.killTweensOf(cam, 'az'); canvas.setPointerCapture(e.pointerId); if (e.pointerType === 'mouse') ask(); });
-  canvas.addEventListener('pointermove', (e) => {
-    if (!drag.on) return; const d = (px - e.clientX) * 0.16; if (!house) { if (Math.abs(e.clientX - px) > 6) { ask(); px = e.clientX; } return; } if (!d) return;
-    turn(); cam.az = gsap.utils.clamp(-34, 32, cam.az + d); drag.v = (d / Math.max(8, e.timeStamp - pt)) * 500; px = e.clientX; pt = e.timeStamp; house.invalidate();
-  });
-  const end = () => { if (!drag.on) return; drag.on = false; idle = 0; if (reduced && live.on) { drag.v = 0; setTimeout(() => { if (!drag.on) back(); }, 2200); } };
-  canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
-  let rested = 0; canvas.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') rested = setTimeout(ask, 700); }); canvas.addEventListener('pointerleave', () => clearTimeout(rested));
+  // ---- turning: photographs from eleven angles, fetched when a mouse first comes over the house or a finger drags it
+  const settle = () => { turn = clamp(...photo.range, Math.round(turn / STEP) * STEP); };
+  const fetchTurns = () => photo.reach(() => { if (drag) turn = clamp(...photo.range, drag.want); wake(); });
+  shot.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !navigator.connection?.saveData) fetchTurns(); }, { once: true });
+  shot.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, d: turn, want: turn }; still = 0; shot.setPointerCapture(e.pointerId); if (e.pointerType === 'mouse') fetchTurns(); });
+  shot.addEventListener('pointermove', (e) => { if (!drag) return; const dx = drag.x - e.clientX; if (Math.abs(dx) > 5) fetchTurns(); drag.want = drag.d + dx * (wide(W) ? 0.0024 : 0.0036); turn = clamp(...photo.range, drag.want); still = 0; wake(); });
+  for (const k of ['pointerup', 'pointercancel']) shot.addEventListener(k, () => { if (!drag) return; drag = null; settle(); wake(); });
 
   // ---- moving in on one leak
   function pick(i) {
     picked = picked === i ? -1 : i; const on = picked;
     btns.forEach((q, j) => { q.setAttribute('aria-pressed', j === on); q.classList.toggle('on', j === on); lines[j].g.classList.toggle('dim', on >= 0 && j !== on); });
-    model.classList.toggle('near', on >= 0); if (live.on) back();
+    model.classList.toggle('near', on >= 0); turn = 0;
     const go = on < 0 ? rest(W) : aim(on, W), st = photo.state; gsap.killTweensOf(st);
     if (reduced) { Object.assign(cam, go); st.near = 0; wake(); if (on >= 0) photo.close(on, CLOSE[on]).then(() => { if (picked === on) { st.near = 1; wake(); } }).catch(() => {}); return; }
     gsap.to(cam, { x: go.x, d: go.d, z: go.z, zoom: go.zoom, duration: 1.15, ease: 'power3.inOut', onUpdate: wake });

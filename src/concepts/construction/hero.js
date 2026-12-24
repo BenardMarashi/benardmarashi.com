@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { createStage, reduced } from '../stage3d.js';
-import { dress, skyEnvironment, groundShadow, clamp, unpack } from './model.js';
+import { dress, skyEnvironment, clamp, unpack } from './model.js';
+import { makePicture, DIST, AZ, EL, STEP } from './photo.js';
 
 const NOW = 8, END = 12.8, WEEKS = 68, H = 4.3;
 const MT = 41, HUBX = 22, HUBZ = -5.2;
@@ -9,7 +10,7 @@ const status = (d) => d < 1 ? 'Not started' : d < 2.2 ? 'Bolting up steel' : d <
 export async function hero(root) {
   const canvas = root.querySelector('canvas'), range = root.querySelector('#build'), week = root.querySelector('#week'), note = root.querySelector('#note');
   const list = root.querySelector('.levels'), wires = root.querySelector('.wires');
-  const S = { value: reduced ? NOW : 0.2 }, rest = { value: reduced ? 1 : 0 };
+  const S = { value: NOW };
   // level labels: real HTML, so they stay sharp and readable
   const rows = [...Array(7).keys()].reverse().map((k) => {
     const li = document.createElement('li'); li.innerHTML = `<b>Level ${k + 1}</b><span></span>`; list.append(li);
@@ -26,13 +27,14 @@ export async function hero(root) {
   }
   words();
 
-  const st = await createStage(canvas, { fov: 15, near: 60, far: 460, exposure: 1.06, environment: .62, toneMapping: THREE.NeutralToneMapping });
+  const st = await createStage(canvas, { fov: 15, near: 60, far: 460, exposure: 1.02, environment: .62, shadows: false, toneMapping: THREE.NeutralToneMapping });
   const { scene, camera, renderer } = st;
   scene.environment = skyEnvironment(renderer);
-  const gltf = await st.load(await unpack('/work/models/construction.gz.glb'));
+  // the building is a picture; only what moves over it is a model: the top of the crane, its load, and the hoist cage
+  const [gltf, picture] = await Promise.all([unpack('/work/models/construction-crane.gz.glb').then((u) => st.load(u)), makePicture({ scene, renderer, small: innerWidth <= 900 })]);
   const n = {}; for (const o of [...gltf.scene.children]) n[o.name] = o;
-  for (const k in n) { const m = n[k].isMesh ? n[k] : n[k].children[0]; dress(m, { glass: k === 'glass', S, rest }); }
-  const world = new THREE.Group(); world.add(n.site, n.glass); scene.add(world);
+  for (const k in n) dress(n[k].isMesh ? n[k] : n[k].children[0], { S: { value: 99 } });
+  const world = new THREE.Group(); scene.add(world);
   // compressed nodes carry their own scale and offset, so each moving part hangs from a clean pivot
   const pivot = (node, x, y, z) => { const g = new THREE.Group(); node.position.x -= x; node.position.y -= y; node.position.z -= z; g.position.set(x, y, z); g.add(node); return g; };
   n.cage = pivot(n.cage, 43.6, 0, 20); world.add(n.cage);
@@ -40,33 +42,30 @@ export async function hero(root) {
   const crane = new THREE.Group(); crane.position.set(HUBX, 0, HUBZ); world.add(crane);
   const jibY = MT + 1.45;
   for (const k of ['craneTop', 'trolley', 'load', 'ropes']) { n[k] = pivot(n[k], k === 'craneTop' ? HUBX : HUBX - 34, k === 'craneTop' ? MT : jibY, HUBZ); n[k].position.x -= HUBX; n[k].position.z = 0; crane.add(n[k]); }
-  const shade = groundShadow(60, 46, .34); shade.position.set(23.500, -8.6, 16); world.add(shade);
 
-  const sun = new THREE.DirectionalLight(0xfff0dc, 3.7); sun.position.set(-22, 88, 74); sun.target.position.set(22, 8, 14);
-  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 3; sun.shadow.bias = -.0006; sun.shadow.normalBias = .06;
-  Object.assign(sun.shadow.camera, { left: -56, right: 56, top: 56, bottom: -44, near: 10, far: 190 });
-  scene.add(sun, sun.target);
+  const sun = new THREE.DirectionalLight(0xffe6c8, 3.5); sun.position.set(-22, 88, 74); sun.target.position.set(22, 8, 14); scene.add(sun, sun.target);
   const fill = new THREE.DirectionalLight(0xbfd8e6, .55); fill.position.set(80, 40, -10); scene.add(fill);
-  renderer.shadowMap.autoUpdate = false;
 
   // camera: a long lens, model placed in the right of the picture on wide screens
-  const aim = new THREE.Vector3(22, 13, 14), view = { az: Math.PI / 4, el: .56, daz: 0, tx: 0, ty: 0, x: 0, y: 0, scroll: 0 };
-  let W = 1, Hh = 1, dist = 200;
+  const aim = new THREE.Vector3(22, 13, 14), view = { daz: 0 };
+  let W = 1, Hh = 1;
   st.onResize((w, h) => {
     W = w; Hh = h; const wide = w > 900;
     const ppm = wide ? Math.min(9.55 * w / 1440, 12.6, h / 88) : Math.min(w / 73, h / 72);
-    dist = h / (2 * Math.tan(camera.fov * Math.PI / 360) * ppm); camera.near = dist - 90; camera.far = dist + 110;
+    // the eye stays where the pictures were taken from; only the lens changes with the window
+    camera.fov = 2 * Math.atan(h / 2 / (ppm * DIST)) * 180 / Math.PI; camera.near = DIST - 90; camera.far = DIST + 110;
     const cx = wide ? w * .5 + Math.min(w, 1700) * .196 : w * .5, cy = h * (wide ? .535 : .6);
-    camera.setViewOffset(w, h, w / 2 - cx, h / 2 - cy, w, h);
+    camera.setViewOffset(w, h, w / 2 - cx, h / 2 - cy, w, h); picture.put(cx, cy, ppm, w, h, renderer.getPixelRatio());
   });
   function look() {
-    const a = view.az + view.daz + view.x * .05, e = view.el + view.y * .03 + view.scroll * .16;
-    camera.position.set(aim.x + Math.sin(a) * Math.cos(e) * dist, aim.y + Math.sin(e) * dist, aim.z + Math.cos(a) * Math.cos(e) * dist);
+    const a = AZ + view.daz;
+    camera.position.set(aim.x + Math.sin(a) * Math.cos(EL) * DIST, aim.y + Math.sin(EL) * DIST, aim.z + Math.cos(a) * Math.cos(EL) * DIST);
     camera.lookAt(aim);
   }
   const v = new THREE.Vector3();
   function labels() {
-    if (W <= 900) return;
+    // turned to the right, the yard comes up behind the words: they step back until the building faces front again
+    const clear = W <= 900 ? '' : clamp(1 - (-view.daz - .07) / .1, 0, 1); list.style.opacity = wires.style.opacity = clear; if (W <= 900) return;
     const box = list.getBoundingClientRect(), host = canvas.getBoundingClientRect(), x1 = box.left - host.left - 8;
     rows.forEach((r) => {
       v.copy(r.p); v.project(camera); const x = (v.x * .5 + .5) * W, y = (.5 - v.y * .5) * Hh, b = r.li.getBoundingClientRect(), y1 = b.top - host.top + 9;
@@ -75,22 +74,26 @@ export async function hero(root) {
     });
   }
   // input
-  let target = null, lastDaz = 0, drag = null;
-  range.addEventListener('input', () => { intro = null; target = +range.value; st.invalidate(); });
-  canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, d: lastDaz }; canvas.setPointerCapture(e.pointerId); });
-  canvas.addEventListener('pointermove', (e) => {
-    if (drag) lastDaz = clamp(drag.d - (e.clientX - drag.x) * .004, -.62, .62);
-    else if (e.pointerType === 'mouse') { view.tx = e.clientX / innerWidth - .5; view.ty = e.clientY / innerHeight - .5; }
-    st.invalidate();
+  let target = null, turn = 0, drag = null, idle = 0;
+  const mouse = (e) => e.pointerType === 'mouse' && !navigator.connection?.saveData;
+  const stages = () => picture.build(target ?? S.value, () => { fresh = true; st.invalidate(); });
+  const turns = () => picture.reach(() => { if (drag) turn = clamp(drag.want, ...picture.range); st.invalidate(); });
+  const settle = () => { turn = Math.round(turn / STEP) * STEP; }; // come to rest on a rendered angle
+  range.addEventListener('input', () => { intro = null; target = +range.value; turn = 0; stages(); st.invalidate(); });
+  for (const k of ['pointerenter', 'pointerdown', 'focus']) range.addEventListener(k, stages);
+  canvas.addEventListener('pointermove', (e) => { if (mouse(e)) turns(); }, { once: true });
+  canvas.addEventListener('pointerdown', (e) => {
+    turns(); if (S.value !== NOW && intro === null) { stages(); target = NOW; } // the building turns as it stands today
+    drag = { x: e.clientX, d: turn, want: turn }; canvas.setPointerCapture(e.pointerId);
   });
-  for (const e of ['pointerup', 'pointercancel']) canvas.addEventListener(e, () => { drag = null; });
-  addEventListener('scroll', () => { view.scroll = clamp(scrollY / 900, 0, 1); st.invalidate(); }, { passive: true });
+  canvas.addEventListener('pointermove', (e) => { if (drag) { drag.want = drag.d - (e.clientX - drag.x) * .0024; turn = clamp(drag.want, ...picture.range); idle = 0; st.invalidate(); } });
+  for (const e of ['pointerup', 'pointercancel']) canvas.addEventListener(e, () => { if (!drag) return; drag = null; settle(); st.invalidate(); });
 
-  let intro = reduced ? null : 0, t0 = 0, frame = 0;
+  let intro = reduced ? null : 0, t0 = 0, fresh = false;
   st.onFrame((dt) => {
     let building = false;
-    if (intro !== null) { intro = Math.min(1, intro + dt / 2.6); const e = 1 - (1 - intro) ** 1.9; S.value = .2 + (NOW - .2) * e; if (intro >= 1) intro = null; building = true; }
-    else if (target !== null) { const d = target - S.value; S.value += d * (reduced ? 1 : 1 - Math.exp(-dt * 9)); building = true; if (Math.abs(d) < .004) { S.value = target; target = null; } }
+    if (intro !== null) { intro = Math.min(1, intro + dt / 2.6); const e = 1 - (1 - intro) ** 1.9; S.value = 1 + (NOW - 1) * e; if (intro >= 1) intro = null; building = true; }
+    else if (target !== null) { const d = target - S.value; if (Math.abs(view.daz) < .03) S.value += d * (reduced ? 1 : 1 - Math.exp(-dt * 9)); building = true; if (Math.abs(d) < .004) { S.value = target; target = null; } }
     if (building) words();
     if (!reduced) t0 += dt;
     const swing = Math.sin(t0 * .16) * .3, out = 30 + Math.sin(t0 * .11 + 1) * 8, reach = S.value > 9.2 ? clamp(1 - (S.value - 9.2) * .7, .35, 1) : 1, drop = reach + (.5 - .5 * Math.cos(t0 * .19)) * .5 * clamp(9.2 - S.value, 0, 1);
@@ -99,13 +102,14 @@ export async function hero(root) {
     n.ropes.scale.y = drop; n.load.position.y = jibY - 4.6 * (drop - 1); n.load.rotation.y = Math.sin(t0 * .23) * .22 + .1;
     crane.visible = S.value > 1.15; n.cage.visible = S.value > 1.4 && S.value < 11.2;
     const top = clamp(S.value - 2.2, 0, 6) * H; n.cage.position.y = top * (.5 - .5 * Math.cos(t0 * .35 + 2.2));
-    const k = 1 - Math.exp(-dt * 5); view.daz += (lastDaz - view.daz) * (reduced ? 1 : k); view.x += (view.tx - view.x) * k; view.y += (view.ty - view.y) * k;
+    if (drag && (idle += dt) > .18) settle();
+    const to = S.value === NOW ? turn : 0; view.daz += (to - view.daz) * (reduced ? 1 : 1 - Math.exp(-dt * 6)); if (Math.abs(to - view.daz) < .0004) view.daz = to;
+    if (building || fresh) { picture.stage = S.value; fresh = false; } picture.turn = view.daz;
     look(); camera.updateMatrixWorld(); labels();
-    { const r = building ? 0 : 1; if (rest.value !== r) { rest.value = reduced ? 1 : clamp(rest.value + (r ? dt * 2.2 : -dt * 8), 0, 1); renderer.shadowMap.needsUpdate = true; } }
-    if (building || frame++ % 5 === 0) renderer.shadowMap.needsUpdate = true;
-    return !reduced || building;
+    return !reduced || building || !!drag || view.daz !== to;
   });
-  look();
+  if (!reduced) { S.value = 1; words(); }
+  picture.stage = S.value; look();
   await st.start();
   root.dataset.ready = '';
 }

@@ -1,7 +1,7 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { reduced } from '../stage3d.js';
 import { draw } from './drawings.js';
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 gsap.registerPlugin(ScrollTrigger);
 const $ = (q) => document.querySelector(q), $$ = (q) => [...document.querySelectorAll(q)];
 const usd = (n, c = 0) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: c, maximumFractionDigits: c });
@@ -15,12 +15,12 @@ document.fonts?.ready.then(() => ScrollTrigger.refresh());
 
 async function hero() {
   const canvas = $('#street'); let street;
-  try { street = await (await import('./street.js')).createStreet(canvas); } catch (e) {
+  try { street = await (await import('./photo.js')).createStreet(canvas); } catch (e) {
     canvas.replaceWith(Object.assign(new Image(), { src: '/work/realestate-tex-still.webp', alt: canvas.getAttribute('aria-label'), className: 'still' })); return;
   }
   if (reduced) canvas.style.opacity = 1; street.intro();
   if (reduced) return;
-  if (matchMedia('(hover:hover)').matches) $('.hero').addEventListener('pointermove', (e) => street.pointer((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1));
+  if (matchMedia('(hover:hover)').matches) $('.hero').addEventListener('pointermove', (e) => street.pointer((e.clientX / innerWidth) * 2 - 1));
   addEventListener('scroll', () => { if (scrollY < innerHeight * 1.2) street.scroll(Math.min(1, scrollY / innerHeight)); }, { passive: true });
 }
 
@@ -97,13 +97,18 @@ function lots() {
 
 function door() {
   const num = $('#num'), addr = $('#addr'), said = $('#said'), form = $('#askForm');
+  // the wall is fetched when it is a screen or so away, the door's movement when somebody turns to the form
+  let asked = false; const frames = () => { if (asked) return; asked = true; $$('#leaf image').forEach((i) => i.setAttribute('href', i.dataset.src)); };
+  new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); $('#wall').setAttribute('href', $('#wall').dataset.src); } }, { rootMargin: '1200px' }).observe($('.door'));
+  form.addEventListener('focusin', frames, { once: true });
   addr.addEventListener('input', () => { const m = addr.value.match(/\d{1,5}/); num.textContent = m ? m[0] : '1407'; if (m && !reduced) gsap.fromTo(num, { opacity: 0.35 }, { opacity: 1, duration: 0.25 }); });
   form.addEventListener('submit', (e) => {
     e.preventDefault(); const need = [...form.querySelectorAll('[required]')], bad = need.filter((i) => !i.value.trim() || (i.type === 'email' && !/^\S+@\S+\.\S+$/.test(i.value)));
     need.forEach((i) => i.classList.toggle('bad', bad.includes(i)));
     if (bad.length) { said.textContent = { address: 'Add the address so we know which house.', name: 'Add your name.', email: 'Add an email address that works.' }[bad[0].name]; bad[0].focus(); return; }
     said.textContent = 'That works. This is a concept page, so nothing was sent.';
-    const leaf = $('#leaf'); if (reduced) { gsap.set(leaf, { svgOrigin: '196 500', scaleX: 0.2, skewY: 7 }); return; }
-    gsap.timeline().to('#knock', { y: -7, duration: 0.09, yoyo: true, repeat: 3, ease: 'power1.inOut' }).to(leaf, { svgOrigin: '196 500', scaleX: 0.2, skewY: 7, duration: 1.1, ease: 'power2.inOut' }, '+=0.15');
+    // somebody opens: three pictures of the door on its way, each laid over the last
+    frames(); const ims = $$('#leaf image'); if (reduced) { ims.forEach((i) => { i.style.opacity = 1; }); return; }
+    gsap.timeline({ delay: 0.25 }).to(ims[0], { opacity: 1, duration: 0.2, ease: 'none' }).to(ims[1], { opacity: 1, duration: 0.2, ease: 'none' }, 0.2).to(ims[2], { opacity: 1, duration: 0.3, ease: 'none' }, 0.4);
   });
 }

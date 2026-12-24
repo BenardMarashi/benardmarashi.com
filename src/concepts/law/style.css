@@ -23,9 +23,15 @@ nav .tel{font:700 17px/1 "Besley Variable",serif;padding-left:36px;border-left:1
 .menu{display:none}
 .map{position:relative;height:clamp(640px,calc(100svh - 128px),960px);overflow:hidden;background:#0b2d35;color:#fff}
 #relief{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .35s;touch-action:pan-y;cursor:grab}
-#relief[data-ready]{opacity:1}
+#relief.on{opacity:1}
+@media (scripting:none){#relief{opacity:1}}
+#relief{overflow:hidden;isolation:isolate;user-select:none;-webkit-user-select:none}
+#relief picture{display:contents}
+#relief img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:88% 50%;max-width:none}
+.plate{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#relief .plate img{inset:auto;object-fit:fill}
+@media (max-width:760px){#relief .plate img:not([src*=lay]){left:54.09%;top:12.037%;width:40.4546%;height:87.963%}}
 #relief:active{cursor:grabbing}
-.map.still{background:#0b2d35 url(/work/law-tex-still.webp) 100% 50%/cover}
 #lead{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:#10292e;stroke-width:1.6}
 #lead circle{fill:#10292e;stroke:#f4f7f1}
 #lead>*,.tag{opacity:0;transition:opacity .3s}
@@ -148,11 +154,14 @@ nav{display:none}
 .pitch{position:static;transform:none;max-width:600px}
 .pitch p{margin-top:20px}.act{margin-top:26px}
 .map:after{content:"";display:block;height:580px}
+.town{height:auto!important;aspect-ratio:700/540;margin-bottom:-1px}
 #relief,#lead{inset:auto 0 0 0;height:566px}
 #relief{-webkit-mask:linear-gradient(transparent,#000 60px);mask:linear-gradient(transparent,#000 60px)}
 }
 @media (max-width:760px){
 header{height:68px}
+.act{padding-bottom:18px}
+.town{aspect-ratio:1}.town>text{display:none}
 .map:after{height:452px}#relief,#lead{height:470px}
 .mark{font-size:20px;gap:11px}
 .tag{font-size:14px;padding:10px 11px}.tag.acres{font-size:14px;padding:9px 13px 10px}.tag b{font-size:21px}

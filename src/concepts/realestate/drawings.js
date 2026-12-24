@@ -38,17 +38,14 @@ const spout=(x,y,b,c='#CDB9B8')=>r(x,y,5,b-y-6,c)+r(x-2,y,9,9,c)+[.3,.6,.85].map
 const chim=(x,y,w,h,p='bk')=>wall(x,y-h,w,h,'#8A3126',p)+r(x-3,y-h-5,w+6,6,'#6B1A26')+[.2,.6].map(t=>r(x+w*t,y-h-16,w*.24,12,'#C96A4C')).join('');
 
 /* ---------- big elevation with dimensions ---------- */
-(()=>{let s=defs('be',1.15);const x=44,w=284,y=60,B=790;s+=chim(x+212,y+4,44,44,'be')+wall(x,y,w,B-y,'#A63D2D','be')+base(x,B,w,60,M);
- const k=1.85;const W=(cx,wy,o)=>s+=`<g transform="translate(${cx} ${wy}) scale(${k})">${win(-14,0,28,o.h,o)}</g>`;
- [[132,{h:78,lit:1}],[346,{h:84,box:'#EFB8AC'}],[558,{h:74,lit:1,plant:1}]].forEach(([wy,o],i)=>{s+=`<g class="storey" data-floor="${3-i}">`;[.2,.5,.8].forEach((a,j)=>{if(i==2&&j==0)return;W(x+w*a,wy,{...o,lit:(i+j)%2==0,plant:1,dr:.3})});s+='</g>'});
- s+=`<g transform="translate(${x+w*.2} ${B}) scale(${k})">${door(-17,0,34,98,G,{no:'1918'})}</g>`;
- s+=[.5,.8].map(a=>r(x+w*a-24,B-44,48,26,'#2B2430')+pa(`M${x+w*a-12} ${B-44}v26m12-26v26m12-26v26`,'none','#CDB9B8',2.500)).join('');
- s+=cornice(x,y,w,G,1,1.9);
+(()=>{let s='<defs><clipPath id="hc"><path d="M44 0H328V806H44z"/></clipPath></defs><image href="/work/realestate-photo-elev.webp" x="0.8" y="-154.3" width="356.2" height="1132.9" preserveAspectRatio="none" clip-path="url(#hc)"/>';const x=44,w=284,y=94,B=806;
+ // a storey that is not being talked about steps back behind a veil
+ [[3,8,316],[2,316,520],[1,520,806]].forEach(([n,a,b])=>{s+=`<rect class="storey" data-floor="${n}" x="42" y="${a}" width="288" height="${b-a}" fill="#fff"/>`});
  s+=r(0,B,372,3,I);
  // dims
  const T=(X,Y,t,e='')=>`<text x="${X}" y="${Y}" font-size="14.500" font-weight="500" fill="${I}" font-family="Instrument Sans Variable" ${e}>${t}</text>`;
- s+=pa(`M${x} 812H${x+w}M${x} 806v12M${x+w} 806v12`,'none',I,1.300)+r(x+w/2-26,802,52,20,'#fff')+T(x+w/2,817,'14 ft','text-anchor="middle"');
- s+=pa(`M352 ${y}V${B}M346 ${y}h12M346 ${B-60}h12M346 ${B}h12`,'none',I,1.300)+r(342,402,20,64,'#fff')+T(0,0,'36 ft',`text-anchor="middle" transform="translate(357 434) rotate(-90)"`);
+ s+=pa(`M${x} 828H${x+w}M${x} 822v12M${x+w} 822v12`,'none',I,1.300)+r(x+w/2-26,818,52,20,'#fff')+T(x+w/2,833,'14 ft','text-anchor="middle"');
+ s+=pa(`M352 ${y}V${B}M346 ${y}h12M346 ${B}h12`,'none',I,1.300)+r(342,402,20,64,'#fff')+T(0,0,'36 ft',`text-anchor="middle" transform="translate(357 434) rotate(-90)"`);
  document.getElementById('el').innerHTML=s})();
 
 /* ---------- plans ---------- */
@@ -95,10 +92,7 @@ const chim=(x,y,w,h,p='bk')=>wall(x,y-h,w,h,'#8A3126',p)+r(x-3,y-h-5,w+6,6,'#6B1
  document.getElementById('pl').innerHTML=s})();
 
 /* ---------- row thumbs ---------- */
-document.querySelectorAll('.rows svg').forEach((e,i)=>{let s=defs('t'+i,.5);const B=103;
- const th=(x,w,y,c,co,dc,f,cols,o={})=>{s+=wall(x,y,w,B-y,c,'t'+i);const n=f,fh=(B-y-14)/n;for(let a=0;a<n;a++)for(let b=0;b<cols;b++){const X=x+w*(b+.5)/cols-6;if(a==n-1&&b==0){s+=r(X-2,B-32,15,32,M)+r(X,B-30,11,28,dc)+r(X-4,B-4,19,4,'#fff');continue}s+=r(X-2,y+15+a*fh,15,fh*.62+2,M)+r(X,y+17+a*fh,11,fh*.62-2,(a+b+i)%2?L:'#2B2430')+r(X,y+16+a*fh+fh*.3,11,1.600,M)}s+=r(x-2,y,w+4,4,co)+r(x,y+4,w,5,co)+sh(x,y+9,w,2.500,.4)};
- [()=>th(16,60,22,'#C2705A',G,G,3,3),()=>th(4,84,6,'#B5523C','#EBDADA','#6B1A26',4,4),()=>{th(6,80,34,'#24564A',M,'#6B1A26',2,4);s+=r(6,B-34,80,34,M)+r(12,B-28,28,24,L)+r(52,B-28,28,24,L)+r(42,B-28,8,28,'#6B1A26')+r(6,B-36,80,6,'#6B1A26')},()=>th(14,64,14,'#6B2430','#EFB8AC','#EFB8AC',3,3)][i]();
- e.innerHTML=s});
+document.querySelectorAll('.rows svg').forEach((e,i)=>{e.innerHTML=`<image href="/work/realestate-photo-row-${i}.webp" width="92" height="103"/>`});
 
 /* ---------- lot map ---------- */
 (()=>{let s=`<g transform="rotate(-11 720 440)">`;const bw=236,bh=150;let office='';const gy=q=>-52+q*(bh+30);
@@ -120,22 +114,7 @@ document.querySelectorAll('.rows svg').forEach((e,i)=>{let s=defs('t'+i,.5);cons
  document.getElementById('mp').innerHTML+=`<circle cx="${X}" cy="${Y}" r="42" fill="none" stroke="#fff" stroke-width="3"/><circle id="walk" cx="${X}" cy="${Y}" r="42" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 7" opacity="0"/>`})();
 
 /* ---------- door ---------- */
-(()=>{let s=defs('dk',2.4);s+=wall(0,0,1440,780,'#A63D2D','dk');const x=196,w=300;
- s+=r(x-62,0,w+124,780,M)+r(x-62,0,8,780,I,'opacity=".12"')+r(x+w+50,0,12,780,I,'opacity=".18"');
- [x-44,x+w+12].forEach(a=>{s+=r(a,60,32,720,'#fff');for(let i=0;i<3;i++)s+=pa(`M${a+7+i*9} 76v704`,'none',I,2,'opacity=".18"')});
- s+=r(x-70,34,w+140,22,'#fff')+sh(x-70,56,w+140,7,.22);
- s+=r(x,72,w,118,L)+sh(x,72,w,8,.3)+`<text x="${x+w/2}" y="164" text-anchor="middle" font-family="Libre Caslon Condensed Variable" font-weight="600" font-size="100" letter-spacing="2" id="num" fill="${I}">1407</text>`;
- s+=r(x-6,190,w+12,14,'#fff')+sh(x,204,w,9,.4);
- s+=r(x,204,w,600,'#FFD79A')+pa(`M${x} 804L${x+70} 640H${x+w-70}L${x+w} 804z`,'#C9893B')+r(x+70,250,w-140,390,'#FBE3BE')+pa(`M${x} 204L${x+70} 250M${x+w} 204L${x+w-70} 250M${x+70} 250V640M${x+w-70} 250V640`,'none','#D9A45C',2)+r(x+112,360,76,280,'#6B1A26')+pa(`M${x+150} 204v52m-26 22l12-22h28l12 22z`,'#A87428','#A87428',4);
- s+='<g id="leaf">'+r(x,204,w,600,G)+sh(x,204,w,10,.45)+sh(x,204,9,600,.3);
- const P=(X,Y,W,H)=>{s+=r(X,Y,W,H,'#10322A')+pa(`M${X} ${Y+H}h${W}v${-H}`,'none','#3F7565',3)+r(X+14,Y+14,W-28,H-28,'#1E4F43')+pa(`M${X+14} ${Y+H-14}v${-H+28}h${W-28}`,'none','#4E8A78',2.500)};
- P(x+28,238,112,236);P(x+160,238,112,236);P(x+28,586,112,230);P(x+160,586,112,230);
- s+=`<rect x="${x+92}" y="508" width="116" height="42" rx="4" fill="#D9A24B"/><rect x="${x+104}" y="520" width="92" height="17" rx="2" fill="#A87428"/>`+pa(`M${x+94} 510h112`,'none','#FFE3A8',2.500);
- s+=`<circle cx="${x+w-22}" cy="536" r="15" fill="#D9A24B"/><circle cx="${x+w-26}" cy="531" r="5" fill="#FFE3A8"/><rect x="${x+w-28}" y="566" width="12" height="20" rx="5" fill="#D9A24B"/>`;
- s+=pa(`M${x+150-19} 300a19 19 0 1 0 38 0`,'none','#D9A24B',8,'id="knock"')+`<circle cx="${x+150}" cy="296" r="11" fill="#D9A24B"/>`;
- s+='</g>';
- // wall lamp
- s+=r(88,250,10,60,G)+pa('M66 316h54l-11 84h-32z',L,G,5)+pa('M58 316q35-46 70 0z',G);
- document.getElementById('dr').innerHTML=s})();
+(()=>{const x=196,w=300,im=(n,X,W,e)=>`<image ${e} data-src="/work/realestate-photo-door${n}.webp" x="${X}" y="0" width="${W}" height="716" preserveAspectRatio="none"/>`;
+ document.getElementById('dr').innerHTML=im('',0,1440,'id="wall"')+`<g id="leaf">${[1,2,3].map(i=>im('-'+i,172.8,345.6,'opacity="0"')).join('')}</g><text x="${x+w/2}" y="156" text-anchor="middle" font-family="Libre Caslon Condensed Variable" font-weight="600" font-size="100" letter-spacing="2" id="num" fill="${I}">1407</text>`})();
 
 }

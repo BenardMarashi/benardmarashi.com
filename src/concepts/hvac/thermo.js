@@ -16,8 +16,8 @@ export async function thermostat(el, say) {
   dial.add(lathe([[0, 0], ...arc(1.2, .06, .06, -Math.PI / 2, 0), ...arc(1.2, .1, .06, 0, Math.PI / 2), [1.1, .16]], white));
   const ring = new THREE.Group(); dial.add(ring);
   ring.add(lathe([[1.1, .12], [1.13, .14], ...arc(1.09, .36, .05, 0, Math.PI / 2), [.99, .41], ...arc(.99, .38, .03, Math.PI / 2, Math.PI), [.955, .28]], metal));
-  const ridge = new THREE.InstancedMesh(new THREE.CapsuleGeometry(.0085, .15, 3, 6).rotateX(Math.PI / 2), metal, 120), q = new THREE.Object3D();
-  for (let i = 0; i < 120; i++) { const a = i / 120 * Math.PI * 2; q.position.set(Math.cos(a) * 1.139, Math.sin(a) * 1.139, .245); q.updateMatrix(); ridge.setMatrixAt(i, q.matrix); } ring.add(ridge);
+  const ridge = new THREE.InstancedMesh(new THREE.CapsuleGeometry(.017, .15, 4, 8).rotateX(Math.PI / 2), metal, 96), q = new THREE.Object3D();
+  for (let i = 0; i < 96; i++) { const a = i / 96 * Math.PI * 2; q.position.set(Math.cos(a) * 1.134, Math.sin(a) * 1.134, .245); q.updateMatrix(); ridge.setMatrixAt(i, q.matrix); } ring.add(ridge);
   const notch = new THREE.Mesh(new THREE.CapsuleGeometry(.022, .06, 6, 14).rotateZ(Math.PI / 2), brass); notch.position.set(1.045, 0, .412); ring.add(notch);
   // face: everything printed on it is drawn once per change
   const c = document.createElement('canvas'); c.width = c.height = 1024; const x = c.getContext('2d'), tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;

@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { relief } from './relief.js';
 gsap.registerPlugin(ScrollTrigger);
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -8,14 +9,11 @@ $('.menu')?.addEventListener('click', (e) => { if (e.target.closest('a')) e.curr
 
 /* ---------- hero: the survey model ---------- */
 (async () => {
-  const canvas = $('#relief'), map = $('.map'), svg = $('#lead'), paths = $$('path', svg), dot = $('circle', svg), tags = $$('.tag');
-  let s;
-  try { const { relief } = await import('./relief.js'); s = await relief(canvas); } catch (e) { console.info('3D model unavailable, showing the still.', e?.message); map.classList.add('still'); return; }
-  const { S } = s, size = tags.map(() => [0, 0]); let top = 0;
-  const measure = () => { tags.forEach((t, i) => { size[i] = [t.offsetWidth, t.offsetHeight]; }); top = canvas.offsetTop; };
-  measure(); addEventListener('resize', measure);
-  s.moved = () => {
-    const w = canvas.clientWidth, h = canvas.clientHeight, ph = w < 760;
+  const box = $('#relief'), map = $('.map'), svg = $('#lead'), paths = $$('path', svg), dot = $('circle', svg), tags = $$('.tag');
+  const S = { turn: 0, lean: 0, tilt: 0 }, size = tags.map(() => [0, 0]); let top = 0, s;
+  const moved = () => {
+    s.place(S.turn, S.lean, S.tilt);
+    const w = box.clientWidth, h = box.clientHeight, ph = w < 760;
     // where each label sits, relative to the point it names
     const off = ph ? [[-size[0][0] - 12, -74], [34, 58], [30, -size[2][1] / 2]] : [[-size[0][0] - 58, -150], [44, 74], [62, -size[2][1] / 2]];
     tags.forEach((t, i) => {
@@ -26,23 +24,37 @@ $('.menu')?.addEventListener('click', (e) => { if (e.target.closest('a')) e.curr
       if (i === 2) { dot.setAttribute('cx', x); dot.setAttribute('cy', y); }
     });
   };
-  await s.start(); s.moved();
+  const measure = () => { tags.forEach((t, i) => { size[i] = [t.offsetWidth, t.offsetHeight]; }); top = box.offsetTop; s.resize(); moved(); };
+  s = await relief(box, !still); await document.fonts.ready; measure(); addEventListener('resize', measure); box.classList.add('on');
   const show = (i) => tags[i].classList.add('on');
-  if (still) { svg.classList.add('on'); tags.forEach((_, i) => show(i)); s.apply(); s.moved(); s.invalidate(); return; }
-  // Flat map, then relief, then the two lines, then what lies between them.
-  const tl = gsap.timeline({ onUpdate: s.apply, onComplete: s.apply });
-  tl.to(S, { rise: 1, duration: 1.15, ease: 'power3.inOut' }, .3).to(S, { tree: 1, duration: .9, ease: 'none' }, .85)
-    .to(S, { deed: 1, duration: .6, ease: 'power2.inOut' }, 1.15).add(() => show(0), 1.5)
-    .to(S, { fence: 1, duration: .75, ease: 'none' }, 1.4).add(() => show(1), 1.85)
-    .to(S, { strip: 1, duration: .55, ease: 'power2.inOut' }, 1.9).add(() => { show(2); svg.classList.add('on'); }, 2.2);
-  tl.fromTo(S, { tilt: .42 }, { tilt: 0, duration: 1.9, ease: 'power2.inOut' }, .1);
-  // pointer leans the view, dragging turns it, scrolling tips it back toward the flat map
-  const pt = { x: 0, y: 0 }, now = { x: 0, y: 0, turn: 0, scroll: 0 }; let turn = 0, drag = null, sc = 0;
-  map.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { pt.x = e.clientX / innerWidth - .5; pt.y = e.clientY / innerHeight - .5; } if (drag !== null) turn = clamp(drag.t - (e.clientX - drag.x) / innerWidth * 1.8, -.42, .42); });
-  canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, t: turn }; canvas.setPointerCapture(e.pointerId); });
-  for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(k, () => { drag = null; });
-  ScrollTrigger.create({ trigger: map, start: 'top top', end: 'bottom top', onUpdate: (t) => { sc = t.progress; } });
-  tl.then(() => s.onFrame((dt) => { const k = 1 - Math.exp(-dt * 5), q = 1 - Math.exp(-dt * 12); now.x += (pt.x - now.x) * k; now.y += (pt.y - now.y) * k; now.turn += (turn - now.turn) * q; now.scroll += (sc - now.scroll) * q; S.yaw = now.turn - now.x * .1; S.tilt = now.y * .05 + now.scroll * .5; return true; }));
+  let done = still;
+  if (still) { s.reveal(1, 1); svg.classList.add('on'); tags.forEach((_, i) => show(i)); }
+  else {
+    // The bare ground is laid down, then the deed line is drawn on it, then the fence and what lies between them.
+    const L = { deed: 0, fence: 0 }, say = () => s.reveal(L.deed, L.fence); say();
+    gsap.timeline({ onComplete: () => { done = true; } }).fromTo(S, { tilt: .2 }, { tilt: 0, duration: 1.3, ease: 'power3.out', onUpdate: moved }, 0)
+      .to(L, { deed: 1, duration: .8, ease: 'power2.inOut', onUpdate: say }, .75).add(() => show(0), 1.3)
+      .to(L, { fence: 1, duration: .9, ease: 'power2.inOut', onUpdate: say }, 1.35).add(() => show(1), 1.95).add(() => { show(2); svg.classList.add('on'); }, 2.2);
+  }
+  // the pointer leans the view, dragging turns it, scrolling tips it back toward the flat map
+  const pt = { x: 0, y: 0 }; let want = 0, drag = null, sc = 0, raf = 0, prev = 0;
+  const go = () => { if (!raf) raf = requestAnimationFrame(tick); };
+  function tick(now) {
+    raf = 0; const dt = prev ? Math.min(.05, (now - prev) / 1000) : 1 / 60; prev = now;
+    if (!done) { go(); return; }
+    const to = { turn: s.near(want), lean: still || drag ? 0 : -pt.x * .06, tilt: still ? 0 : pt.y * .03 + sc * .22 }; let busy = !!drag;
+    for (const k in to) { const d = to[k] - S[k]; if (Math.abs(d) < 2e-4 || still) S[k] = to[k]; else { S[k] += d * (1 - Math.exp(-dt * (k === 'lean' ? 5 : 12))); busy = true; } }
+    moved(); if (busy) go(); else prev = 0;
+  }
+  map.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'mouse') { pt.x = e.clientX / innerWidth - .5; pt.y = e.clientY / innerHeight - .5; }
+    if (drag) want = clamp(drag.t - (e.clientX - drag.x) / Math.max(innerWidth, 700) * 1.2, -.28, .28);
+    if (drag || !still) go();
+  });
+  box.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !navigator.connection?.saveData) s.reach(go); }, { once: true }); // a mouse over the map may well drag it
+  box.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, t: S.turn }; try { box.setPointerCapture(e.pointerId); } catch { /* the pointer has gone */ } s.reach(go); go(); });
+  for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) box.addEventListener(k, () => { drag = null; });
+  if (!still) ScrollTrigger.create({ trigger: map, start: 'top top', end: 'bottom top', onUpdate: (t) => { sc = t.progress; go(); } });
 })();
 
 /* ---------- map symbols ---------- */

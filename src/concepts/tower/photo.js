@@ -4,7 +4,7 @@ import { BufferAttribute, BufferGeometry, LinearFilter, LinearMipmapLinearFilter
 const D2R = Math.PI / 180, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // what exists: home type / room / light, then the finish (0-2) where the picture shows only that one
 const ALL = ['pent-living-eve', 'pent-kitchen-eve', 'pent-main-eve', 'pent-dining-eve', 'pent-ensuite-eve', 'three-living-eve-0', 'three-kitchen-eve-0', 'three-main-eve-0', 'one-living-eve-0', 'one-bedroom-eve-0',
-  'three-living-eve-1', 'three-kitchen-eve-1', 'three-main-eve-1', 'one-living-eve-1', 'one-bedroom-eve-1', 'three-living-eve-2', 'three-kitchen-eve-2', 'one-living-eve-2'];
+  'three-living-eve-1', 'three-kitchen-eve-1', 'three-main-eve-1', 'one-living-eve-1', 'one-bedroom-eve-1', 'three-living-eve-2', 'three-kitchen-eve-2', 'one-living-eve-2', 'three-main-eve-2', 'one-bedroom-eve-2'];
 const PHOTOS = Object.fromEntries(ALL.map((src) => [src.replaceAll('-', '/'), { src, wide: 184, high: 104 }]));
 
 export function makePhotos(scene, renderer, invalidate, small) {

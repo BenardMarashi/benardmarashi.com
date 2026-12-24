@@ -22,9 +22,11 @@ export function film(x, d, z, az = HOME.az, el = HOME.el) {
   return [(px * ca + py * sa) / depth, (-px * sa * se + py * ca * se + pz * ce) / depth];
 }
 // The film on the page: pixels per slope and the offset of the lens axis from the middle of the stage.
-export function frame(w, h, view, az, el) {
+export function frame(w, h, view, az = HOME.az, el) {
   const big = wide(w), across = big ? (26 * w / 900) * Math.max(1, 1380 / w) : Math.max(17.5, Math.min(27, w / 28), (19.6 * w) / h);
   const k = (w / across) * DIST * view.zoom, c = film(view.x, view.d, view.z, az, el);
-  return { k, x: w * (big ? 0.642 : 0.5) - c[0] * k, y: h * (big ? 0.535 : 0.52) + c[1] * k };
+  return { k, x: w * (big ? 0.642 : 0.5) - c[0] * k, y: h * (big ? 0.52 : 0.52) + c[1] * k - (big && view.zoom <= 1 ? Math.max(0, az - HOME.az) * R * 5.2 / DIST * k : 0) };
 }
+// Turned pictures: STEP radians apart, and how far down the front corner swings, so the frame can follow it.
+export const STEP = 0.08;
 export const land = (f, p, az, el) => { const q = film(...p, az, el); return { x: f.x + q[0] * f.k, y: f.y - q[1] * f.k }; };

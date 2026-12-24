@@ -56,7 +56,7 @@ void main(){ vec3 p = pos.xyz*(32767./2000.); int s = int(nrm.w*127.+.5); vec4 a
 #endif
   ) gl_Position = vec4(2.,2.,2.,1.); }`;
 const FRAG = /* glsl */ `
-precision highp sampler2DArray; uniform sampler2DArray uMat; uniform float uEve, uGain, uProbeOn, uHasMat, uMax; uniform samplerCube uSky, uProbe; uniform vec3 uBox0, uBox1, uProbeAt; uniform vec4 uSlotE[${NS}];
+precision highp sampler2DArray; uniform sampler2DArray uMat; uniform vec3 uGradeA, uGradeG; uniform float uDusk, uEve, uGain, uProbeOn, uHasMat, uMax; uniform samplerCube uSky, uProbe; uniform vec3 uBox0, uBox1, uProbeAt; uniform vec4 uSlotE[${NS}];
 varying vec3 w, n, L0, L1, tint; varying vec2 u; varying vec4 mat; varying float lit, dev, em; flat varying float layer;
 #ifdef SHELL
 uniform sampler2D uDay, uNight; varying vec2 lu; flat varying float flag;
@@ -80,7 +80,11 @@ void main(){ vec3 N = normalize(n), V = normalize(w-cameraPosition); vec3 a = ti
   float rough = mat.x, metal = mat.y, nv = clamp(-dot(N,V),0.,1.); vec3 r = reflect(V,N); float gl = 1.-rough; vec3 F = mix(vec3(.04), a, metal); F += (max(vec3(gl),F)-F)*pow(1.-nv,5.);
   vec3 env = uProbeOn > .5 ? probe(r, rough*6.5) : textureLod(uSky, r, 3.+rough*4.).rgb*.55; float occ = uProbeOn > .5 ? clamp(dot(l,vec3(.5))+.25,0.,1.) : clamp(dot(l,vec3(.45)),.05,1.);
   vec3 c = a*l*(1.-metal)*uGain + env*F*occ*(gl*.9+.1)*s; c += tint*em*(uProbeOn > .5 ? 1. : 1.25)*s;
-  gl_FragColor = vec4(c,1.); ${OUTC()} }`;
+  gl_FragColor = vec4(c,1.); ${OUTC()}
+  vec3 q = uGradeA*pow(gl_FragColor.rgb, uGradeG); float lu_ = dot(gl_FragColor.rgb, vec3(.3,.5,.2));
+  if(layer > 8.5 && layer < 9.5) q *= tint.g > tint.r*1.1 ? vec3(.62,.5,.6) : vec3(.77,.745,.70); // painted walls sit deeper than the furniture
+  else if(layer > .5 && layer < 1.5) q = mix(vec3(dot(q,vec3(.4,.45,.15))), q, .84)*vec3(1.13,1.02,1.0);
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, min(q, 1.), uDusk*(1.-smoothstep(.84,.98,lu_))*(1.-clamp(em*4.,0.,1.))); }`; // towards the tones of the rendered picture of this room
 function OUTC() { return '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n'; }
 
 const LINE_V = /* glsl */ `attribute vec3 k; uniform float uDraw; varying float v; varying float a; void main(){ v = k.x; a = k.y; float g = clamp((uDraw-k.x*.75)/.25,0.,1.); vec3 p = position + normal*(k.z*(1.-g)); gl_Position = projectionMatrix*modelViewMatrix*vec4(p,1.); if(g <= 0.) gl_Position = vec4(2.,2.,2.,1.); }`;
@@ -114,7 +118,7 @@ export async function createHome(home, renderer, small, wake) {
   const A = [], B = [], E = [], fin = FINISHES[home.finish].set;
   slots.slots.forEach((s, i) => { const c = new Color(fin[slots.names[i]] || s.c); A.push(new Vector4(c.r, c.g, c.b, s.l)); B.push(new Vector4(s.r, s.m, 0, 0)); E.push(new Vector4(s.e[0], 0, 0, 0)); });
   const from = entry(plan), blank = keep(new Texture()), u = {
-    uEve: U.uEve, uSky: U.uSky, uSlotA: { value: A }, uSlotB: { value: B }, uSlotE: { value: E }, uWall: { value: 0 }, uRise: { value: 0 }, uLit: { value: 0 }, uFloor: { value: 0 }, uFrom: { value: new Vector3(from[0], 0, from[1]) },
+    uEve: U.uEve, uDusk: U.uDusk, uGradeA: { value: new Vector3(1, 1, 1) }, uGradeG: { value: new Vector3(1, 1, 1) }, uSky: U.uSky, uSlotA: { value: A }, uSlotB: { value: B }, uSlotE: { value: E }, uWall: { value: 0 }, uRise: { value: 0 }, uLit: { value: 0 }, uFloor: { value: 0 }, uFrom: { value: new Vector3(from[0], 0, from[1]) },
     uMat: { value: null }, uHasMat: { value: 0 }, uGain: { value: 1 }, uProbeOn: { value: 0 }, uProbe: { value: null }, uBox0: { value: new Vector3() }, uBox1: { value: new Vector3() }, uProbeAt: { value: new Vector3() }, uDay: { value: blank }, uNight: { value: blank }, uMax: { value: 0 },
   };
   const lu = { uDraw: { value: 0 }, uFade: { value: 1 }, uEve: U.uEve };

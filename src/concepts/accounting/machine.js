@@ -1,4 +1,5 @@
-// Adding machine (models-src/concepts/accounting-machine.py) with a real paper ribbon feeding out of it.
+// Adding machine (models-src/photo/accounting.py) with a real paper ribbon feeding out of it. The light on the machine, the keys, the
+// stamp and the floor is computed by Cycles and baked, so it is exact from every side; only reflections, and the shadows of what moves, are live.
 import * as THREE from 'three';
 import { createStage, reduced, small } from '../stage3d.js';
 import { layout, money, CLOSING } from './tape.js';
@@ -7,32 +8,41 @@ const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, t) 
 const TW = 3.1, U = TW / 330, SLOT = new THREE.Vector3(0, 3.36, -2.79);
 const MONO = '"Martian Mono Variable"', SANS = '"Familjen Grotesk Variable"';
 export const LEGEND = { pct: '%', div: '÷', taxp: 'TAX+', sign: '±', mul: '×', taxm: 'TAX−', sub: '◇', minus: '−', total: '∗', clear: 'C', dot: '.', plus: '+' };
+const CELLS = 'pct 7 8 9 div taxp sign 4 5 6 mul taxm sub 1 2 3 minus total clear 0 00 dot plus'.split(' '); // in the 5 x 5 sheet of baked keys
+const VER = '?v=2';
 
 export async function machine(canvas) {
   const s = await createStage(canvas, { fov: 17, near: 8, far: 80, exposure: 1.0, environment: 0.55, toneMapping: THREE.NeutralToneMapping });
   const { scene, camera, renderer } = s;
-  const [glb, ao] = await Promise.all([s.load('/work/models/accounting.glb'), new THREE.TextureLoader().loadAsync('/work/accounting-tex-ao.webp'),
+  const tl = new THREE.TextureLoader(), tex = (n) => tl.loadAsync(`/work/accounting-tex-${n}.webp${VER}`).then((t) => { t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; });
+  const [glb, caseT, keyT, stampT, shadeT, shadeS] = await Promise.all([s.load('/work/models/accounting.glb' + VER), tex('case'), tex('keys'), tex('stamp'), tex('shade'), tex('shade-stamp'),
     document.fonts.load(`600 20px ${MONO}`), document.fonts.load(`700 60px ${SANS}`)]);
   const model = glb.scene, rig = new THREE.Group(); rig.add(model); scene.add(rig);
-  ao.flipY = false; ao.colorSpace = THREE.NoColorSpace; const aoC = ao.clone(); aoC.colorSpace = THREE.LinearSRGBColorSpace; aoC.needsUpdate = true;
   const node = (n) => model.getObjectByName(n);
-  node('case').traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.aoMap = ao; o.material.map = aoC; o.material.aoMapIntensity = 1; if (o.material.name === 'paper') o.material.roughness = .95; o.material.needsUpdate = true; } });
+  /** Baked light as the surface, live reflections on top (held back in the corners), and the live shadow of the paper and the stamp. */
+  function baked(map, { rough = .4, metal = 0, tint = '#000', keep = 1, occ = false, spec = 1 } = {}) {
+    const m = new THREE.MeshPhysicalMaterial({ color: tint, emissive: '#fff', emissiveMap: map, roughness: rough, metalness: metal, specularIntensity: spec });
+    m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n#include <shadowmask_pars_fragment>')
+      .replace('#include <emissivemap_fragment>', `vec4 bk=texture2D(emissiveMap,vEmissiveMapUv); totalEmissiveRadiance=bk.rgb*mix(vec3(.56,.5,.58),vec3(1.),getShadowMask())*${keep.toFixed(2)};`)
+      .replace('#include <aomap_fragment>', occ ? 'float oc=smoothstep(.1,.85,bk.a); reflectedLight.indirectSpecular*=oc; reflectedLight.directSpecular*=oc;' : ''); };
+    m.customProgramCacheKey = () => `baked${keep}${occ}`; // same source, other numbers: must not share a program
+    return m;
+  }
+  const SURF = { shell: { rough: .34 }, deck: { rough: .5, spec: .6 }, base: { rough: .6, spec: .5 }, dark: { rough: .5, spec: .6 }, glass: { rough: .1 }, keywine: { rough: .34 }, steel: { rough: .3, metal: 1, tint: '#a4a8b0', keep: .16 }, rubber: { rough: .75, spec: .4 }, paper: { rough: .95, spec: .2 }, core: { rough: .85, spec: .3 }, wood: { rough: .22 } };
+  for (const [n, map, occ] of [['case', caseT, true], ['stamp', stampT, false]]) node(n).traverse((o) => { if (o.isMesh) { o.material = baked(map, { ...SURF[o.material.name], occ }); o.receiveShadow = n === 'case'; o.castShadow = false; } });
 
-  /* ---- key legends, one atlas ---- */
+  /* ---- keys: each has its own cell of the baked sheet, legend included ---- */
   const keys = []; model.traverse((o) => { if (o.name.startsWith('key_')) keys.push(o); });
-  { const n = 5, c = document.createElement('canvas'); c.width = c.height = 1280; const g = c.getContext('2d'), q = c.width / n; g.textAlign = 'center'; g.textBaseline = 'middle';
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-    const m = new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: .4, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8, depthWrite: false });
-    keys.forEach((k, i) => { const id = k.name.slice(4), txt = LEGEND[id] ?? id, x = i % n, y = i / n | 0; g.fillStyle = id === 'clear' ? '#fff' : '#430b20'; g.font = `700 ${txt.length > 3 ? 92 : txt.length > 1 ? 150 : id === 'total' ? 240 : 190}px ${SANS}`; g.fillText(txt, (x + .5) * q, (y + .53) * q);
-      const p = new THREE.PlaneGeometry(.82, .82).rotateX(-Math.PI / 2), uv = p.attributes.uv; for (let j = 0; j < 4; j++) uv.setXY(j, (x + uv.getX(j)) / n, 1 - (y + 1 - uv.getY(j)) / n); const o = new THREE.Mesh(p, m); o.position.y = .412; o.receiveShadow = true; k.add(o); k.userData = { id, y: k.position.y, d: 0 }; }); }
+  { const m = baked(keyT, { rough: .3 }), n = 5;
+    keys.forEach((k) => { const id = k.name.slice(4), c = CELLS.indexOf(id); k.traverse((o) => { if (!o.isMesh) return; const g = o.geometry.clone(), a = g.attributes.uv, uv = new Float32Array(a.count * 2); for (let i = 0; i < a.count; i++) { uv[i * 2] = (a.getX(i) + c % n) / n; uv[i * 2 + 1] = (a.getY(i) + (c / n | 0)) / n; } g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); o.geometry = g; o.material = m; o.receiveShadow = true; o.castShadow = false; }); k.userData = { id, y: k.position.y, d: 0 }; }); }
 
   /* ---- display ---- */
   const dc = document.createElement('canvas'); dc.width = 1280; dc.height = 176; const dg = dc.getContext('2d'), dt = new THREE.CanvasTexture(dc); dt.colorSpace = THREE.SRGBColorSpace; dt.anisotropy = 8; let shown = '';
   s.display = (txt) => { if (txt === shown) return; shown = txt; dg.fillStyle = '#12060d'; dg.fillRect(0, 0, 1280, 176); dg.font = `600 122px ${MONO}`; dg.textAlign = 'right'; dg.textBaseline = 'middle'; dg.fillStyle = '#ffdf5a'; dg.fillText(txt, 1236, 94); dt.needsUpdate = true; s.invalidate(); };
-  { const a = .863, m = new THREE.Mesh(new THREE.PlaneGeometry(6.4, .88), new THREE.MeshStandardMaterial({ color: '#000', emissive: '#fff', emissiveMap: dt, emissiveIntensity: 1, roughness: .15 })); m.position.set(0, 2.663 + .045 * Math.cos(a), -1.704 + .045 * Math.sin(a)); m.rotation.x = a - Math.PI / 2; m.receiveShadow = true; model.add(m); }
+  { const a = .863, m = new THREE.Mesh(new THREE.PlaneGeometry(6.47, .9), new THREE.MeshStandardMaterial({ color: '#000', emissive: '#fff', emissiveMap: dt, emissiveIntensity: 1, roughness: .15 })); m.position.set(0, 2.663 + .045 * Math.cos(a), -1.704 + .045 * Math.sin(a)); m.rotation.x = a - Math.PI / 2; m.receiveShadow = true; model.add(m); }
 
   { const c = document.createElement('canvas'); c.width = 900; c.height = 150; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.font = `700 118px ${SANS}`; g.letterSpacing = '-5px'; g.textBaseline = 'middle'; g.fillText('Tuppenworth', 150, 80); g.beginPath(); g.arc(46, 76, 42, 0, 7); g.fill(); g.lineWidth = 11; g.beginPath(); g.arc(88, 76, 37, 0, 7); g.fillStyle = '#3346cf'; g.fill(); g.strokeStyle = '#fff'; g.stroke(); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(2.1, .35), new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: .5 })); m.position.set(-2.5, .66, 4.957); model.add(m); }
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(2.1, .35), new THREE.MeshBasicMaterial({ map: t, transparent: true, color: '#f3e6ea' })); m.position.set(-2.5, .66, 4.957); model.add(m); }
 
   /* ---- what is printed ---- */
   const { lines, length } = layout(), LEN = length * U, K = small ? 2.2 : 3.1, pc = document.createElement('canvas'); pc.width = Math.round(330 * K); pc.height = Math.round(length * K);
@@ -54,11 +64,11 @@ export async function machine(canvas) {
   const sunDir = new THREE.Vector3(-5, 8.5, 7.5).normalize(), UN = { tInk: { value: it }, uInk: { value: reduced ? 1 : 0 }, uAt: { value: new THREE.Vector4(.5, (length - 98) / length, 2.5 / TW, 1.25 / LEN) }, uSun: { value: sunDir } };
   const paper = new THREE.MeshStandardMaterial({ map: pt, roughness: .93, alphaTest: .5, side: THREE.DoubleSide, envMapIntensity: 1.15 });
   paper.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, UN);
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aBack; varying float vBack;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvBack=aBack;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vBack; uniform sampler2D tInk; uniform float uInk; uniform vec4 uAt; uniform vec3 uSun;')
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aBack; varying float vBack; varying float vUp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvBack=aBack; vUp=position.y-3.36;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vBack; varying float vUp; uniform sampler2D tInk; uniform float uInk; uniform vec4 uAt; uniform vec3 uSun;')
       .replace('#include <map_fragment>', `vec4 tx=texture2D(map,vMapUv); vec2 k=(vec2(vMapUv.x,1.-vMapUv.y)-uAt.xy)/uAt.zw+.5; vec4 nk=(k.x>0.&&k.y>0.&&k.x<1.&&k.y<1.)?texture2D(tInk,vec2(k.x,1.-k.y)):vec4(0.);
         vec3 fr=mix(tx.rgb,tx.rgb*mix(vec3(1.),nk.rgb,.96),nk.a*uInk); vec3 bk=vec3(.985,.955,.95)*mix(vec3(1.),tx.rgb,.09); // print ghosts through to the back
-        diffuseColor=vec4(vBack>1.5?vec3(.97,.93,.92):mix(fr,bk,step(.5,vBack)),tx.a>.001?tx.a:0.);`)
+        diffuseColor=vec4(vBack>1.5?vec3(.97,.93,.92):mix(fr,bk,step(.5,vBack)),tx.a>.001?tx.a:0.); diffuseColor.rgb*=mix(vec3(.5,.36,.42),vec3(1.),smoothstep(-.05,.75,vUp));`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         { vec3 L=normalize((viewMatrix*vec4(uSun,0.)).xyz); reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.,.86,.84)*max(0.,dot(-normal,L))*.17; }`); }; // light coming through the sheet
   const aB = new Float32Array(pos.length / 3); aB.fill(1, (N + 1) * C, V); aB.fill(2, V); rg.setAttribute('aBack', new THREE.BufferAttribute(aB, 1));
@@ -79,15 +89,17 @@ export async function machine(canvas) {
   /* ---- light, floor ---- */
   const sun = new THREE.DirectionalLight('#fff4ea', 2.7); sun.position.copy(sunDir).multiplyScalar(20).add(new THREE.Vector3(0, 3, 0)); sun.target.position.set(0, 3.5, 0); sun.castShadow = true; sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 8.5, bottom: -8.5, near: 4, far: 40 }); sun.shadow.bias = -.0005; sun.shadow.normalBias = .04; sun.shadow.radius = 5; scene.add(sun, sun.target);
   const rim = new THREE.DirectionalLight('#ffc2d4', 1.1); rim.position.set(8, 5, -7); scene.add(rim, new THREE.HemisphereLight('#fff', '#f49ab4', .55));
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 40).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ color: '#7c1238', opacity: .3 })); floor.receiveShadow = true; rig.add(floor);
-  { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.filter = 'blur(15px)'; g.fillStyle = '#6d0f33'; g.fillRect(38, 34, 180, 188); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(11.6, 13.4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: .62, depthWrite: false, toneMapped: false })); m.position.set(0, .006, .15); rig.add(m); }
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 40).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ color: '#7c1238', opacity: .13 })); floor.receiveShadow = true; rig.add(floor);
+  // the soft shadow round the feet, from the same bake; the stamp's part leaves with the stamp
+  const shade = (map, y) => { map.flipY = false; const g = new THREE.PlaneGeometry(28, 24).rotateX(-Math.PI / 2), uv = g.attributes.uv; for (let i = 0; i < 4; i++) uv.setY(i, 1 - uv.getY(i)); const o = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, toneMapped: false })); o.position.set(0, y, -1); rig.add(o); return o; };
+  shade(shadeT, .004); const under = shade(shadeS, .008);
 
   /* ---- stamp ---- */
-  const stamp = node('stamp'), REST = { p: new THREE.Vector3(-6.05, 0, 2.7), r: new THREE.Euler(0, .5, 0) }, sq = [new THREE.Quaternion().setFromEuler(REST.r), new THREE.Quaternion()], hitP = new THREE.Vector3(), tmp = new THREE.Vector3(), tq = new THREE.Quaternion();
+  const stamp = new THREE.Group(); model.add(stamp); stamp.add(node('stamp')); const REST = { p: new THREE.Vector3(-6.05, 0, 2.7), r: new THREE.Euler(0, .5, 0) }, sq = [new THREE.Quaternion().setFromEuler(REST.r), new THREE.Quaternion()], hitP = new THREE.Vector3(), tmp = new THREE.Vector3(), tq = new THREE.Quaternion();
   const S = { feed: reduced ? LEN : .5, stamp: reduced ? 2 : 0, ink: reduced ? 1 : 0, kick: 0, yaw: 0, tilt: 0, sway: 0 };
   function placeStamp() { // 0 resting, 1 on the paper, 2 resting again
     const t = S.stamp <= 1 ? S.stamp : 2 - S.stamp, at = 98 * U / (LEN / N) | 0, a = P[at * 3 + 2]; hitP.set(0, P[at * 3] + Math.sin(a) * .06, P[at * 3 + 1] + Math.cos(a) * .06); tq.setFromEuler(new THREE.Euler(Math.PI / 2 - a, 0, 0)); sq[1].setFromAxisAngle(tmp.set(0, 0, 1), .12).multiply(tq);
-    const e = ss(0, .82, t); stamp.quaternion.slerpQuaternions(sq[0], sq[1], e); const back = (1 - ss(.72, 1, t)) * 2.6 * e; tmp.set(0, 1, 0).applyQuaternion(stamp.quaternion); stamp.position.lerpVectors(REST.p, hitP, e).addScaledVector(tmp, back); stamp.position.y += Math.sin(e * Math.PI) * 1.1; }
+    const e = ss(0, .82, t); stamp.quaternion.slerpQuaternions(sq[0], sq[1], e); const back = (1 - ss(.72, 1, t)) * 2.6 * e; tmp.set(0, 1, 0).applyQuaternion(stamp.quaternion); stamp.position.lerpVectors(REST.p, hitP, e).addScaledVector(tmp, back); stamp.position.y += Math.sin(e * Math.PI) * 1.1; under.material.opacity = 1 - ss(0, .2, t); stamp.traverse((o) => { o.castShadow = t > .1; }); }
   let press = 0; s.press = (id) => { const k = keys.find((q) => q.userData.id === id); if (k) k.userData.d = 1; };
 
   const T = new THREE.Vector3(0, 3.85, -.6); let cw = 1, ch = 1;

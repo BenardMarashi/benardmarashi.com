@@ -74,7 +74,7 @@ nav a{text-decoration:none}
 .key b{width:30px;height:18px;display:block}
 
 .door{background:var(--brick);position:relative;height:716px;overflow:hidden;color:#fff}
-.door>svg{position:absolute;left:50%;margin-left:-720px;top:0;width:1440px;height:716px}
+.door>svg{position:absolute;left:50%;transform:translateX(-50%);top:0;width:max(1440px,100%);height:716px}
 .ask{position:absolute;right:0;top:44px;width:664px;background:var(--rose);color:var(--ink);padding:44px 56px 48px}
 .ask h2{font-size:76px}
 .ask p{margin:18px 0 24px;max-width:500px}
@@ -92,7 +92,7 @@ footer .end{grid-column:1/-1;font-size:14.500px;color:#D9BFC4;margin-top:22px}
 nav a:not(.logo){display:inline-flex;align-items:center;min-height:44px}
 #pl .hit,.tri .hit{fill:#FFD07A;opacity:0;cursor:pointer;transition:opacity .25s;mix-blend-mode:multiply}#pl .hit.on,.tri .hit.on{opacity:.62}#pl .hit:hover{opacity:.45}
 #pl text{pointer-events:none}
-.storey{transition:opacity .35s}.storey.away{opacity:.42}
+.storey{opacity:0;transition:opacity .35s}.storey.away{opacity:.62}
 .tri,.rooms{display:none}
 .room{min-height:28px;margin-top:20px}.room b{font-weight:700;margin-right:6px}
 .filter{display:flex;gap:8px;margin-top:44px}
@@ -120,7 +120,7 @@ nav a:not(.logo){display:inline-flex;align-items:center;min-height:44px}
  .rows a{grid-template-columns:100px 1.1fr 1.4fr 110px 110px;gap:14px}.rows .big{font-size:28px}
  .manage .wrap{grid-template-columns:1fr;gap:44px;padding-bottom:64px}.manage h2,.manage .intro{width:auto}.manage .wrap>div:first-child{padding-bottom:0}
  .fees .wrap{grid-template-columns:1fr;gap:44px}.fee{grid-template-columns:300px 1fr}.ask{width:min(560px,56vw);padding:36px 34px}.ask h2{font-size:54px}
- footer .wrap{grid-template-columns:1fr 1fr 1fr}footer .logo{grid-column:1/-1;font-size:84px}footer a{padding:8px 0;margin:0}
+ footer .wrap{grid-template-columns:1fr 1fr 1fr}footer .logo{grid-column:1/-1;font-size:84px}footer a{padding:12px 0;margin:0}nav .logo,nav .t{padding:12px 0}.fees .l a{display:inline-block;padding:12px 0}
 }
 @media(max-width:900px){
  h2,.ask h2,.manage h2{font-size:clamp(46px,9vw,70px)}
@@ -131,7 +131,7 @@ nav a:not(.logo){display:inline-flex;align-items:center;min-height:44px}
  .rows a{grid-template-columns:92px 1fr auto;height:auto;padding:16px 0 0;gap:2px 16px;align-items:end}.rows svg{grid-row:1/4;height:103px}.rows span{padding:0}.rows .big:nth-of-type(1){grid-column:2/4}.rows span:nth-of-type(2){grid-column:2/4;font-size:16px;line-height:1.4}.rows .st{padding-bottom:12px}.rows .big:last-child{padding-bottom:9px;font-size:26px}
  .fees{padding:72px 0}.fee{grid-template-columns:1fr;gap:12px}.fee .big{font-size:92px}
  .map{height:auto;display:flex;flex-direction:column}.map .card{position:static;width:auto;padding:72px 0 28px}.map .card p{width:auto;max-width:560px}.map>svg{order:1;position:static;margin:0;width:100%;height:auto;aspect-ratio:1/1}
- .door{height:auto;display:flex;flex-direction:column;background:var(--rose)}.door>svg{position:static;margin:0;width:100%;height:auto;aspect-ratio:560/600}.ask{position:static;width:auto;padding:48px 0 60px}.door .wrap{width:calc(100% - 48px)}
+ .door{height:auto;display:flex;flex-direction:column;background:var(--rose)}.door>svg{position:static;transform:none;width:100%;height:auto;aspect-ratio:560/600}.ask{position:static;width:auto;padding:48px 0 60px}.door .wrap{width:calc(100% - 48px)}
 }
 @media(max-width:640px){
  #pl{display:none!important}.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:8px}.tri figure{margin:0}.tri svg{display:block;width:100%;height:auto}.tri figcaption{margin-top:8px;font-weight:600;font-size:15px;text-align:center}

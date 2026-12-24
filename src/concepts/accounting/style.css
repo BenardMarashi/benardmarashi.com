@@ -18,6 +18,7 @@ h2{font-size:clamp(46px,5.7vw,86px);line-height:.94;text-wrap:balance}
 #tape:active{cursor:grabbing}
 #tape.key{cursor:pointer}
 .hero.still{background:var(--pink) url(/work/accounting-tex-still.webp) 70% 100%/cover no-repeat}
+@media(max-width:1000px){.hero.still{background:#f7b3c6 url(/work/accounting-tex-still-s.webp) 50% 100%/100% auto no-repeat}}
 .hero header{position:relative;margin:0 var(--pad);height:104px;display:flex;align-items:center;gap:44px;z-index:3;font-weight:500;font-size:18px}
 .brand{font-weight:700;font-size:28px;letter-spacing:-.05em;display:flex;align-items:center;gap:10px}
 .hero nav{display:flex;gap:clamp(22px,3vw,44px);white-space:nowrap}

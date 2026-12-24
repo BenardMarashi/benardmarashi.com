@@ -23,9 +23,9 @@ $('.menu').addEventListener('click', (e) => { if (e.target.closest('a')) e.curre
       .to(S, { stamp: 1, duration: .42, ease: 'power2.in' }, 1.72).set(S, { ink: 1 }, 2.14).fromTo(S, { kick: 1 }, { kick: 0, duration: .5, ease: 'elastic.out(1.1,.35)', immediateRender: false }, 2.14).to(S, { sway: .5, duration: .09, yoyo: true, repeat: 3, ease: 'sine.inOut' }, 2.14)
       .to(S, { stamp: 2, duration: .75, ease: 'power2.inOut' }, 2.24);
   }
-  print(); again.addEventListener('click', print);
+  setTimeout(print, 480); again.addEventListener('click', print); // the machine is there first, then it starts
   const pt = { x: 0, y: 0 }, now = { x: 0, y: 0, t: 0, s: 0 }; let turn = 0, drag = null, sc = 0, entry = '';
-  hero.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { pt.x = e.clientX / innerWidth - .5; pt.y = e.clientY / innerHeight - .5; } if (drag) { turn = clamp(drag.t - (e.clientX - drag.x) / innerWidth * 3, -.55, .95); } });
+  hero.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { pt.x = e.clientX / innerWidth - .5; pt.y = e.clientY / innerHeight - .5; } if (drag) { turn = clamp(drag.t - (e.clientX - drag.x) / innerWidth * 3, -.22, .28); } });
   canvas.addEventListener('pointermove', (e) => { if (!drag && e.pointerType === 'mouse') canvas.classList.toggle('key', !!s.keyAt(e.offsetX, e.offsetY)); });
   canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, t: turn }; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener('pointerup', (e) => { if (drag && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6 && !busy) { // the keys work
