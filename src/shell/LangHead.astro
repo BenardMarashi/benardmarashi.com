@@ -1,0 +1,21 @@
+---
+// Tells search engines about both languages, and shows Albanian to visitors in Albania.
+// "In Albania" is read from the device's own time zone, so no visitor address is sent anywhere.
+// A choice made with the language link wins from then on.
+const { lang } = Astro.props;
+const bare = Astro.url.pathname.replace(/^\/sq(?=\/|$)/, '').replace(/\/$/, '') || '/';
+const abs = (p) => new URL(p, Astro.site).href;
+---
+<link rel="alternate" hreflang="en" href={abs(bare)} />
+<link rel="alternate" hreflang="sq" href={abs(`/sq${bare}`)} />
+<link rel="alternate" hreflang="x-default" href={abs(bare)} />
+{lang === 'en' && (
+	<script is:inline>
+		(function () {
+			var choice = null, zone = '';
+			try { choice = localStorage.getItem('lang'); } catch (e) {}
+			try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
+			if (choice === 'sq' || (!choice && zone === 'Europe/Tirane')) location.replace('/sq' + location.pathname + location.search + location.hash);
+		})();
+	</script>
+)}

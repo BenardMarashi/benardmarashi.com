@@ -1,0 +1,10 @@
+---
+import { siteFor } from '../../../data/lang.js';
+import Concept from '../../../shell/Concept.astro';
+export function getStaticPaths() {
+	const { items } = siteFor('sq').portfolio;
+	return items.map((item, i) => ({ params: { id: item.id }, props: { item, next: items[(i + 1) % items.length] } }));
+}
+---
+
+<Concept {...Astro.props} lang="sq" />

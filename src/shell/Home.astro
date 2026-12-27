@@ -1,0 +1,191 @@
+---
+import '../styles/global.css';
+import { siteFor, ui, path } from '../data/lang.js';
+import LangHead from './LangHead.astro';
+import LangSwitch from './LangSwitch.astro';
+import serifFont from '@fontsource/gfs-didot/files/gfs-didot-latin-400-normal.woff2?url';
+import sansFont from '@fontsource-variable/commissioner/files/commissioner-latin-wght-normal.woff2?url';
+
+// The temple prologue is switched off: the rooms are the whole page.
+const { lang } = Astro.props;
+const site = siteFor(lang);
+const t = ui[lang].home;
+const here = site.url + path(lang, '/').replace(/\/$/, lang === 'sq' ? '/' : '');
+const rooms = site.rooms;
+const [first] = rooms;
+const room = Object.fromEntries(site.rooms.map((r) => [r.id, r]));
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang={lang} style={`--wall:${first.wall};--ink:${first.ink}`}>
+	<head>
+		<meta charset="utf-8" />
+		<LangHead lang={lang} />
+		<script is:inline>
+			document.documentElement.classList.add('js');
+			if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('static-intro');
+		</script>
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<title>{site.name}, {site.role}</title>
+		<meta name="description" content={site.description} />
+		<meta name="theme-color" content={first.wall} />
+		<link rel="canonical" href={here} />
+		<link rel="icon" type="image/svg+xml" href="/favicon-signature.svg" />
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content={`${site.name}, ${site.role}`} />
+		<meta property="og:description" content={site.description} />
+		<meta property="og:url" content={here} />
+		<link rel="preload" href={serifFont} as="font" type="font/woff2" crossorigin />
+			<link rel="preload" href={sansFont} as="font" type="font/woff2" crossorigin />
+			{/* The first room's model starts downloading with the page, not after the scripts. */}
+			<link rel="preload" href="/models/king-queen.glb" as="fetch" crossorigin />
+			{/* Temple switched off: <link rel="preload" href="/models/temple.glb" as="fetch" type="model/gltf-binary" crossorigin media="(prefers-reduced-motion: no-preference)" /> */}
+	</head>
+	<body>
+		<div class="wall" aria-hidden="true"></div>
+		<div class="spot" aria-hidden="true"></div>
+		{/* Phones: the bust's own alcove at the top of the screen; the rooms slide under its ledge. */}
+		<div class="niche" aria-hidden="true"></div>
+		<div class="stage" aria-hidden="true">
+			<canvas id="stage"></canvas>
+			<img class="stage-fallback" src="/bust-still.webp" alt="" width="560" height="437" loading="lazy" decoding="async" />
+		</div>
+		<div class="grain" aria-hidden="true"></div>
+		<div class="cursor" aria-hidden="true"></div>
+		<div class="loading" aria-hidden="true"><span></span></div>
+		{/* Parked: the "Locate your weakness." opening frame (src/scripts/opening.js).
+		<div class="opening" data-text={site.intro.opening} aria-hidden="true"><canvas></canvas></div>
+		*/}
+
+		{/* Temple switched off: <a class="skip" href="#philosophy">Skip the introduction</a> */}
+
+		<header class="nav">
+			<a href="#philosophy" class="mono" aria-label={`${site.name}, ${t.back}`}><img src="/signature.svg" alt="" width="72" height="62" /></a>
+			<nav aria-label={t.sections}>
+				{
+					rooms.map((r) => (
+						<a href={`#${r.id}`} data-room-link={r.id}>
+							<span class="nav-num">{r.numeral}</span>
+							<span class="nav-name">{r.name}</span>
+						</a>
+					))
+				}
+				<a class="nav-page" href={path(lang, '/portfolio')}>{t.portfolio}</a>
+				<LangSwitch lang={lang} short />
+			</nav>
+		</header>
+
+		<p class="room-sign" aria-hidden="true">
+			<span class="room-sign-num" data-sign-num>{first.numeral}</span>
+			<span class="room-sign-name" data-sign-name>{first.name}</span>
+		</p>
+
+		<main id="top">
+			<h1 class="visually-hidden">{site.name}: {site.role}, {site.location}</h1>
+
+			{/* The temple prologue is switched off for now (the 3D temple, the statements, the motto
+			   and the name reveal). To restore: un-comment this section, the prologue entry in
+			   site.js rooms, the preload and skip link above, and staticIntro in main.js.
+			<section class="prologue" id="top" data-room="top" aria-labelledby="name-title">
+				<div class="prologue-pin">
+					<img class="prologue-still" src="/temple-still.webp" alt={site.intro.stillAlt} width="946" height="924" decoding="async" />
+					<ol class="beats" aria-label="Approach">
+						{site.intro.statements.map((s) => <li class="beat" data-beat>{s}</li>)}
+					</ol>
+					<p class="motto" data-motto>{site.intro.motto}</p>
+					<div class="ident" data-ident>
+						<h1 class="ident-name" id="name-title">
+							<span class="visually-hidden">{site.name}: {site.role}, {site.location}</span>
+							<span class="ident-line" data-split aria-hidden="true">{site.firstName}</span>
+							<span class="ident-line" data-split aria-hidden="true">{site.lastName}</span>
+						</h1>
+						<p class="ident-meta" data-ident-meta aria-hidden="true">
+							<span>{site.role}</span>
+							<span>{site.location}</span>
+						</p>
+					</div>
+					<div class="cue" data-cue aria-hidden="true"><i></i></div>
+				</div>
+			</section>
+			*/}
+
+			<section class="room" id="philosophy" data-room="philosophy" aria-labelledby="philosophy-title">
+				<div class="room-body room-body--left">
+					<p class="kicker" data-reveal><span>{room.philosophy.numeral}</span>{room.philosophy.name}</p>
+					<h2 id="philosophy-title" data-reveal>{site.philosophy.heading}</h2>
+					<p class="room-intro" data-reveal>{site.philosophy.text}</p>
+					<ol class="method">
+						{
+							site.philosophy.method.map((m, i) => (
+								<li data-reveal>
+									<span class="method-num">{['I', 'II', 'III'][i]}</span>
+									<h3>{m.title}</h3>
+									<p>{m.text}</p>
+								</li>
+							))
+						}
+					</ol>
+				</div>
+			</section>
+
+			<section class="room" id="services" data-room="services" aria-labelledby="services-title">
+				<div class="room-body room-body--right">
+					<p class="kicker" data-reveal><span>{room.services.numeral}</span>{room.services.name}</p>
+					<h2 id="services-title" data-reveal>{site.services.heading}</h2>
+					<ol class="exhibits">
+						{
+							site.services.items.map((s) => (
+								<li class="placard placard--exhibit" data-reveal>
+									<h3 class="placard-title">{s.title}</h3>
+									<p class="placard-text">{s.text}</p>
+									<p class="placard-inv">{s.inv}</p>
+								</li>
+							))
+						}
+					</ol>
+					<p class="room-more"><a href={path(lang, '/portfolio')}>{t.more(site.portfolio.items.length)}</a></p>
+				</div>
+			</section>
+
+			<section class="room" id="foundations" data-room="foundations" aria-labelledby="foundations-title">
+				<div class="room-body room-body--left">
+					<p class="kicker" data-reveal><span>{room.foundations.numeral}</span>{room.foundations.name}</p>
+					<h2 id="foundations-title" data-reveal>{site.foundations.heading}</h2>
+					<ol class="exhibits exhibits--compact">
+						{
+							site.foundations.items.map((e) => (
+								<li class="placard placard--exhibit" data-reveal>
+									<h3 class="placard-title">{e.title}</h3>
+									<p class="placard-medium">{e.school}, {e.years}</p>
+									<p class="placard-inv">{e.inv}</p>
+								</li>
+							))
+						}
+					</ol>
+				</div>
+			</section>
+
+			<section class="room room--contact" id="contact" data-room="contact" aria-labelledby="contact-title">
+				<div class="desk room-body room-body--left">
+					<p class="kicker" data-reveal><span>{room.contact.numeral}</span>{room.contact.name}</p>
+					<h2 id="contact-title" data-reveal>{site.contact.heading}</h2>
+					<p class="room-intro" data-reveal>{site.contact.text}</p>
+					<a class="desk-mail" href={`mailto:${site.email}`} data-reveal>{site.email}</a>
+					<ul class="desk-links" data-reveal>
+						{site.links.map((l) => <li><a href={l.href} rel="noopener">{l.label}</a></li>)}
+					</ul>
+				</div>
+				<footer class="footer">
+					<span>{t.made} © {year}</span>
+					<a href="#top">{t.top}</a>
+				</footer>
+			</section>
+		</main>
+
+		<script type="application/json" id="rooms-data" set:html={JSON.stringify(site.rooms)} />
+		<script>
+			import '../scripts/main.js';
+		</script>
+	</body>
+</html>

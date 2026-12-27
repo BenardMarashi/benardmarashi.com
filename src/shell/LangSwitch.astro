@@ -1,0 +1,7 @@
+---
+import { ui } from '../data/lang.js';
+const { lang, short } = Astro.props; // short: two letters on phones, where the menu is tight
+const to = lang === 'sq' ? 'en' : 'sq';
+const bare = Astro.url.pathname.replace(/^\/sq(?=\/|$)/, '').replace(/\/$/, '') || '/';
+---
+<a class="lang" href={to === 'sq' ? `/sq${bare}` : bare} hreflang={to} lang={to} onclick={`try{localStorage.setItem('lang','${to}')}catch(e){}`}>{short ? <><span class="lang-full">{ui[lang].other}</span><span class="lang-short" aria-hidden="true">{to.toUpperCase()}</span></> : ui[lang].other}</a>
