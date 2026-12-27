@@ -1,3 +1,4 @@
+import { t as tt } from '../lang.js';
 // Fallback without WebGL: the flat drawing of the same yard.
 const $=i=>document.getElementById(i),INK='#161d33',BLUE='#1f45c9',RED='#d93a1f',YEL='#f9c31f';
 /* ---------- yard, seen from above ---------- */
@@ -34,7 +35,7 @@ export default function drawn(){
   // dock face and building roof
   for(let i=0;i<10;i++){const x=x0+i*P;s+=`<rect x="${x-9}" y="${dock-8}" width="${W+18}" height="26" fill="${INK}"/>`}
   s+=`<rect y="${dock+6}" width="1440" height="300" fill="#fff"/><rect y="${dock+6}" width="1440" height="26" fill="${INK}"/>`;
-  for(let i=0;i<10;i++)s+=`<text x="${x0+i*P+W/2}" y="${dock+25.5}" text-anchor="middle" font-family="Overpass Variable" font-weight="800" font-size="17" fill="#fff">Door ${i+1}</text>`;
+  for(let i=0;i<10;i++)s+=`<text x="${x0+i*P+W/2}" y="${dock+25.5}" text-anchor="middle" font-family="Overpass Variable" font-weight="800" font-size="17" fill="#fff">${tt('Door', 'Porta')} ${i+1}</text>`;
   $('yard').innerHTML=s;
   const fit=()=>document.querySelectorAll('.lt').forEach(t=>{t.removeAttribute('transform');const w=document.createElement('canvas').getContext('2d');w.font='900 100px "Overpass Variable"';const e=w.measureText('E'),m=w.measureText(t.textContent),bw=m.actualBoundingBoxLeft+m.actualBoundingBoxRight,rd='OU'.includes(t.textContent),bh=rd?(m.actualBoundingBoxAscent+m.actualBoundingBoxDescent)*318/(t.textContent=='O'?328:323):e.actualBoundingBoxAscent;
     const I=t.textContent=='I',tw=I?24:70,sx=tw/bw,sy=318/bh;t.setAttribute('transform',`translate(${t.dataset.x-tw/2+m.actualBoundingBoxLeft*sx} ${+t.dataset.y+159-(rd?m.actualBoundingBoxDescent*sy-5:0)}) scale(${sx} ${sy})`)});

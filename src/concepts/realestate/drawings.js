@@ -1,3 +1,4 @@
+import { t as tt } from '../lang.js';
 // Drawings carried over from the first round, now with parts that can be addressed.
 export function draw() {
 let sd=11;const R=()=>(sd=sd*16807%2147483647)/2147483647;
@@ -73,7 +74,7 @@ const chim=(x,y,w,h,p='bk')=>wall(x,y-h,w,h,'#8A3126',p)+r(x-3,y-h-5,w+6,6,'#6B1
   f(40.200-10,.8,11,2,0);f(39.200,2.800,2,7,0);f(33,.95,2.800,1.600,3);[[37,1.300],[38.200,1.300],[37,2.200],[38.200,2.200]].forEach(([a,b])=>s+=`<circle cx="${X(a)}" cy="${Y(b)}" r="${.38*q}" fill="none" stroke="#A98088" stroke-width="1.300"/>`);f(30.500,6,5,2.600,2);
   f(27,10.900,3.600,2.300,0,'#FBEAE6');
   later.push(()=>{glass(0,6.500,2.200,X,Y,q);glass(0,9.800,2.200,X,Y,q);s+=r(X(-.05),Y(1.200),.9*q,3*q,'#fff');swing(.4,1.200,3,1,1,X,Y,q);glass(41.250,4.500,5,X,Y,q);s+=r(X(41.200),Y(10.200),.9*q,2.600*q,'#fff');swing(41.600,12.800,2.600,-1,-1,X,Y,q)});
-  lbl(X(11.500),Y(5.200)-6,'Living room','12 × 15 ft');lbl(X(20),Y(8.700),'Dining','');lbl(X(35.500),Y(11.300)-6,'Kitchen','12 × 14 ft');hit('living',.75,.75,14.4,12.5,X,Y,q);hit('dining',15.2,4,11.1,9.25,X,Y,q);hit('stair',15.2,.75,11,3.1,X,Y,q);hit('kitchen',26.7,.75,14.55,12.5,X,Y,q)});
+  lbl(X(11.500),Y(5.200)-6,tt('Living room', 'Dhoma e ndenjes'),'12 × 15 ft');lbl(X(20),Y(8.700),tt('Dining', 'Ngrënia'),'');lbl(X(35.500),Y(11.300)-6,tt('Kitchen', 'Kuzhina'),'12 × 14 ft');hit('living',.75,.75,14.4,12.5,X,Y,q);hit('dining',15.2,4,11.1,9.25,X,Y,q);hit('stair',15.2,.75,11,3.1,X,Y,q);hit('kitchen',26.7,.75,14.55,12.5,X,Y,q)});
  const cap=(x,y,t)=>s+=`<text x="${x}" y="${y}" font-family="Instrument Sans Variable" font-size="15" font-weight="600" fill="${I}">${t}</text>`;
  const q2=9.800;
  [[10,'2'],[446,'3']].forEach(([ox,n])=>plan(ox,346,q2,n,(X,Y,q)=>{
@@ -85,10 +86,10 @@ const chim=(x,y,w,h,p='bk')=>wall(x,y-h,w,h,'#8A3126',p)+r(x-3,y-h-5,w+6,6,'#6B1
   f(8.300,3.500,5.800,6.500,3);f(12.700,3.900,1.200,2.600,2);f(12.700,7,1.200,2.600,2);
   if(n=='2'){f(34.500,3.500,5.800,6.500,3);f(39,3.900,1.200,2.600,2);f(39,7,1.200,2.600,2)}
   later.push(()=>{glass(0,2.500,2.500,X,Y,q);glass(0,8.500,2.500,X,Y,q);glass(41.250,2.500,2.500,X,Y,q);glass(41.250,8.500,2.500,X,Y,q)});
-  lbl(X(4.700),Y(6.900),n=='2'?'Bed 1':'Bed 3','',13);if(n=='2')lbl(X(31.200),Y(6.900),'Bed 2','',13);else lbl(X(34.700),Y(7.300),'Roof deck','',13);
+  lbl(X(4.700),Y(6.900),n=='2'?tt('Bed 1', 'Gjumi 1'):tt('Bed 3', 'Gjumi 3'),'',13);if(n=='2')lbl(X(31.200),Y(6.900),tt('Bed 2', 'Gjumi 2'),'',13);else lbl(X(34.700),Y(7.300),tt('Roof deck', 'Tarraca'),'',13);
   if(n=='2'){hit('bed1',.75,.75,13.5,12.5,X,Y,q);hit('bath',14.7,7.6,6.6,5.65,X,Y,q);hit('closet',21.7,7.6,6.1,5.65,X,Y,q);hit('bed2',28.3,.75,13,12.5,X,Y,q)}else{hit('bed3',.75,.75,13.5,12.5,X,Y,q);hit('landing',14.7,4.7,13,8.5,X,Y,q);hit('deck',28.3,.75,13,12.5,X,Y,q)}}));
  if(1){for(let i=1;i<13;i++)s+=pa(`M${446+(28.300+i)*q2} ${346+.8*q2}v${12.400*q2}`,'none','#A98088',1,'opacity=".35"')}
- cap(10,12,'First floor');cap(10,338,'Second floor');cap(446,338,'Third floor');
+ cap(10,12,tt('First floor', 'Kati i parë'));cap(10,338,tt('Second floor', 'Kati i dytë'));cap(446,338,tt('Third floor', 'Kati i tretë'));
  document.getElementById('pl').innerHTML=s})();
 
 /* ---------- row thumbs ---------- */

@@ -1,6 +1,7 @@
+import { sq, t as tt } from '../lang.js';
 const NS = 'http://www.w3.org/2000/svg', INK = '#12191c', TODAY = 31;
-const MONTHS = ['Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'];
-const TASKS = [['Permits and buyout', 0, 9, 'd'], ['Excavation and footings', 7, 16, 'd'], ['Steel fabrication', 4, 18, 'd'], ['Steel erection', 18, 26, 'd'], ['Slabs on deck', 22, 33, 'c'], ['Curtain wall', 29, 42, 'c'], ['Set rooftop air handlers', 34, 36, 'c'], ['Roofing', 33, 42, 'c'], ['Ductwork and piping', 28, 46, 's'], ['Drywall and ceilings', 38, 54, 's'], ['Finishes and casework', 48, 62, 'c'], ['Commissioning, handover', 60, 68, 'c']];
+const MONTHS = sq ? ['Mar', 'Pri', 'Maj', 'Qer', 'Korr', 'Gush', 'Sht', 'Tet', 'Nën', 'Dhj', 'Jan', 'Shk', 'Mar', 'Pri', 'Maj', 'Qer', 'Korr', 'Gush'] : ['Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'];
+const TASKS = [[tt('Permits and buyout', 'Lejet dhe kontratat'), 0, 9, 'd'], [tt('Excavation and footings', 'Gërmimi dhe themelet'), 7, 16, 'd'], [tt('Steel fabrication', 'Prodhimi i çelikut'), 4, 18, 'd'], [tt('Steel erection', 'Montimi i çelikut'), 18, 26, 'd'], [tt('Slabs on deck', 'Soletat'), 22, 33, 'c'], [tt('Curtain wall', 'Fasada prej xhami'), 29, 42, 'c'], [tt('Set rooftop air handlers', 'Klimat e çatisë'), 34, 36, 'c'], [tt('Roofing', 'Mbulimi i çatisë'), 33, 42, 'c'], [tt('Ductwork and piping', 'Kanalet dhe tubat'), 28, 46, 's'], [tt('Drywall and ceilings', 'Muret dhe tavanet'), 38, 54, 's'], [tt('Finishes and casework', 'Punimet e fundit'), 48, 62, 'c'], [tt('Commissioning, handover', 'Kolaudimi, dorëzimi'), 60, 68, 'c']];
 // What a late delivery does. With the plan, the east roof closes first and drywall starts on level 2, which absorbs four weeks.
 export function effect(late, plan) {
   const slip = plan ? Math.max(0, late - 4) : late;
@@ -25,7 +26,7 @@ export function gantt(svg) {
     ghost = e('rect', { y: bars[6].by, height: 16, width: 2 * pw, x: X(34), fill: 'none', stroke: INK, 'stroke-dasharray': '3 3' });
     note = e('text', { y: bars[6].by + 13, 'font-size': 14, 'font-weight': 650, fill: INK });
     line = e('path', { stroke: INK, 'stroke-width': 2 });
-    tag = e('g', {}); const r = e('rect', { x: -31, y: 0, width: 62, height: 25, fill: INK }), t = e('text', { x: 0, y: 17, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 650, fill: '#fff' }, 'Today'); tag.append(r, t);
+    tag = e('g', {}); const r = e('rect', { x: -31, y: 0, width: 62, height: 25, fill: INK }), t = e('text', { x: 0, y: 17, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 650, fill: '#fff' }, tt('Today', 'Sot')); tag.append(r, t);
     if (wide) svg.append(line, tag); else svg.insertBefore(line, svg.children[1]); bars.forEach((b) => e('text', b.name, b.t)); svg.append(tag);
     draw();
   }
@@ -33,7 +34,7 @@ export function gantt(svg) {
     const Hh = top + rh * 12 + 6;
     state.forEach(([, a, b, k], i) => { const { plan, done } = bars[i], d = Math.min(b, Math.max(a, now)); plan.setAttribute('x', X(a)); plan.setAttribute('width', (b - a) * pw); plan.setAttribute('fill', k === 's' ? '#a9bcc2' : k === 'd' ? '#c9603f' : '#e8451c'); done.setAttribute('x', X(a)); done.setAttribute('width', Math.max(0, d - a) * pw); });
     shade.setAttribute('width', now * pw); line.setAttribute('d', `M${X(now)} ${top}V${Hh}`); tag.setAttribute('transform', `translate(${X(now)} ${wide ? top + 11.18 * rh : 12})`);
-    ghost.style.opacity = late ? 1 : 0; note.textContent = late ? `${late} week${late > 1 ? 's' : ''} late` : 'On time';
+    ghost.style.opacity = late ? 1 : 0; note.textContent = late ? tt(`${late} week${late > 1 ? 's' : ''} late`, `${late} javë vonesë`) : tt('On time', 'Në kohë');
     note.setAttribute('x', X(state[6][2]) + 10);
   }
   function step() {

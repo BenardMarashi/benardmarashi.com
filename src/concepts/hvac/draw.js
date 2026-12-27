@@ -1,3 +1,4 @@
+import { t as tt } from '../lang.js';
 let R=11;const rnd=()=>(R=R*16807%2147483647)/2147483647,N='#10284a';
 const mk=()=>{const o=[];const a=s=>o.push(s);return{o,a,r:(x,y,w,h,f,rx=0,e='')=>a(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" rx="${rx}" ${e}/>`),p:(d,f='none',s='none',w=0,e='')=>a(`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" ${e}/>`),c:(x,y,q,f,e='')=>a(`<circle cx="${x}" cy="${y}" r="${q}" fill="${f}" ${e}/>`),t:(x,y,s,f=N,z=15,w=600,e='')=>a(`<text x="${x}" y="${y}" fill="${f}" font-size="${z}" font-weight="${w}" ${e}>${s}</text>`)}};
 const AIR='#f0532d',RET='#8ccbe6',CW='#2563c9',HW='#c91f45',DR='#7d8c84';
@@ -32,12 +33,12 @@ a('</g>');
  // drain
  r(x+w-20,y+520,40,14,'#d9a441',2,`stroke="${N}" stroke-width="3"`);
  const notes=[];const cl=(px,py,ty,h1,l1,l2)=>{notes.push([h1,l1,l2]);const k=notes.length;a(`<g class="num"><circle cx="${px}" cy="${py}" r="17" fill="#10284a"/><text x="${px}" y="${py+7}" text-anchor="middle" font-size="21" font-weight="800" fill="#fff">${k}</text></g><g class="call">`);p(`M${px} ${py}L1030 ${ty}H1052`,'none',N,2);c(px,py,6,'#fff',`stroke="${N}" stroke-width="3"`);a(`<text class="d" x="1064" y="${ty+8}" font-size="27" fill="${N}">${h1}</text>`);t(1064,ty+34,l1,N,17,500);if(l2)t(1064,ty+57,l2,N,17,500);a('</g>')};
- cl(x+226,140,130,'Hot outlet','Rust here means the pipe,','not always the tank.');
- cl(x+w+21,y+96,252,'Relief valve','Opens if pressure climbs.','A steady drip needs a look.');
- cl(x+202,y+190,374,'Anode rod','Corrodes so the tank won\'t.','Replace it every few years.');
- cl(x+74,y+330,496,'Dip tube','Sends cold water to the bottom.','Cracked: short, lukewarm showers.');
- cl(x+220,y+536,680,'Sediment','Hard water leaves it behind.','It rumbles. Flush it once a year.');
- cl(x+200,y+622,802,'Burner','Should burn blue. Yellow flames','mean call us today.');
+ cl(x+226,140,130,tt('Hot outlet', 'Dalja e ngrohtë'),tt('Rust here means the pipe,', 'Ndryshku këtu tregon tubin,'),tt('not always the tank.', 'jo gjithmonë bojlerin.'));
+ cl(x+w+21,y+96,252,tt('Relief valve', 'Valvula e sigurisë'),tt('Opens if pressure climbs.', 'Hapet kur rritet presioni.'),tt('A steady drip needs a look.', 'Nëse pikon vazhdimisht, duhet parë.'));
+ cl(x+202,y+190,374,tt('Anode rod', 'Anoda'),tt('Corrodes so the tank won\'t.', 'Gërryhet ajo, që të shpëtojë bojleri.'),tt('Replace it every few years.', 'Ndërrohet çdo disa vjet.'));
+ cl(x+74,y+330,496,tt('Dip tube', 'Tubi i brendshëm'),tt('Sends cold water to the bottom.', 'E çon ujin e ftohtë në fund.'),tt('Cracked: short, lukewarm showers.', 'I çarë: dushe të shkurtra, të vakëta.'));
+ cl(x+220,y+536,680,tt('Sediment', 'Llumi'),tt('Hard water leaves it behind.', 'E lë uji i fortë.'),tt('It rumbles. Flush it once a year.', 'Gjëmon. Shpëlajeni një herë në vit.'));
+ cl(x+200,y+622,802,tt('Burner', 'Djegësi'),tt('Should burn blue. Yellow flames', 'Flaka duhet të jetë blu. E verdhë'),tt('mean call us today.', 'do të thotë: telefononi sot.'));
  T.innerHTML=g.o.join('');list.innerHTML=notes.map((n,i)=>`<li><i>${i+1}</i><b>${n[0]}</b><span>${n[1]} ${n[2]||''}</span></li>`).join('')}
 
 // ================= FOOTER STREET

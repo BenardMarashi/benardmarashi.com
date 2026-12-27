@@ -4,6 +4,7 @@ import { LAST, LOW, PITCH, PENT_PITCH, TOP, baseY, onFloor } from './data.js';
 import { SUN, U, makeCity, makeSky, makeTower } from './world.js';
 import { createHome, prefetch } from './home.js';
 import { makePhotos } from './photo.js';
+import { t as tt } from '../lang.js';
 
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), D2R = Math.PI / 180;
 // evening: how far the live room is pulled towards the tones of its rendered picture (colour x gain ^ gamma, measured per room)
@@ -73,9 +74,9 @@ export async function start({ S, bus, go, pick, eye, say }) {
   // ------------------------------------------------------------ the home builds itself
   const grow = { on: false, t: 0, speed: 1, walls: false, furn: false, full: false, lift: 0 }; let eve = S.eve ? 1 : 0, gain = S.state === 'room' ? 1 : 0, focus = 0, lastProbe = '', ride = null;
   async function open(h) {
-    const my = ++seq, fast = home && home.home.type === h.type; home?.dispose(); home = null; say('Drawing the plan'); const n = await createHome(h, renderer, small, st.invalidate); if (my !== seq) return n.dispose(); n.camera = camera; home = n; const y = baseY(h.floor); n.group.position.y = n.slab.position.y = y; scene.add(n.slab, n.group);
+    const my = ++seq, fast = home && home.home.type === h.type; home?.dispose(); home = null; say(tt('Drawing the plan', 'Po vizatohet plani')); const n = await createHome(h, renderer, small, st.invalidate); if (my !== seq) return n.dispose(); n.camera = camera; home = n; const y = baseY(h.floor); n.group.position.y = n.slab.position.y = y; scene.add(n.slab, n.group);
     TU.uCut.value = h.floor; Object.assign(grow, { on: true, t: 0, speed: fast ? 1.7 : 1, walls: false, furn: false, full: false, wt: 0, ft: 0, lt: 0 }); lastProbe = ''; st.invalidate();
-    try { await n.walls(S.eve); if (my !== seq) return; grow.walls = true; st.invalidate(); await n.furnish(); if (my !== seq) return; grow.furn = true; st.invalidate(); await n.light(S.eve); if (my !== seq) return; grow.full = true; st.invalidate(); if (S.room) probe(); } catch (e) { console.warn(e); say('The furniture did not arrive. Check your connection and choose the floor again.'); }
+    try { await n.walls(S.eve); if (my !== seq) return; grow.walls = true; st.invalidate(); await n.furnish(); if (my !== seq) return; grow.furn = true; st.invalidate(); await n.light(S.eve); if (my !== seq) return; grow.full = true; st.invalidate(); if (S.room) probe(); } catch (e) { console.warn(e); say(tt('The furniture did not arrive. Check your connection and choose the floor again.', 'Mobiliet nuk mbërritën. Kontrolloni lidhjen dhe zgjidheni katin sërish.')); }
   }
   function close() { seq++; grow.on = false; say(''); }
   function probe() { const r = home?.plan.rooms.find((x) => x.id === S.room); if (!r || !grow.furn || lastProbe === S.room + eve.toFixed(1)) return; lastProbe = S.room + eve.toFixed(1); home.reflect(scene, r); }
@@ -87,7 +88,7 @@ export async function start({ S, bus, go, pick, eye, say }) {
       const s = sp * grow.speed; grow.t += s; const u = home.u, L = home.lines; L.uDraw.value = clamp((grow.t - 0.5) / 1.3, 0, 1);
       if (grow.walls && L.uDraw.value > 0.8) grow.wt = Math.min(1, grow.wt + s / 1.3); if (grow.furn && grow.wt > 0.72) grow.ft = Math.min(1, grow.ft + s / 2.6); if (grow.ft > 0.8) grow.lt = Math.min(1, grow.lt + s / 1.7);
       u.uWall.value = grow.wt; u.uRise.value = grow.ft; u.uLit.value = grow.lt; u.uFloor.value = clamp(grow.ft * 1.5 - 0.1, 0, 1); L.uFade.value = 1 - clamp(grow.ft * 1.5 - 0.3, 0, 1);
-      say(grow.lt >= 1 && grow.full ? '' : grow.ft > 0.8 ? 'Letting the light in' : grow.ft > 0 ? 'Furnishing: ' + home.plan.rooms[Math.min(home.plan.rooms.length - 1, Math.floor((grow.ft / 0.86) * home.plan.rooms.length))].label.toLowerCase() : grow.wt > 0 ? 'Raising the walls' : 'Drawing the plan');
+      say(grow.lt >= 1 && grow.full ? '' : grow.ft > 0.8 ? tt('Letting the light in', 'Po hyn drita') : grow.ft > 0 ? tt('Furnishing: ', 'Po mobilohet: ') + home.plan.rooms[Math.min(home.plan.rooms.length - 1, Math.floor((grow.ft / 0.86) * home.plan.rooms.length))].label.toLowerCase() : grow.wt > 0 ? tt('Raising the walls', 'Po ngrihen muret') : tt('Drawing the plan', 'Po vizatohet plani'));
       if (grow.lt >= 1) { if (grow.full) { grow.on = false; if (S.room) probe(); } } if (grow.t < 2.4 || (grow.walls && grow.wt < 1) || (grow.furn && (grow.ft < 1 || grow.lt < 1))) moving = true;
     }
     return moving;
@@ -120,7 +121,7 @@ export async function start({ S, bus, go, pick, eye, say }) {
   const room0 = (id) => { const r = home.plan.rooms.find((x) => x.id === id) || home.plan.rooms[0]; return [r.view.p[0], r.view.p[1]]; };
   function probeOff() { if (home) { home.u.uProbeOn.value = 0; lastProbe = ''; } }
   let pf = 0; const prefetchSoon = () => { clearTimeout(pf); pf = setTimeout(() => prefetch(S.home.type, S.eve), 350); };
-  const hint = document.querySelector('[data-hint]'); const hintFor = () => { hint.textContent = S.state === 'tower' ? 'Drag to turn the tower' : S.state === 'home' ? 'Drag to turn, choose a room to step in' : 'Drag to look around'; hint.classList.add('on'); clearTimeout(hintFor.t); hintFor.t = setTimeout(() => hint.classList.remove('on'), 6000); };
+  const hint = document.querySelector('[data-hint]'); const hintFor = () => { hint.textContent = S.state === 'tower' ? tt('Drag to turn the tower', 'Tërhiqeni për ta rrotulluar kullën') : S.state === 'home' ? tt('Drag to turn, choose a room to step in', 'Tërhiqeni për ta rrotulluar, zgjidhni një dhomë për të hyrë') : tt('Drag to look around', 'Tërhiqni për të parë përreth'); hint.classList.add('on'); clearTimeout(hintFor.t); hintFor.t = setTimeout(() => hint.classList.remove('on'), 6000); };
 
   // ------------------------------------------------------------ pointer
   const ray = new Raycaster(), ndc = new Vector2(); let drag = null;

@@ -1,0 +1,134 @@
+<header class="hero" id="top">
+  <nav>
+    <a class="logo" href="#top"><svg width="38" height="34" viewBox="0 0 38 34" fill="#3d0b1f" aria-hidden="true"><rect x="14.5" y="0" width="9" height="8" rx="3.4"/><rect x="5" y="3.5" width="9" height="8" rx="3.6" transform="rotate(-38 9.5 7.5)"/><rect x="24" y="3.5" width="9" height="8" rx="3.6" transform="rotate(38 28.5 7.5)"/><rect x="0" y="12.5" width="9.6" height="9.6" rx="3.4"/><rect x="28.4" y="12.5" width="9.6" height="9.6" rx="3.4"/><rect x="0" y="24" width="9.6" height="9.6" rx="3.4"/><rect x="28.4" y="24" width="9.6" height="9.6" rx="3.4"/></svg>Pellam Row Dental</a>
+    <span class="links"><a href="#fill">Trajtimi</a><a href="#fees">Çmimet</a><a href="#nervous">Keni frikë?</a><a href="#visit">Ku jemi</a></span>
+    <a class="tel" href="tel:+14015550142">(401) 555-0142</a>
+  </nav>
+  <div class="say">
+    <h1>Shihni atë që sheh dentisti.</h1>
+    <p class="lead">Çdo check-up te Pellam Row mbaron me kartelën tuaj: çdo dhëmb, çfarë gjetëm, sa kushton rregullimi dhe çfarë ndodh nëse prisni.</p>
+    <div class="cta"><a class="btn" href="#book" data-pick="checkup">Lini takim për check-up</a><a class="ln" href="#fees">Shihni çmimet</a></div>
+  </div>
+  <div class="mouth" id="mouth">
+    <canvas id="arch" aria-hidden="true"></canvas>
+    <svg class="lead-line" aria-hidden="true"><path id="ll" fill="none" stroke="#2438d8" stroke-width="3" stroke-linecap="round"/><circle id="lc" r="5" opacity="0" fill="#2438d8"/></svg>
+    <div id="nums" role="group" aria-label="Zgjidhni një dhëmb, nga 1 në 16"></div>
+  </div>
+  <aside class="note" id="note" aria-live="polite">
+    <h3>Dhëmbi 14 ka një karies të vogël</h3>
+    <p>Është në brazdën me të cilën përtypni. Nuk e ka arritur nervin, ndaj mjafton një mbushje.</p>
+    <dl><dt>Mbushje, një vizitë</dt><dd>$210</dd><dt>Nëse arrin nervin</dt><dd>$1 480</dd></dl>
+    <div class="step"><button type="button" data-d="-1" aria-label="Dhëmbi i mëparshëm"><svg viewBox="0 0 24 24"><path d="M15 5L8 12L15 19"/></svg></button><span>Dhëmballa e parë, lart majtas</span><button type="button" data-d="1" aria-label="Dhëmbi tjetër"><svg viewBox="0 0 24 24"><path d="M9 5L16 12L9 19"/></svg></button></div>
+  </aside>
+</header>
+
+<section class="fill" id="fill">
+  <div class="w top">
+    <h2>Si duket një mbushje nga brenda</h2>
+    <p>Shumica e njerëzve e kanë bërë një, por askush nuk ua ka treguar çfarë ndodhi. Ky është dhëmbi 14 i kartelës më sipër, i prerë përgjysmë, gjatë një vizite të vetme pesëdhjetëminutëshe.</p>
+  </div>
+  <svg width="0" height="0" style="position:absolute"><defs>
+    <path id="tO" d="M40 158C18 118 24 50 62 34C86 25 100 56 122 60C142 54 156 24 182 34C220 50 226 118 204 158C206 226 200 312 180 362C172 380 158 374 155 356C151 306 148 262 122 246C96 262 93 306 89 356C86 374 72 380 64 362C44 312 38 226 40 158Z"/>
+    <path id="tD" d="M43 164C48 124 46 84 72 66C90 58 104 82 122 86C140 82 154 58 172 66C198 84 196 124 201 164C203 226 197 310 178 358C171 372 160 368 157 354C153 302 148 256 122 240C96 256 91 302 87 354C84 368 73 372 66 358C47 310 41 226 43 164Z"/>
+    <path id="tP" d="M84 150C80 124 84 112 92 104C100 122 112 128 122 128C132 128 144 122 152 104C160 112 164 124 160 150C160 178 172 250 168 344C160 280 150 220 122 208C94 220 84 280 76 344C72 250 84 178 84 150Z"/>
+    <clipPath id="cT"><use href="#tO"/></clipPath>
+    <linearGradient id="gE" x1="0" x2="1"><stop offset="0" stop-color="#e9dfe4"/><stop offset=".22" stop-color="#fff"/><stop offset=".75" stop-color="#fdf8f7"/><stop offset="1" stop-color="#dccfd6"/></linearGradient>
+    <linearGradient id="gD" x1="0" x2="1"><stop offset="0" stop-color="#eec98c"/><stop offset=".35" stop-color="#f9e2b0"/><stop offset="1" stop-color="#e8bd7d"/></linearGradient>
+    <pattern id="bone" width="26" height="22" patternUnits="userSpaceOnUse"><rect width="26" height="22" fill="#f8d3cb"/><ellipse cx="7" cy="6" rx="4.6" ry="3" fill="#efb9b2"/><ellipse cx="19" cy="16" rx="5" ry="3.2" fill="#efb9b2"/><circle cx="20" cy="4" r="1.8" fill="#efb9b2"/><circle cx="5" cy="17" r="2" fill="#efb9b2"/></pattern>
+    <g id="tooth">
+      <use href="#tO" fill="none" stroke="#c9536f" stroke-width="7"/>
+      <use href="#tO" fill="url(#gE)"/>
+      <use href="#tD" fill="url(#gD)"/>
+      <g clip-path="url(#cT)" stroke="#d9a964" stroke-width="1" opacity=".55" fill="none"><path d="M92 104L70 68M88 118L54 92M85 134L48 122M84 150L44 152M152 104L174 68M156 118L190 92M159 134L196 122M160 150L200 152M108 124L98 78M136 124L146 78M122 128V88M82 190L46 200M80 230L50 244M78 270L56 288M162 190L198 200M164 230L194 244M166 270L188 288"/></g>
+      <use href="#tP" fill="#e2506e"/>
+      <path d="M92 132C98 170 86 240 78 330M152 132C146 170 158 240 166 330" stroke="#8f1836" stroke-width="3" fill="none"/>
+      <path d="M100 136C104 168 96 220 82 300M144 136C140 168 148 220 162 300" stroke="#2438d8" stroke-width="2.4" fill="none"/>
+      <path d="M46 116C36 92 42 62 62 48" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"/>
+    </g>
+    <g id="ground">
+      <path d="M-70 236C-20 226 10 236 40 224L122 250L204 224C234 236 264 226 314 236V520H-70Z" fill="url(#bone)"/>
+      <path d="M-70 196C-40 182 0 192 22 168C30 160 36 158 41 158C44 190 42 214 42 246C10 256 -30 244 -70 256Z" fill="#f08da0"/>
+      <path d="M314 196C284 182 244 192 222 168C214 160 208 158 203 158C200 190 202 214 202 246C234 256 274 244 314 256Z" fill="#f08da0"/>
+      <path d="M-70 196C-40 182 0 192 22 168C30 160 36 158 41 158M314 196C284 182 244 192 222 168C214 160 208 158 203 158" fill="none" stroke="#fbb9c5" stroke-width="5"/>
+    </g>
+  </defs></svg>
+  <div class="stages">
+    <div class="stage" id="s1"><svg viewBox="-58 -50 360 470" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#ground"/><use href="#tooth"/><g clip-path="url(#cT)"><g class="decay"><path d="M114 52C116 72 112 80 104 88C98 104 110 114 122 114C136 114 148 102 140 88C132 80 130 72 132 52Z" fill="#7a3b1c"/><path d="M118 54C119 74 116 84 111 92C110 102 116 106 122 106C130 106 136 100 132 91C127 82 126 72 127 54Z" fill="#3b160a"/></g></g></svg>
+      <div><h3>Kariesi</h3><p>Prishja hyn nga një brazdë dhe përhapet sapo kalon smaltin.</p></div></div>
+    <div class="stage alt" id="s2"><svg viewBox="-58 -50 360 470" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#ground"/><use href="#tooth"/><g clip-path="url(#cT)"><g class="decay"><path d="M114 52C116 72 112 80 104 88C98 104 110 114 122 114C136 114 148 102 140 88C132 80 130 72 132 52Z" fill="#7a3b1c"/><path d="M118 54C119 74 116 84 111 92C110 102 116 106 122 106C130 106 136 100 132 91C127 82 126 72 127 54Z" fill="#3b160a"/></g></g>
+      <clipPath id="cut"><rect id="cutr" x="90" y="20" width="66" height="104"/></clipPath>
+      <g clip-path="url(#cut)"><path d="M100 30L104 84C102 104 108 116 122 116C136 116 142 104 140 84L146 30Z" fill="#fbdbe1"/><path d="M103.500 53L104 84C102 104 108 116 122 116C136 116 142 104 140 84L142.500 50" fill="none" stroke="#b98238" stroke-width="2.500"/></g>
+      <g id="bur"><path d="M116 -160H130V26L127 34H119L116 26Z" fill="#8a93a8"/><path d="M118.500 -160H122V30H119.500L118.500 26Z" fill="#dfe5f0"/><path d="M120 34H126V68H120Z" fill="#5d667c"/><path d="M116 70Q116 66 123 66Q130 66 130 70L128 88Q123 94 118 88Z" fill="#c9d0de"/><clipPath id="cb"><path d="M116 70Q116 66 123 66Q130 66 130 70L128 88Q123 94 118 88Z"/></clipPath><g clip-path="url(#cb)"><path id="flute" d="M112 50L134 63M112 57L134 70M112 64L134 77M112 71L134 84M112 78L134 91M112 85L134 98" stroke="#5d667c" stroke-width="1.800"/></g></g>
+      <g id="chips" fill="#7a3b1c"><circle cx="100" cy="30" r="2.600"/><circle cx="148" cy="26" r="2"/><circle cx="94" cy="14" r="1.600"/><circle cx="156" cy="12" r="2.400"/><circle cx="108" cy="8" r="1.800"/></g></svg>
+      <div><h3>I pastruar</h3><p>Jeni me anestezi. Heqim vetëm pjesën e butë dhe nuk e prekim dhëmbin e shëndetshëm.</p></div></div>
+    <div class="stage" id="s3"><svg viewBox="-58 -50 360 470" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#ground"/><use href="#tooth"/>
+      <path d="M103 48L104 84C102 104 108 116 122 116C136 116 142 104 140 84L143 48Z" fill="#fde9ec"/>
+      <g id="lay"><path d="M103.200 92C103 108 110 116 122 116C134 116 141 108 141 92Q122 98 103.200 92Z" fill="#8391fb"/><path d="M103.800 76L103.200 92Q122 98 141 92L140.500 76Q122 82 103.800 76Z" fill="#a5affd"/><path d="M103.500 60L103.800 76Q122 82 140.500 76L141.500 60Q122 70 103.500 60Z" fill="#c9d0ff"/></g>
+      <g id="lamp"><path id="beam" d="M92 -10H152L143 66H101Z" fill="#2438d8" opacity=".2"/><path d="M72 -160H172V-30Q172 -20 160 -20H84Q72 -20 72 -30Z" fill="#3d0b1f"/><path d="M92 -20H152L146 -8H98Z" fill="#2438d8"/></g></svg>
+      <div><h3>I mbushur me shtresa</h3><p>Rrëshira në ngjyrën e dhëmbit vihet pak nga pak. Një dritë blu forcon çdo shtresë.</p></div></div>
+    <div class="stage alt" id="s4"><svg viewBox="-58 -50 360 470" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#ground"/><use href="#tooth"/>
+      <g clip-path="url(#cT)"><path d="M102 40L104 84C102 104 108 116 122 116C136 116 142 104 140 84L143 40Z" fill="#fff6ee" stroke="#d9c3bb" stroke-width="1.500"/></g>
+      <path id="marks" d="M52 41Q68 28 88 40M160 38Q176 29 192 41" stroke="#2438d8" stroke-width="6" stroke-linecap="round" fill="none" opacity=".8"/>
+      <path id="paper" d="M-70 -14C-10 -6 40 0 70 1C96 2 104 8 122 9C140 8 150 2 176 1C210 0 260 -6 314 -18" stroke="#2438d8" stroke-width="5" fill="none"/></svg>
+      <div><h3>Kafshimi i kontrolluar</h3><p>Kafshoni një letër blu. Nëse lë shenjë tepër të fortë, e lëmojmë atë pikë.</p></div></div>
+  </div>
+</section>
+
+<section class="sound" id="nervous"><div class="w">
+  <div class="top"><h2>Nga pesëdhjetë minuta vizitë, turjela punon rreth katër</h2>
+  <div class="side"><p>Nëse ju mban larg zhurma, ja një mbushje e vogël ashtu siç do ta dëgjonit. Ngrini dorën e majtë kur të doni dhe ndalojmë, pa kërkuar shpjegim. Kufjet janë te karrigia.</p>
+    <div class="hand"><button class="btn" type="button" id="play">Dëgjoni vizitën</button><span id="clock" aria-live="off">50 minuta, nga fillimi në fund</span></div></div></div>
+  <div class="score" id="score"><svg id="wave" role="img" aria-label="Zhurma gjatë një vizite pesëdhjetëminutëshe për mbushje"></svg><div id="tags"></div></div>
+</div></section>
+
+<section class="book" id="book"><div class="w">
+  <div class="txt"><h2>Zgjidhni orën dhe shihni çmimin para se të vini</h2>
+    <p>Na tregoni çfarë ju shqetëson dhe ju mbajmë kohën e duhur. Vlerësimi llogarit sigurimin tuaj nëse e shtoni, dhe çmimin e plotë nëse jo.</p>
+    <p>Keni dhimbje sot? Më mirë na telefononi. Orën e parë pas drekës e mbajmë të lirë për këtë.</p>
+    <a class="g big" href="tel:+14015550142">(401) 555-0142</a></div>
+  <div class="ui">
+    <div class="l">
+      <h3>Për çfarë keni nevojë?</h3>
+      <div class="chips" id="need"><button type="button" data-k="checkup">Check-up dhe pastrim</button><button type="button" data-k="filling" aria-pressed="true">Mbushje</button><button type="button" data-k="crown">Këllëf</button><button type="button" data-k="hurts">Diçka më dhemb</button><button type="button" data-k="child">Vizita e parë e fëmijës</button></div>
+      <h3 id="month">Javën e ardhshme, me Dr. Ines Okafor-Lind</h3>
+      <div class="days" id="days"></div>
+      <label class="tick"><input type="checkbox" id="ins" checked><span>Kam sigurim dentar</span></label>
+    </div>
+    <div class="r" id="slip" aria-live="polite">
+      <p class="when" id="when"></p>
+      <p id="what"></p>
+      <p style="margin-top:12px">Nëse gjejmë diçka tjetër, ndalojmë dhe ju tregojmë më parë çmimin e ri.</p>
+      <dl><div><dt>Çmimi ynë</dt><dd id="f1"></dd></div><div id="insrow"><dt>Sigurimi paguan</dt><dd id="f2"></dd></div><div><dt>Ju paguani</dt><dd id="f3"></dd></div></dl>
+      <button class="btn" type="button" id="hold">Rezervoni këtë orë</button>
+    </div>
+  </div>
+</div></section>
+
+<section class="fees" id="fees"><div class="w">
+  <div><h2>Të gjitha çmimet tona, në një vend</h2>
+    <p class="hint">Shënoni çfarë ju duhet dhe ne e mbledhim shumën.</p>
+    <label class="row"><input type="checkbox" value="185" checked data-free><b>Check-up, radiografi dhe pastrim</b><em>$185</em><small>Rreth një orë. Dilni me kartelën tuaj.</small></label>
+    <label class="row"><input type="checkbox" value="210" checked><b>Mbushje</b><em>$210</em><small>Një sipërfaqe. Çdo sipërfaqe tjetër shton $45.</small></label>
+    <label class="row"><input type="checkbox" value="260"><b>Pastrim i thellë, për çerek goje</b><em>$260</em><small>Vetëm kur e kërkojnë mishrat. Jua tregojmë matjet.</small></label>
+    <label class="row"><input type="checkbox" value="240"><b>Heqje dhëmbi</b><em>$240</em><small>Heqje e thjeshtë, me një telefonatë kontrolli të nesërmen.</small></label>
+    <label class="row"><input type="checkbox" value="1340"><b>Këllëf porcelani</b><em>$1 340</em><small>Dy vizita, me dy javë mes tyre. Këllëfi i përkohshëm përfshihet.</small></label>
+    <label class="row"><input type="checkbox" value="390"><b>Mbrojtëse nate</b><em>$390</em><small>Masa merret këtu, vendoset pas një jave.</small></label>
+    <div class="sum" aria-live="polite"><div><span>Vizita juaj</span><b id="t1">$395</b></div><div><span>Me Planin Row</span><b id="t2">$179</b></div></div>
+  </div>
+  <aside class="plan">
+    <svg viewBox="0 0 400 110" fill="none" aria-hidden="true"><g id="brush"></g></svg>
+    <h3>Pa sigurim? Paguani $29 në muaj</h3>
+    <p>Plani Row është yni, jo i një siguruesi. Mbulon vizitat e zakonshme dhe ul me 15% gjithçka tjetër.</p>
+    <ul><li>Dy check-up dhe pastrime në vit</li><li>Radiografi kur vjen koha</li><li>Një vizitë brenda ditës nëse diçka dhemb</li><li>E ndërprisni në çdo muaj</li></ul>
+    <a class="btn b" href="tel:+14015550142">Telefononi për Planin Row</a>
+  </aside>
+</div></section>
+
+<footer id="visit">
+  <img id="foot" src="/work/dental-photo-foot.webp?v=2" srcset="/work/dental-photo-foot-s.webp?v=2 1200w, /work/dental-photo-foot.webp?v=2 2400w" sizes="(max-width:760px) 107vw, 1514px" width="2400" height="2182" alt="" loading="lazy" decoding="async">
+  <div class="w">
+    <h2>Ejani të merrni kartelën tuaj.</h2>
+    <div><h3>Ku</h3><p>118 Pellam Row, kati i dytë<br>Providence, RI 02906</p><p style="margin-top:14px">Ashensori është nga ana e Alder Street. Parkim falas pas furrës, për dy orë.</p></div>
+    <div><h3>Kur</h3><dl><dt>Hënë–mërkurë</dt><dd>8:00–17:00</dd><dt>Enjte</dt><dd>10:00–19:00</dd><dt>Premte</dt><dd>8:00–15:00</dd></dl><p style="margin-top:14px"><a href="tel:+14015550142">(401) 555-0142</a><br>hello@pellamrow.example</p></div>
+  </div>
+</footer>

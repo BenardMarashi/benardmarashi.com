@@ -1,3 +1,4 @@
+import { t as tt } from '../lang.js';
 let R=7;const rnd=()=>(R=(R*16807)%2147483647)/2147483647;
 const pick=a=>a[Math.floor(rnd()*a.length)];
 // ---------- elevations
@@ -67,10 +68,10 @@ export function slabEdge(det,parts){const o=[],a=s=>o.push(s),M='#8fb0b8',U='#ff
  a(`</g>`);
  // break lines
  a(`<path d="M1080 340V395l-9 8 18 12-9 8V630" fill="none" stroke="#8fb0b8" stroke-width="1"/>`);
- a(`<text x="574" y="120" font-size="15" fill="#b9c8cb" text-anchor="end">Outside</text><text x="1064" y="120" font-size="15" fill="#b9c8cb" text-anchor="end">Level 4</text><text x="1064" y="770" font-size="15" fill="#b9c8cb" text-anchor="end">Level 3</text>`);
+ a(`<text x="574" y="120" font-size="15" fill="#b9c8cb" text-anchor="end">${tt('Outside', 'Jashtë')}</text><text x="1064" y="120" font-size="15" fill="#b9c8cb" text-anchor="end">${tt('Level', 'Kati')} 4</text><text x="1064" y="770" font-size="15" fill="#b9c8cb" text-anchor="end">${tt('Level', 'Kati')} 3</text>`);
  // dimension
- a(`<path d="M595 232H699M595 222v20M699 222v20" stroke="${W}" stroke-width="1"/><path d="M699 240V352" stroke="${W}" stroke-width=".8" stroke-dasharray="3 4"/><text x="706" y="237" font-size="15" fill="${W}" font-weight="600">Tolerance here: ½ in.</text>`);
- const call=[[164,650,150,M,'Glass and aluminum frame','Glazier'],[262,742,334,W,'Anchor, cast into the slab','Set by us, used by the glazier'],[360,1010,372,U,'Concrete slab on steel deck','Our concrete crew'],[458,686,420,M,'Firestop at the gap','Firestopping'],[556,832,540,U,'Edge beam','Our ironworkers'],[654,1076,560,M,'Supply duct','Mechanical'],[752,1040,702,M,'Ceiling and shade pocket','Interiors']];
+ a(`<path d="M595 232H699M595 222v20M699 222v20" stroke="${W}" stroke-width="1"/><path d="M699 240V352" stroke="${W}" stroke-width=".8" stroke-dasharray="3 4"/><text x="706" y="237" font-size="15" fill="${W}" font-weight="600">${tt('Tolerance here: ½ in.', 'Toleranca këtu: ½ inç')}</text>`);
+ const call=[[164,650,150,M,tt('Glass and aluminum frame', 'Xhami dhe korniza alumini'),tt('Glazier', 'Xhamtari')],[262,742,334,W,tt('Anchor, cast into the slab', 'Ankora, e derdhur në soletë'),tt('Set by us, used by the glazier', 'E vendosim ne, e përdor xhamtari')],[360,1010,372,U,tt('Concrete slab on steel deck', 'Soletë betoni mbi llamarinë'),tt('Our concrete crew', 'Ekipi ynë i betonit')],[458,686,420,M,tt('Firestop at the gap', 'Izolimi kundër zjarrit'),tt('Firestopping', 'Mbrojtja nga zjarri')],[556,832,540,U,tt('Edge beam', 'Trari i skajit'),tt('Our ironworkers', 'Ekipi ynë i çelikut')],[654,1076,560,M,tt('Supply duct', 'Kanali i ajrit'),tt('Mechanical', 'Instalimet mekanike')],[752,1040,702,M,tt('Ceiling and shade pocket', 'Tavani dhe foleja e perdes'),tt('Interiors', 'Punimet e brendshme')]];
  call.forEach(([y,x,py,c,t,s],i)=>{const cc=c===W?U:c;a(`<g class="call" data-i="${i}"><path class="lead" pathLength="1" d="M${x} ${py}L1112 ${y-6}H1128" fill="none" stroke="${W}" stroke-width="1" opacity=".75"/><circle cx="${x}" cy="${py}" r="4.500" fill="#17262c" stroke="${W}" stroke-width="2"/><rect x="1136" y="${y-20}" width="5" height="44" fill="${cc}"/><text x="1154" y="${y-2}" font-size="18" font-weight="650" fill="#fff">${t}</text><text x="1154" y="${y+20}" font-size="15.500" fill="#b9c8cb">${s}</text></g><g class="num"><circle cx="${x}" cy="${py}" r="17" fill="#fff"/><text x="${x}" y="${py+8}" text-anchor="middle" font-size="22" font-weight="750" fill="#17262c">${i+1}</text></g>`)});
  det.innerHTML=o.join('');parts.innerHTML=call.map(([,,,c,t,s],i)=>`<li><i>${i+1}</i><b>${t}</b><span>${s}</span></li>`).join('')}
 

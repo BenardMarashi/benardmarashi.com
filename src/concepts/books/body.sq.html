@@ -1,0 +1,30 @@
+<main>
+<section class="shop" id="shop" aria-label="Rafti">
+  <canvas id="shelf" tabindex="0" role="group" aria-roledescription="shelf of books" aria-label="Raft me libra. Shigjetat majtas e djathtas lëvizin përgjatë tij, Enter hap librin përpara."></canvas>
+  <header class="nav"><a class="logo" href="#">Pennifold</a><nav><a href="#list">I gjithë rafti</a><a href="#evenings">Mbrëmjet</a><a href="#visit">Vizita</a></nav><button type="button" class="tray" id="tray" aria-expanded="false" aria-controls="aside">Mënjanë  <b id="n">0</b></button></header>
+  <div class="top"><h1>Gjashtëmbëdhjetë libra, dhe vetëm gjashtëmbëdhjetë</h1><div class="kinds" id="kinds" role="group" aria-label="Shfaq"></div></div>
+  <div class="card" id="card">
+    <div class="ti"><h2 id="t">The Salt Almanac</h2><p id="by">Ida Corran Vey, 1911</p></div>
+    <p class="note" id="note">Pëlhurë blu, valë dhe hëna të arta, buza e sipërme e praruar.</p>
+    <div class="buy"><span class="price" id="price">$140</span><button type="button" class="main" id="open">Hapeni</button><button type="button" id="keep">Lëreni mënjanë</button></div>
+    <div class="step"><button type="button" id="prev" aria-label="Libri i mëparshëm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span id="where" aria-live="polite">9 nga 16</span><button type="button" id="next" aria-label="Libri tjetër"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  </div>
+  <div class="reader" id="reader" hidden><button type="button" id="pp">Një faqe prapa</button><button type="button" id="shut">Kthejeni në raft</button><button type="button" class="main" id="pn">Kthejeni faqen</button><div class="sr" id="words" aria-live="polite"></div></div>
+  <aside class="aside" id="aside" hidden aria-label="Librat e lënë mënjanë"><h2>Të lënë mënjanë për ju</h2><p id="empty">Ende asgjë. Kthehuni te rafti dhe lini një libër mënjanë. Do të vihet këtu, mbi banak.</p><ul id="held"></ul><p class="sum" id="sum"></p><form id="hold" novalidate><label>Emri për fletëzën<input name="name" autocomplete="name"></label><button class="main">Mbajini një javë</button></form><p id="told" role="status"></p><button type="button" class="back" id="up">Kthehuni te rafti</button></aside>
+</section>
+
+<section class="list" id="list"><div class="w"><div class="hd"><h2>I gjithë rafti</h2><p>Nxjerrim nga gjashtëmbëdhjetë dhe i ndërrojmë ditën e parë të muajit. Nëse e shihni këtu, është ende këtu.</p></div><ul id="all"></ul></div></section>
+
+<section class="eve" id="evenings"><div class="w"><h2>Mbrëmjet e janarit</h2>
+  <ol>
+    <li><time datetime="2027-01-07">E enjte 7</time><div><h3>Na lexoni faqen e parë</h3><p>Sillni një libër që e doni. Keni një faqe dhe asnjë hyrje.</p></div><span>19:00, falas</span></li>
+    <li><time datetime="2027-01-16">E shtunë 16</time><div><h3>Si ndreqet një lidhje e liruar</h3><p>Ngjitës, li dhe durim. Sillni një libër që i duhet. Tetë vende.</p></div><span>14:00, $30 me materialet</span></li>
+    <li><time datetime="2027-01-28">E enjte 28</time><div><h3>Flutura nate në dimër</h3><p>Diapozitiva për ata që u mungon drita e verandës. Me kakao.</p></div><span>19:00, $5</span></li>
+  </ol></div></section>
+
+<section class="visit" id="visit"><div class="w g">
+  <div><h2>Hyni nga i ftohti</h2><p>Jemi vitrina ngjyrë jargavani në mes të Tannery Hill, mes këpucarit dhe furrës. Ka dy karrige. Më e mira është pranë radiatorit.</p><p>Edhe blejmë libra. Sillni nga një kuti, të martën ose të mërkurën, dhe e shohim bashkë.</p></div>
+  <table><caption>Orari</caption><tbody id="hours"><tr data-d="2"><th>E martë</th><td>11:00–18:00</td></tr><tr data-d="3"><th>E mërkurë</th><td>11:00–18:00</td></tr><tr data-d="4"><th>E enjte</th><td>11:00–21:00</td></tr><tr data-d="5"><th>E premte</th><td>11:00–18:00</td></tr><tr data-d="6"><th>E shtunë</th><td>10:00–18:00</td></tr><tr data-d="0 1"><th>E diel dhe e hënë</th><td>Mbyllur, po lexojmë</td></tr></tbody></table>
+  <address><b>Pennifold Books</b>27 Tannery Hill<br>Northampton, Massachusetts<br><a href="tel:+14135550127">(413) 555-0127</a><br><a href="mailto:shop@pennifold.example">shop@pennifold.example</a></address>
+</div></section>
+</main>

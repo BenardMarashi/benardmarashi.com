@@ -1,6 +1,7 @@
 // The drawing draws itself; the report reads out any piece in the batch; picking a measurement points to it on the drawing.
 import { reduced } from '../stage3d.js';
-const INK = '#15302a';
+import { sq, t as tt } from '../lang.js';
+const INK = '#15302a', comma = (s) => (sq ? s.replace(/(\d)\.(\d)/g, '$1,$2') : s);
 
 function sheet(phone) {
   const X = phone ? (z) => 24 + z * 1.05 : (z) => 108 + z * 2.02, k = phone ? 1.12 : 2, cy = phone ? 160 : 262, w = phone ? 1.6 : 2.4, end = phone ? 340 : 752;
@@ -18,26 +19,26 @@ function sheet(phone) {
   if (phone) return s
     + g(0, ld(X(92), cy - 22 * k, 60, 46, 198, 'Ø 0.8800 ± 0.0002', '')) + g(1, fx(60, 56, [[30, 'ro'], [66, '0.0003'], [26, 'A']]))
     + g(2, ld(X(204), cy - 35 * k, 216, 96, 340, 'Ø 1.400 ± 0.001', '')) + g(3, dim(0, 296, 250, '5.920 ± 0.003', cy + 46))
-    + g(4, `<path d="M${X(158)} ${cy + 22 * k + 14}v14" stroke="currentColor"/><path d="M${X(158) - 6} ${cy + 22 * k + 14}h12l-6 -12z" fill="currentColor"/>${fx(X(158) - 13, cy + 22 * k + 22, [[26, 'A']])}<text x="24" y="286">Finish 16 Ra on A</text><text x="176" y="286">8620 steel, inches</text>`);
+    + g(4, `<path d="M${X(158)} ${cy + 22 * k + 14}v14" stroke="currentColor"/><path d="M${X(158) - 6} ${cy + 22 * k + 14}h12l-6 -12z" fill="currentColor"/>${fx(X(158) - 13, cy + 22 * k + 22, [[26, 'A']])}<text x="24" y="286">${tt('Finish 16 Ra on A', 'Ashpërsia 16 Ra, A')}</text><text x="${sq ? 184 : 176}" y="286">${tt('8620 steel, inches', 'Çelik 8620, inç')}</text>`);
   s += dim(0, 64, 388, '1.280', cy + 43) + dim(64, 196, 388, '2.640', cy + 53) + dim(196, 230, 388, '0.680', cy + 79) + dim(230, 296, 388, '1.320', cy + 85) + g(3, dim(0, 296, 432, '5.920 ± 0.003', cy + 43));
-  s += ld(X(30), cy - 34, 136, 150, 62, 'Spline, 12 teeth', '') + g(0, ld(X(88), cy - 44, 284, 96, 440, 'Ø 0.8800 ± 0.0002', 'Bearing journal, ground')) + ld(X(272), cy - 76, 690, 130, 804, '18 teeth, hobbed', '') + g(2, ld(X(204), cy - 70, 520, 150, 630, 'Ø 1.400 ± 0.001', ''));
+  s += ld(X(30), cy - 34, 136, 150, 62, tt('Spline, 12 teeth', 'Kanale, 12 dhëmbë'), '') + g(0, ld(X(88), cy - 44, 284, 96, 440, 'Ø 0.8800 ± 0.0002', tt('Bearing journal, ground', 'Qafa, e rektifikuar'))) + ld(X(272), cy - 76, 690, 130, 804, tt('18 teeth, hobbed', '18 dhëmbë'), '') + g(2, ld(X(204), cy - 70, 520, 150, 630, 'Ø 1.400 ± 0.001', ''));
   s += g(1, fx(284, 126, [[30, 'ro'], [72, '0.0003'], [28, 'A']]));
-  s += g(4, fx(X(158) - 14, cy + 80, [[28, 'A']]) + `<path d="M${X(158)} ${cy + 80}V${cy + 56}" stroke="currentColor" stroke-width="1.2"/><path d="M${X(158) - 8} ${cy + 58}h16l-8 -14z" fill="currentColor"/><text x="496" y="618">Finish: 16 Ra on A</text>`);
-  s += `<g transform="translate(150 540)"><circle class="ln" r="54" fill="url(#hx)" stroke="${INK}" stroke-width="2.2"/><path d="M-70 0H70M0 -70V70" stroke="${INK}" stroke-dasharray="20 4 4 4"/><text x="84" y="-14" font-weight="600">Section through journal</text><text x="84" y="8">Case depth 0.030 to 0.040</text><text x="84" y="30">Hardness 58 to 60 HRC</text></g>`;
-  return s + `<path class="ln" d="M480 474H836M480 474V640M480 530H836M480 585H836M664 530V640" stroke="${INK}" stroke-width="1.4" fill="none"/><text x="496" y="509" font-family="Besley Variable" font-weight="700" font-size="20">Sun shaft, part 3</text><text x="496" y="563">Material: 8620 steel</text><text x="680" y="563">Scale: 2 to 1</text><text x="680" y="618">Units: inches</text>`;
+  s += g(4, fx(X(158) - 14, cy + 80, [[28, 'A']]) + `<path d="M${X(158)} ${cy + 80}V${cy + 56}" stroke="currentColor" stroke-width="1.2"/><path d="M${X(158) - 8} ${cy + 58}h16l-8 -14z" fill="currentColor"/><text x="496" y="618">${tt('Finish: 16 Ra on A', 'Ashpërsia: 16 Ra, A')}</text>`);
+  s += `<g transform="translate(150 540)"><circle class="ln" r="54" fill="url(#hx)" stroke="${INK}" stroke-width="2.2"/><path d="M-70 0H70M0 -70V70" stroke="${INK}" stroke-dasharray="20 4 4 4"/><text x="84" y="-14" font-weight="600">${tt('Section through journal', 'Prerje nëpër qafë')}</text><text x="84" y="8">${tt('Case depth 0.030 to 0.040', 'Shtresa e kalitur 0.030–0.040')}</text><text x="84" y="30">${tt('Hardness 58 to 60 HRC', 'Fortësia 58–60 HRC')}</text></g>`;
+  return s + `<path class="ln" d="M480 474H836M480 474V640M480 530H836M480 585H836M664 530V640" stroke="${INK}" stroke-width="1.4" fill="none"/><text x="496" y="509" font-family="Besley Variable" font-weight="700" font-size="20">${tt('Sun shaft, part 3', 'Boshti diellor, pjesa 3')}</text><text x="496" y="563">${tt('Material: 8620 steel', 'Materiali: çelik 8620')}</text><text x="680" y="563">${tt('Scale: 2 to 1', 'Shkalla: 2 me 1')}</text><text x="680" y="618">${tt('Units: inches', 'Njësia: inç')}</text>`;
 }
 
-const M = [['Bearing journal', 0.8798, 0.8802, 4, 0.75], ['Runout to A', 0, 0.0003, 4, 0.34], ['Shoulder diameter', 1.399, 1.401, 4, 0.3], ['Overall length', 5.917, 5.923, 4, 0.7], ['Journal finish, Ra', 0, 16, 0, 0.69]];
+const M = [[tt('Bearing journal', 'Qafa e kushinetës'), 0.8798, 0.8802, 4, 0.75], [tt('Runout to A', 'Rrahja ndaj A'), 0, 0.0003, 4, 0.34], [tt('Shoulder diameter', 'Diametri i supit'), 1.399, 1.401, 4, 0.3], [tt('Overall length', 'Gjatësia e plotë'), 5.917, 5.923, 4, 0.7], [tt('Journal finish, Ra', 'Ashpërsia e qafës, Ra'), 0, 16, 0, 0.69]];
 const rnd = (a) => { const x = Math.sin(a * 127.1) * 43758.5; return x - Math.floor(x); };
 const spot = (n, k) => (n == 12 ? M[k][4] : Math.min(0.94, Math.max(0.06, (k == 1 ? 0.36 : k == 4 ? 0.6 : 0.5) + (rnd(n * 3 + k * 17) + rnd(n * 7 + k * 31) + rnd(n * 11 + k * 5) - 1.5) * 0.42)));
-const show = (v, d) => (v == 0 ? '0' : v.toFixed(d));
+const show = (v, d) => (v == 0 ? '0' : comma(v.toFixed(d)));
 
 export default function inspect() {
   const svg = document.getElementById('dwg'), list = document.getElementById('ms'), range = document.getElementById('piece'), title = document.getElementById('pt'), mq = matchMedia('(max-width: 640px)');
-  const draw = () => { svg.setAttribute('viewBox', mq.matches ? '0 0 350 302' : '0 0 836 640'); svg.innerHTML = sheet(mq.matches); svg.querySelectorAll('.ln').forEach((l, i) => { l.setAttribute('pathLength', 1); l.style.setProperty('--d', `${Math.min(i * 22, 900)}ms`); }); };
+  const draw = () => { svg.setAttribute('viewBox', mq.matches ? '0 0 350 302' : '0 0 836 640'); svg.innerHTML = sheet(mq.matches); if (sq) svg.querySelectorAll('text').forEach((e) => { e.textContent = comma(e.textContent); }); svg.querySelectorAll('.ln').forEach((l, i) => { l.setAttribute('pathLength', 1); l.style.setProperty('--d', `${Math.min(i * 22, 900)}ms`); }); };
   draw(); mq.addEventListener('change', () => { draw(); svg.classList.add('go', 'end'); });
   list.innerHTML = M.map((m, k) => `<button type="button" class="m" data-k="${k}"><span class="r"><b>${m[0]}</b><span class="v"></span></span><span class="bar"><i></i></span><span class="lim"><span>${show(m[1], m[3])}</span><span>${show(m[2], m[3])}</span></span></button>`).join('');
-  const rows = [...list.children], fill = () => { const n = +range.value; title.textContent = `Sun shaft, piece ${n} of 200`; range.style.setProperty('--f', (n - 1) / 199); rows.forEach((r, k) => { const [, lo, hi, d] = M[k], f = spot(n, k); r.querySelector('.v').textContent = show(lo + (hi - lo) * f, d); r.querySelector('i').style.transform = `translateX(${f * 100}%)`; }); };
+  const rows = [...list.children], fill = () => { const n = +range.value; title.textContent = tt(`Sun shaft, piece ${n} of 200`, `Boshti diellor, copa ${n} nga 200`); range.style.setProperty('--f', (n - 1) / 199); rows.forEach((r, k) => { const [, lo, hi, d] = M[k], f = spot(n, k); r.querySelector('.v').textContent = show(lo + (hi - lo) * f, d); r.querySelector('i').style.transform = `translateX(${f * 100}%)`; }); };
   range.addEventListener('input', fill); fill();
   let pinned = -1; const mark = (k) => { rows.forEach((r, i) => r.classList.toggle('on', i == k)); svg.querySelectorAll('[data-k]').forEach((g) => g.classList.toggle('on', +g.dataset.k == k)); };
   rows.forEach((r, k) => { r.addEventListener('pointerenter', (e) => e.pointerType != 'touch' && mark(k)); r.addEventListener('pointerleave', () => mark(pinned)); r.addEventListener('focus', () => mark(k)); r.addEventListener('blur', () => mark(pinned)); r.addEventListener('click', () => { pinned = pinned == k ? -1 : k; mark(pinned == -1 ? -1 : k); }); });

@@ -147,3 +147,4 @@ footer{padding-top:76px}.fg{grid-template-columns:1fr;gap:38px}.fg li{line-heigh
 @media (max-width:900px){#det .call{display:none}#det .num{display:block}}
 /* no WebGL: the drawn still stands in for the model */
 .stage.flat{background:url(/work/construction-tex-still.webp) 72% 50%/cover no-repeat}.stage.flat>*{display:none}
+@media(max-width:760px){html[lang="sq"] .hero h1{font-size:clamp(46px,14.3vw,100px)}html[lang="sq"] .pt .r{font-size:13px;gap:12px}html[lang="sq"] .pt .r span{white-space:nowrap}}

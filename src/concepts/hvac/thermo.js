@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { createStage, reduced } from '../stage3d.js';
 import { nightEnvironment, clamp } from './model.js';
+import { t as tt } from '../lang.js';
 const A = (v) => (135 + (v - 50) * 9) * Math.PI / 180; // canvas angle for a temperature
 
 export async function thermostat(el, say) {
@@ -33,10 +34,10 @@ export async function thermostat(el, say) {
       x.beginPath(); x.moveTo(Math.cos(a) * (m ? 402 : 420), Math.sin(a) * (m ? 402 : 420)); x.lineTo(Math.cos(a) * 462, Math.sin(a) * 462); x.stroke();
       if (m) { x.fillStyle = '#c4d6ea'; x.font = '600 38px "Figtree Variable"'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(v, Math.cos(a) * 354, Math.sin(a) * 354); }
     }
-    x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillStyle = '#fff'; x.font = '330px Caprasimo'; x.fillText(now, 0, 96); x.font = '600 50px "Figtree Variable"'; x.fillStyle = '#ffc94d'; x.fillText(`Set to ${set}`, 0, 184);
+    x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillStyle = '#fff'; x.font = '330px Caprasimo'; x.fillText(now, 0, 96); x.font = '600 50px "Figtree Variable"'; x.fillStyle = '#ffc94d'; x.fillText(tt(`Set to ${set}`, `Vendosur ${set}`), 0, 184);
     if (hot) { x.fillStyle = '#ff6a3f'; x.translate(0, 226); x.scale(3.1, 3.1); x.beginPath(); x.moveTo(0, 0); x.bezierCurveTo(2, 8, 13, 11, 13, 22); x.arc(0, 22, 13, 0, Math.PI); x.bezierCurveTo(-13, 14, -4, 12, 0, 0); x.fill(); }
     x.restore(); tex.needsUpdate = true;
-    if (el.getAttribute('aria-valuenow') !== String(set)) el.setAttribute('aria-valuenow', set); el.setAttribute('aria-valuetext', `Set to ${set} degrees, ${now} inside`); say(set, now);
+    if (el.getAttribute('aria-valuenow') !== String(set)) el.setAttribute('aria-valuenow', set); el.setAttribute('aria-valuetext', tt(`Set to ${set} degrees, ${now} inside`, `Vendosur në ${set} gradë, ${now} brenda`)); say(set, now);
   }
   const back = document.createElement('canvas'); back.width = back.height = 256; { const b = back.getContext('2d'), g = b.createRadialGradient(128, 128, 88, 128, 128, 127); g.addColorStop(0, 'rgba(16,40,74,.5)'); g.addColorStop(1, 'rgba(16,40,74,0)'); b.fillStyle = g; b.fillRect(0, 0, 256, 256); }
   const sh = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 2.8), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(back), transparent: true, depthWrite: false })); sh.position.set(.03, -.09, -.02); scene.add(sh);

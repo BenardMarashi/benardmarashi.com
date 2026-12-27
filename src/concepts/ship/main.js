@@ -44,16 +44,16 @@ function paint(was) {
   const { mode, deck, room, plot, place } = state, d = DECKS[deck]; hero.dataset.mode = mode;
   $$('[data-deck]').forEach((a) => { const on = +a.dataset.deck === deck; a.classList.toggle('now', on); on ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); });
   const r = $(`[name=place][value=${place}]`); if (r) r.checked = true;
-  if (mode === 'ship') { card.hidden = true; live.textContent = 'The whole ship.'; } else {
+  if (mode === 'ship') { card.hidden = true; live.textContent = tt('The whole ship.', 'E gjithë anija.'); } else {
     const rm = d.rooms[room], pl = PLOTS[plot]; const focused = card.contains(document.activeElement) && document.activeElement.className;
     if (was.deck !== deck || card.hidden) { card.hidden = true; void card.offsetWidth; }
-    $('.back').textContent = mode === 'room' ? `Back to deck ${deck}` : 'Back to the ship'; $('.card h2').textContent = rm ? rm.name : pl ? pl.name : d.name;
-    $('.card p').textContent = rm ? rm.text : pl ? 'This one is not furnished yet, so it is shown closed. Ask us for the plan, or look into the rooms next door.' : d.text;
+    $('.back').textContent = mode === 'room' ? tt(`Back to deck ${deck}`, `Kthehuni te kuverta ${deck}`) : tt('Back to the ship', 'Kthehuni te anija'); $('.card h2').textContent = rm ? rm.name : pl ? pl.name : d.name;
+    $('.card p').textContent = rm ? rm.text : pl ? tt('This one is not furnished yet, so it is shown closed. Ask us for the plan, or look into the rooms next door.', 'Kjo s’është mobiluar ende, ndaj shfaqet e mbyllur. Na kërkoni planin ose shihni dhomat ngjitur.') : d.text;
     $('.rooms').innerHTML = Object.entries(d.rooms).map(([k, v]) => `<li><button type="button" data-room="${k}"${k === room ? ' aria-current="true"' : ''}>${v.name}</button></li>`).join(''); card.hidden = false;
     if (focused === 'back') $('.back').focus(); else if (focused === '' && room) $(`[data-room=${room}]`)?.focus();
-    live.textContent = `Deck ${deck}. ${$('.card h2').textContent}. ${$('.card p').textContent}`;
+    live.textContent = `${tt('Deck', 'Kuverta')} ${deck}. ${$('.card h2').textContent}. ${$('.card p').textContent}`;
   }
-  hint.classList.remove('gone'); hint.textContent = mode === 'room' ? 'Drag to look around' : mode === 'deck' ? 'Choose a room, or drag to turn' : phone() ? 'Drag to turn the ship' : 'Drag to turn her. Choose a deck to open it.'; used = false;
+  hint.classList.remove('gone'); hint.textContent = mode === 'room' ? tt('Drag to look around', 'Tërhiqni për të parë përreth') : mode === 'deck' ? tt('Choose a room, or drag to turn', 'Zgjidhni një dhomë ose tërhiqeni për ta rrotulluar') : phone() ? tt('Drag to turn the ship', 'Tërhiqeni për ta rrotulluar anijen') : tt('Drag to turn her. Choose a deck to open it.', 'Tërhiqeni për ta rrotulluar. Zgjidhni një kuvertë për ta hapur.'); used = false;
   here.classList.toggle('on', mode === 'room');
 }
 let used = false; const usedHint = () => { if (!used) { used = true; setTimeout(() => hint.classList.add('gone'), 900); } };
@@ -207,7 +207,7 @@ async function build() {
   const call = document.createElement('div'); call.className = 'call'; call.innerHTML = '<b></b><span></span>'; tagBox.append(call); let tagList = [];
   function tags() { tagList.forEach((t) => t.el.remove()); tagList = []; if (state.mode !== 'deck' || !open?.ready || flight || state.plot) return; for (const [k, r] of Object.entries(DECKS[state.deck].rooms)) { const b = document.createElement('button'); b.type = 'button'; b.className = 'tag off'; b.textContent = r.name; b.onclick = () => go({ mode: 'room', room: k }); tagBox.append(b); tagList.push({ el: b, p: V(r.tag) }); } apply(); requestAnimationFrame(() => tagList.forEach((t) => t.el.classList.remove('off'))); s.invalidate(); }
   const proj = new Vector3(); function put(el, p, dx = -0.5, dy = -0.5) { proj.copy(p).project(camera); const w = canvas.clientWidth, h = canvas.clientHeight; const x = MathUtils.clamp((proj.x * 0.5 + 0.5) * w + dx * el.offsetWidth, 12, w - el.offsetWidth - 12), y = MathUtils.clamp((0.5 - proj.y * 0.5) * h + dy * el.offsetHeight, 70, h - $('.console').offsetHeight - el.offsetHeight - 12); el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; }
-  let hotDeck = 0; function hot(n) { if (n === hotDeck) return; hotDeck = n; still.hot(n); $$('[data-deck]').forEach((a) => a.classList.toggle('hot', +a.dataset.deck === n)); for (const k of ORDER) gsap.to(U[k].uHot, { value: k === n ? 1 : 0, duration: reduced ? 0 : 0.28, onUpdate: () => s.invalidate() }); call.classList.toggle('on', !!n && state.mode === 'ship' && !phone()); if (n) { call.firstChild.textContent = `Deck ${n}: ${DECKS[n].name}`; call.lastChild.textContent = DECKS[n].short; fetchDeck(n).catch(() => {}); } s.invalidate(); }
+  let hotDeck = 0; function hot(n) { if (n === hotDeck) return; hotDeck = n; still.hot(n); $$('[data-deck]').forEach((a) => a.classList.toggle('hot', +a.dataset.deck === n)); for (const k of ORDER) gsap.to(U[k].uHot, { value: k === n ? 1 : 0, duration: reduced ? 0 : 0.28, onUpdate: () => s.invalidate() }); call.classList.toggle('on', !!n && state.mode === 'ship' && !phone()); if (n) { call.firstChild.textContent = `${tt('Deck', 'Kuverta')} ${n}: ${DECKS[n].name}`; call.lastChild.textContent = DECKS[n].short; fetchDeck(n).catch(() => {}); } s.invalidate(); }
   $$('.console [data-deck]').forEach((a) => { const n = +a.dataset.deck; a.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { if (state.mode === 'ship') { hotAt = null; hot(n); } else fetchDeck(n).catch(() => {}); } }); a.addEventListener('pointerleave', () => hot(0)); a.addEventListener('focus', () => { if (state.mode === 'ship') { hotAt = null; hot(n); } }); a.addEventListener('blur', () => hot(0)); });
 
   /* hands */
@@ -271,6 +271,7 @@ async function build() {
 
 function partOf(m) { let o = m; while (o && !/^(S|F|C|CG|G|W|K)$/.test(o.name)) o = o.parent; return o ? o.name : 'F'; }
 import { BoxGeometry, BufferAttribute, CanvasTexture, SRGBColorSpace } from 'three';
+import { t as tt } from '../lang.js';
 // a box whose forward end tapers like the plan of the ship
 function boxOf([a, b, y0, y1, w]) { const g = new BoxGeometry(b - a, y1 - y0, w * 2, 24, 1, 1).translate((a + b) / 2, (y0 + y1) / 2, 0), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const t = Math.max(0, (p.getX(i) - (b - 17)) / 17); p.setZ(i, p.getZ(i) * Math.sqrt(Math.max(0.03, 1 - t ** 2.35)) ); } g.computeBoundingSphere(); g.computeBoundingBox(); return g; }
 function nameplate(color) { const c = document.createElement('canvas'); c.width = 1400; c.height = 200; const x = c.getContext('2d'); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.flipY = false; t.anisotropy = 8; const draw = () => { x.clearRect(0, 0, 1400, 200); x.save(); x.fillStyle = '#123238'; x.font = '640 150px "Anybody Variable"'; x.fontStretch = 'ultra-expanded'; x.textBaseline = 'middle'; x.letterSpacing = '14px'; const s = 'ELLISANDE', w = x.measureText(s).width; x.translate(700, 100); x.scale(Math.min(1.25, 1340 / w), 1); x.textAlign = 'center'; x.fillText(s, 0, 6); x.restore(); t.needsUpdate = true; }; draw(); document.fonts.load('640 150px "Anybody Variable"').then(draw); return new MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }); }

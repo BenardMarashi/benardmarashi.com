@@ -1,3 +1,4 @@
+import { t as tt } from '../lang.js';
 // The street drawing: axonometric SVG, one group per thing we insure.
 const C={n:'#10233F',g:'#F9BC15',w:'#1C5BFF',wl:'#8DB2FF',p:'#fff',s:'#FFF1C2',y:'#FFD75E',o:'#D99A00',m:'#D3DCE6',m2:'#A9B8C8',sl:'#4A5C74',n2:'#1D3557',n3:'#2A4870'};
 function cam(ox,oy,s,az,el){az*=Math.PI/180;el*=Math.PI/180;const ca=Math.cos(az),sa=Math.sin(az),se=Math.sin(el),ce=Math.cos(el);
@@ -57,7 +58,7 @@ export function drawStreet(){
  k.raw('</g><g data-thing="2">');
  tree(20.6,5.4,2,1.5);
  k.side(29.4,0,6,0,5,C.o);k.front(21.8,29.4,0,5,0,C.g);k.top(21.8,29.4,0,6,5,C.n3);k.box(21.6,29.6,-.2,.2,4.6,5.5,C.p,C.m,C.p);
- {const p=P(25.6,-.22,4.83);k.raw(`<g transform="translate(${p[0]} ${p[1]}) skewY(4.900)"><text text-anchor="middle" font-size="15.5" font-weight="700" fill="${C.n}">Keys cut, saws sharpened</text></g>`)}
+ {const p=P(25.6,-.22,4.83);k.raw(`<g transform="translate(${p[0]} ${p[1]}) skewY(4.900)"><text text-anchor="middle" font-size="15.5" font-weight="700" fill="${C.n}">${tt('Keys cut, saws sharpened', 'Çelësa, mprehje sharrash')}</text></g>`)}
  k.front(22.4,24.9,.7,3.1,-.02,C.n2);k.front(26.5,28.9,.7,3.1,-.02,C.n2);k.front(25.2,26.2,0,3,-.02,C.p);k.front(25.4,26,.9,2.8,-.03,C.n2);
  // window goods
  k.raw(`<g stroke="${C.s}" stroke-width="2.200" fill="none">`+[22.8,23.4,24,24.5].map((x,i)=>{const p=P(x,-.03,2.9);return `<path d="M${p[0]} ${p[1]}v${18+i%2*10}"/><circle cx="${p[0]}" cy="${p[1]+24+i%2*10}" r="5"/>`}).join('')+[26.9,27.5,28.1,28.6].map((x,i)=>{const p=P(x,-.03,.9);return `<path d="M${p[0]} ${p[1]}v${-26-i%3*6}m-5 0h10"/>`}).join('')+'</g>');

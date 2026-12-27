@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { createStage, reduced, small } from '../stage3d.js';
 import { layout, money, CLOSING } from './tape.js';
+import { t as tt } from '../lang.js';
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); };
 const TW = 3.1, U = TW / 330, SLOT = new THREE.Vector3(0, 3.36, -2.79);
@@ -53,7 +54,7 @@ export async function machine(canvas) {
     g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.moveTo(0, 0); for (let i = 0; i <= 47; i++) g.lineTo(i * 330 / 47, i % 2 ? 5.5 : .5); g.lineTo(330, 0); g.fill(); g.globalCompositeOperation = 'source-over'; }
   const pt = new THREE.CanvasTexture(pc); pt.colorSpace = THREE.SRGBColorSpace; pt.anisotropy = renderer.capabilities.getMaxAnisotropy();
   // the stamp's ink, laid over the paper in the shader
-  const ink = document.createElement('canvas'); ink.width = 768; ink.height = 384; { const g = ink.getContext('2d'); g.translate(384, 192); g.rotate(-.12); g.strokeStyle = g.fillStyle = '#2f3fc4'; g.lineWidth = 17; g.beginPath(); g.roundRect(-335, -124, 670, 248, 20); g.stroke(); g.font = `700 176px ${SANS}`; g.textAlign = 'center'; g.fillText('CLOSED', 0, 60, 600); g.globalCompositeOperation = 'destination-out'; let q = 9; const rnd = () => (q = (q * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 900; i++) { g.globalAlpha = .25 + rnd() * .6; g.beginPath(); g.arc((rnd() - .5) * 760, (rnd() - .5) * 340, .6 + rnd() * 2.1, 0, 7); g.fill(); } }
+  const ink = document.createElement('canvas'); ink.width = 768; ink.height = 384; { const g = ink.getContext('2d'); g.translate(384, 192); g.rotate(-.12); g.strokeStyle = g.fillStyle = '#2f3fc4'; g.lineWidth = 17; g.beginPath(); g.roundRect(-335, -124, 670, 248, 20); g.stroke(); g.font = `700 176px ${SANS}`; g.textAlign = 'center'; g.fillText(tt('CLOSED', 'MBYLLUR'), 0, 60, 600); g.globalCompositeOperation = 'destination-out'; let q = 9; const rnd = () => (q = (q * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 900; i++) { g.globalAlpha = .25 + rnd() * .6; g.beginPath(); g.arc((rnd() - .5) * 760, (rnd() - .5) * 340, .6 + rnd() * 2.1, 0, 7); g.fill(); } }
   const it = new THREE.CanvasTexture(ink); it.colorSpace = THREE.SRGBColorSpace; it.anisotropy = 8;
 
   /* ---- ribbon: front, back and both cut edges ---- */

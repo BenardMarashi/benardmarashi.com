@@ -1,4 +1,5 @@
 // The month's figures. The tape, the display and the sample report all read from here, so they agree.
+import { sq, num } from '../lang.js';
 export const OPENING = 48200;
 export const ENTRIES = [ // [label, amount, group]
   ['TILL 10/03', 4212.5, 'Sales'], ['FLOUR', -2880, 'Ingredients'], ['CARDS 10/04', 6318.2, 'Sales'], ['BUTTER', -3412.75, 'Ingredients'], ['RENT', -6800, 'Rent'],
@@ -10,11 +11,13 @@ export const ENTRIES = [ // [label, amount, group]
 const cents = (v) => Math.round(v * 100);
 export const GROUPS = ['Sales', 'Ingredients', 'Payroll', 'Rent', 'Loan', 'Sales tax'].map((g) => [g, ENTRIES.filter((e) => e[2] === g).reduce((a, e) => a + cents(e[1]), 0) / 100]);
 export const CLOSING = ENTRIES.reduce((a, e) => a + cents(e[1]), cents(OPENING)) / 100;
-export const money = (v) => Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export const money = (v) => num(Math.abs(v), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 // Lay the lines out down the paper. Units: paper width = 330.
 export function layout() {
-  const L = []; let y = 40, run = cents(OPENING); L.push({ y, a: 'OPENING', b: money(OPENING) + ' *', bold: 1, v: OPENING }); y += 34;
-  ENTRIES.forEach((e, i) => { run += cents(e[1]); L.push({ y, a: e[0], b: money(e[1]) + (e[1] < 0 ? ' -' : ' +'), red: e[1] < 0, v: e[1] }); y += 31; if (i === 5 || i === 11 || i === 17 || i === 23) { L.push({ y: y + 10, a: i === 23 ? 'CLOSING' : 'BAL', b: money(run / 100) + ' *', bold: 1, rule: 1, v: run / 100 }); y += 50; } });
+  const AL = { FLOUR: 'MIELL', BUTTER: 'GJALPË', RENT: 'QIRA', EGGS: 'VEZË', LOAN: 'HUA', 'SUGAR + YEAST': 'SHEQER+MAJA', 'MILK + CREAM': 'QUMËSHT+AJKË', 'SALES TAX': 'TATIM SHITJE', OPENING: 'HAPJA', CLOSING: 'MBYLLJA', BAL: 'GJENDJA' };
+  const w = (s) => (!sq ? s : AL[s] ?? s.replace(/(\d\d)\/(\d\d)/, '$2/$1').replace('TILL', 'ARKA').replace('CARDS', 'KARTA').replace('PAYROLL', 'PAGA').replace('WHOLESALE', 'SHUMICË'));
+  const L = []; let y = 40, run = cents(OPENING); L.push({ y, a: w('OPENING'), b: money(OPENING) + ' *', bold: 1, v: OPENING }); y += 34;
+  ENTRIES.forEach((e, i) => { run += cents(e[1]); L.push({ y, a: w(e[0]), b: money(e[1]) + (e[1] < 0 ? ' -' : ' +'), red: e[1] < 0, v: e[1] }); y += 31; if (i === 5 || i === 11 || i === 17 || i === 23) { L.push({ y: y + 10, a: w(i === 23 ? 'CLOSING' : 'BAL'), b: money(run / 100) + ' *', bold: 1, rule: 1, v: run / 100 }); y += 50; } });
   return { lines: L, last: y - 40, length: y + 190 };
 }

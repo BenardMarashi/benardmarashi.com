@@ -7,6 +7,7 @@ import { MAX, STEP } from './turn.js';
 import { lamps, bulbs } from './points.js';
 import './drawings.js';
 import './sections.js';
+import { t as tt } from '../lang.js';
 
 gsap.registerPlugin(ScrollTrigger);
 const $ = (s, r = document) => r.querySelector(s);
@@ -14,8 +15,8 @@ const canvas = $('#model'), site = $('#site'), labels = $('#labels'), hero = $('
 const PITCH = 2.96, SCALE = 4 * Math.PI; // the lightmaps store light / 4
 // name, label, floor, left edge, width
 const ROOMS = [
-  ['R0_wait', 'Waiting room', 0, 0.08, 5.51], ['R0_desk', 'Front desk', 0, 5.75, 5.51], ['R0_lab', 'Lab: most blood results in a day', 0, 12.58, 5.74],
-  ['R1_exam', 'Exam rooms, second floor', 1, 5.75, 5.51], ['R1_kids', 'Room for kids', 1, 12.58, 5.74], ['R2_office', 'Doctors’ office', 2, 12.58, 5.74],
+  ['R0_wait', tt('Waiting room', 'Dhoma e pritjes'), 0, 0.08, 5.51], ['R0_desk', tt('Front desk', 'Recepsioni'), 0, 5.75, 5.51], ['R0_lab', tt('Lab: most blood results in a day', 'Laborator: analizat e gjakut brenda ditës'), 0, 12.58, 5.74],
+  ['R1_exam', tt('Exam rooms, second floor', 'Dhomat e vizitave, kati i dytë'), 1, 5.75, 5.51], ['R1_kids', tt('Room for kids', 'Dhoma e fëmijëve'), 1, 12.58, 5.74], ['R2_office', tt('Doctors’ office', 'Zyra e mjekëve'), 2, 12.58, 5.74],
 ];
 const lit = Object.fromEntries(ROOMS.map((r) => [r[0], { v: 1, on: true }]));
 const amb = { spill: 1, bulbs: 1, cab: 1, street: 1 };
@@ -29,7 +30,7 @@ function setRoom(name, on, dur = .5) {
   else gsap.to(r, { v: 0, duration: .22, onUpdate: wake });
 }
 for (const [name, text] of ROOMS) {
-  const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<span>${text}</span>`; b.setAttribute('aria-pressed', 'true'); b.setAttribute('aria-label', `${text}, light`);
+  const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<span>${text}</span>`; b.setAttribute('aria-pressed', 'true'); b.setAttribute('aria-label', `${text}, ${tt('light', 'drita')}`);
   b.onclick = () => setRoom(name, !lit[name].on);
   labels.append(b); lit[name].tag = b;
 }

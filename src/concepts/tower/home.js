@@ -7,11 +7,13 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import slots from './slots.json';
 import { FINISHES, PLATE } from './data.js';
 import { U } from './world.js';
+import { sq } from '../lang.js';
 
 const plans = { one: () => import('./plan-one.json'), three: () => import('./plan-three.json'), pent: () => import('./plan-pent.json') };
 const files = new Map();
 const once = (k, f) => { if (!files.has(k)) files.set(k, f().catch((e) => { files.delete(k); throw e; })); return files.get(k); };
-export const getPlan = (t) => once('p' + t, () => plans[t]().then((m) => m.default));
+const ROOMS = { 'Living and dining': 'Ndenja dhe ngrënia', Kitchen: 'Kuzhina', Bedroom: 'Dhoma e gjumit', Bathroom: 'Banjo', 'Dressing room': 'Garderoba', Hall: 'Holli', Terrace: 'Tarraca', Dining: 'Ngrënia', 'Dining room': 'Dhoma e ngrënies', 'Family bathroom': 'Banjo e familjes', 'Gallery hall': 'Holli galeri', Laundry: 'Lavanderia', 'Living room': 'Dhoma e ndenjes', 'Main bathroom': 'Banjo kryesore', 'Main bedroom': 'Dhoma kryesore', 'Second bedroom': 'Dhoma e dytë', Study: 'Studioja', 'Guest bathroom': 'Banjo e miqve', Library: 'Biblioteka', 'Lift hall': 'Holli i ashensorit', Passage: 'Korridori' };
+export const getPlan = (t) => once('p' + t, () => plans[t]().then((m) => sq ? { ...m.default, rooms: m.default.rooms.map((r) => ({ ...r, label: ROOMS[r.label] || r.label })) } : m.default));
 const TYPED = { int16: Int16Array, uint16: Uint16Array, int8: Int8Array, uint8: Uint8Array, uint32: Uint32Array };
 const getMesh = (t, part) => once(t + part, async () => {
   const res = await fetch(`/work/models/tower-${t}-${part}.gz.glb`); if (!res.ok) throw new Error('missing ' + part);

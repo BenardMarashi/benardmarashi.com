@@ -1,0 +1,74 @@
+<section class="hero">
+  <canvas id="street" role="img" aria-label="Një rrugë në Baltimore me shtëpi të ngjitura prej tulle, në diellin e pasdites. Njëra shitet, te një tjetër po hyjnë banorët e rinj, një e tretë po lyhet."></canvas>
+  <div class="wrap">
+    <nav><div><a href="#sale">Në shitje</a><a href="#sale">Me qira</a><a href="#manage">Administrim</a></div><a class="logo" href="#">Dunmarrow</a><div><a href="#fees">Tarifat</a><a class="t" href="tel:+14105550142">(410) 555-0142</a></div></nav>
+    <h1>Shitje, qira<br>dhe kujdes.</h1>
+    <div class="side"><p>Dunmarrow shet dhe jep me qira shtëpi në Baltimore. Nëse tuajën e mbani për qira, e administrojmë ne: qiranë, riparimet dhe telefonatën e orës njëmbëdhjetë të natës.</p><a class="pill" href="#ask">Mësoni sa vlen shtëpia juaj</a></div>
+  </div>
+</section>
+
+<section class="house" id="sale"><div class="wrap">
+  <div class="grid">
+    <svg class="elev" id="el" viewBox="0 0 372 850" role="img" aria-label="Fasada e shtëpisë 1918 Lathrop Street"></svg>
+    <div>
+      <div class="head"><h2>1918 Lathrop Street</h2><div class="big price">$389 000</div></div>
+      <div class="desc"><p>Katërmbëdhjetë këmbë e gjerë dhe dyzet e dy e thellë, me shkallën dhe dyshemetë origjinale prej pishe. Kuzhina u zhvendos në fund më 2019, që të marrë dritën e kopshtit. Çatia u rishtrua pranverën e kaluar dhe faturën e kemi.</p><p>3 dhoma gjumi, 1,5 banjo<br>1 640 këmbë katrore<br>E hapur të shtunën, 11:00–13:00</p></div>
+      <svg class="plans" id="pl" viewBox="0 0 868 500" role="img" aria-label="Planimetritë e katit të parë, të dytë dhe të tretë"></svg>
+      <div class="tri" id="tri" aria-hidden="true"></div>
+      <div class="rooms" id="rooms"></div>
+      <p class="room" id="room" aria-live="polite">Zgjidhni një dhomë për të parë përmasat dhe çfarë kemi vënë re në të.</p>
+    </div>
+  </div>
+  <div class="filter" id="filter" role="group" aria-label="Shfaqni"><button type="button" aria-pressed="true" data-f="">Të gjitha</button><button type="button" aria-pressed="false" data-f="sale">Në shitje</button><button type="button" aria-pressed="false" data-f="rent">Me qira</button></div>
+  <div class="rows">
+    <a href="#ask"><svg aria-hidden="true" data-h="0" viewBox="0 0 92 103"></svg><span class="big">2207 Orrin Street</span><span>2 dhoma gjumi, 1 banjo, tarracë në çati. Qiramarrësi del në maj.</span><span class="st">Në shitje</span><span class="big">$312 000</span></a>
+    <a href="#ask"><svg aria-hidden="true" data-h="1" viewBox="0 0 92 103"></svg><span class="big">41 Vesper Court, ap. 3</span><span>1 dhomë gjumi në katin e fundit, me lavatriçe. Macet janë të mirëpritura.</span><span class="st">Me qira, nga 1 maji</span><span class="big">$1 475</span></a>
+    <a href="#ask"><svg aria-hidden="true" data-h="2" viewBox="0 0 92 103"></svg><span class="big">630 Cable Street</span><span>Dyqan në qoshe, me një apartament me 2 dhoma gjumi sipër.</span><span class="st">Në shitje</span><span class="big">$465 000</span></a>
+  </div>
+</div></section>
+
+<section class="manage" id="manage"><div class="wrap">
+  <div><h2>Një shtëpi, një muaj, asgjë për t’u bërë nga ju.</h2>
+    <p class="intro">Kështu duket marsi për një pronar me një shtëpi me qira. Rrjedhja është aty sepse në një shtëpi njëqindvjeçare zakonisht gjendet diçka.</p>
+    <div class="cal" id="cal"></div><p class="day" id="day" aria-live="polite"></p></div>
+  <div class="slip">
+    <h3>Pasqyra e pronarit</h3><div class="m">Shembull për një shtëpi me tri dhoma gjumi, mars</div>
+    <div class="rent"><label for="rent">Qiraja juaj  <output id="rentOut">$2 150</output></label><input type="range" id="rent" min="1100" max="3600" step="25" value="2150"></div>
+    <dl><div data-e="1"><dt>Qiraja e arkëtuar<small>Paguar online më 1 mars</small></dt><dd id="d1">$2 150,00</dd></div>
+    <div data-e="31"><dt>Administrimi, 8%<small>Vetëm mbi qiranë që arkëtojmë</small></dt><dd id="d2">−$172,00</dd></div>
+    <div data-e="14"><dt>Hidrauliku, sifoni i banjës<small>Bashkëngjitur fatura dhe dy foto</small></dt><dd>−$185,00</dd></div>
+    <div data-e="14"><dt>Shtesa jonë mbi hidraulikun<small>Riparimet i kalojmë me kosto</small></dt><dd>$0,00</dd></div></dl>
+    <div class="tot"><span>Dërguar në bankën tuaj më 31 mars</span><div class="big" id="net">$1 793</div></div>
+    <div class="foot">Riparimet nën $300 i miratojmë vetë dhe jua raportojmë. Për çdo gjë më shumë, ju telefonojmë më parë me çmimin.</div>
+  </div>
+</div></section>
+
+<section class="fees" id="fees"><div class="wrap">
+  <div class="l"><h2>Tarifat tona, të gjitha.</h2><p>S’ka tarifë fillestare, s’ka pagesë për shtëpinë bosh dhe s’ka tarifë për të rinovuar kontratën me të njëjtin qiramarrës.</p><p><a href="#">Lexoni kontratën para se të telefononi</a></p></div>
+  <div>
+    <div class="fee"><div class="big">5%</div><div><h3>Për ta shitur</h3><p>E çmimit të shitjes, e paguar kur mbyllet shitja. Përfshin fotot, planimetritë e matura, vizitat dhe agjentin e blerësit, nëse ka.</p><p class="eg">Për 1918 Lathrop Street janë $19 450.</p></div></div>
+    <div class="fee"><div class="big">1 <small>qira mujore</small></div><div><h3>Për të gjetur qiramarrësin</h3><p>Paguhet kur nënshkruhet kontrata. E tregojmë shtëpinë, kontrollojmë referencat dhe të ardhurat dhe e presim qiramarrësin te dera me çelësat.</p><p class="eg" id="eg2">Me $2 150 në muaj janë $2 150, vetëm një herë.</p></div></div>
+    <div class="fee"><div class="big">8%</div><div><h3>Për t’u kujdesur</h3><p>E qirasë që arkëtojmë çdo muaj. Nëse qiramarrësi nuk paguan, nuk paguani as ju.</p><p class="eg" id="eg3">Me $2 150 në muaj janë $172.</p></div></div>
+  </div>
+</div></section>
+
+<section class="map">
+  <svg id="mp" viewBox="0 80 1440 710" role="img" aria-label="Harta e pronave në blloqet përreth zyrës së Dunmarrow"></svg>
+  <div class="wrap"><div class="card"><h2>Çdo shtëpi<br>që mbajmë,<br>më këmbë.</h2><p>Zyra jonë është në qoshen e Pell dhe Cable. Marrim shtëpi brenda rreth njëzet minutash më këmbë, që dikush të jetë aty po atë ditë.</p>
+  <div class="key" id="key" role="group" aria-label="Shfaqni në hartë"><button type="button" data-k="run" aria-pressed="true"><b style="background:#FFD07A"></b>Shtëpitë që mbajmë</button><button type="button" data-k="open" aria-pressed="true"><b style="background:#EFB8AC"></b>Tani në shitje ose me qira</button><span><b style="background:#fff"></b>Zyra jonë</span></div></div></div>
+</section>
+
+<section class="door" id="ask">
+  <svg id="dr" preserveAspectRatio="xMidYMin slice" viewBox="0 0 1440 716" aria-hidden="true"></svg>
+  <div class="wrap"><form class="ask" id="askForm" novalidate><h2>Sa vlen shtëpia juaj, e shitur ose me qira?</h2><p>Na jepni adresën. Shohim çfarë është shitur dhe dhënë me qira në blloqet përreth dhe jua dërgojmë të dyja shifrat brenda dy ditësh pune.</p>
+  <label>Adresa<input name="address" id="addr" autocomplete="street-address" required placeholder="Numri i shtëpisë dhe rruga"></label>
+  <div class="two"><label>Emri juaj<input name="name" autocomplete="name" required placeholder="Emri dhe mbiemri"></label><label>Email-i<input type="email" name="email" autocomplete="email" required placeholder="ju@mail.example"></label></div>
+  <button class="pill">Më dërgoni të dyja shifrat</button><p class="said" id="said" role="status"></p></form></div>
+</section>
+<footer><div class="wrap">
+  <div class="logo">Dunmarrow</div>
+  <div><a href="#">Shtëpi në shitje</a><a href="#">Shtëpi me qira</a><a href="#">Administrim</a><a href="#">Riparime për qiramarrësit</a></div>
+  <div><a href="#">(410) 555-0142</a><a href="#">Riparime: (410) 555-0143</a><a href="#">office@dunmarrow.example</a></div>
+  <div>1700 Pell Street, në qoshe<br>Baltimore, Maryland<br>E hënë–e shtunë, 9:00–18:00</div>
+  <p class="end">Dunmarrow Realty and Management. Mbështesim mundësi të barabarta për strehim.</p>
+</div></footer>

@@ -1,0 +1,40 @@
+<main class="ex" id="top" data-view="overview">
+  <canvas id="view" tabindex="0" aria-label="Furra në 3D. Tërhiqni për të parë përreth. Shigjetat rrotullojnë pamjen dhe kalojnë nga një dhomë te tjetra, Escape kthen te pamja e përgjithshme."></canvas>
+  <img id="still" alt="First Shift Bakery nga lart, pa çati" hidden>
+  <div class="pins" id="pins"></div>
+  <header>
+    <a class="logo" href="#top" aria-label="First Shift Bakery, kthehuni te pamja e përgjithshme">First Shift<br>Bakery</a>
+    <div class="seg" role="group" aria-label="Si ta shihni furrën"><button type="button" data-view="overview" aria-pressed="true">Pamja</button><button type="button" data-view="walk" aria-pressed="false">Ecni brenda</button><button type="button" data-view="plan" aria-pressed="false">Planimetria</button></div>
+    <button type="button" class="tote" id="tote"><span>Kutia juaj</span> <b id="n">0</b></button>
+  </header>
+  <div class="say"><h1>Furrat ndizen në 3:00. Dyert hapen në 5:30.</h1><p>Një furrë lagjeje në Milwaukee për ata që nisin herët. Hidhni një sy dhe mbushni një kuti sa jeni këtu.</p></div>
+  <div class="where" id="where" aria-live="polite"></div>
+  <nav class="rooms" id="rooms" aria-label="Dhomat"></nav>
+  <div class="sw" id="sw" role="group" aria-label="Çelësat"></div>
+  <div class="time">
+    <button type="button" id="play" aria-label="Luani ditën"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="pp" d="M7 4L20 12L7 20Z"/></svg></button>
+    <div class="now"><output id="clock" for="t">7:20</output><span id="status"></span></div>
+    <div class="rail"><div class="ticks" id="ticks" aria-hidden="true"></div><input type="range" id="t" min="2.5" max="17" step="0.0833333" value="7.3333" aria-label="Ora e ditës"></div>
+  </div>
+  <aside class="order" id="order" aria-label="Porosia juaj" hidden></aside>
+  <p class="toast" id="toast" role="status"></p>
+</main>
+
+<section class="day" id="day"><div class="w">
+  <div class="hd"><h2>Çfarë del dhe kur</h2><p id="nextout"></p></div>
+  <div class="chart" id="chart"></div>
+</div></section>
+
+<section class="fold" id="fold"><div class="w">
+  <div><h2>27 shtresa nga tri palosje</h2>
+    <p>Croissant-i nis si një pllakë gjalpi të ftohtë e mbyllur në brumë. Hapeni të gjatë, paloseni në tresh si letër, dhe çdo palosje i trefishon shtresat e gjalpit. Mes palosjeve pushon në frigorifer dyzet minuta. Po u nxituat, gjalpi shkrin në brumë dhe ju del një simite darke.</p>
+    <div class="go"><button type="button" class="btn" id="foldit">Hapeni dhe paloseni</button><span id="count" role="status"></span></div></div>
+  <figure><svg id="lam" viewBox="0 0 640 420" role="img" aria-label="Prerja e brumit"></svg></figure>
+</div></section>
+
+<section class="visit" id="visit"><div class="w">
+  <h2>Kaloni para punës</h2>
+  <div class="cols"><div><p class="big">214 East Lantern Street<br>Milwaukee, WI 53207</p><p>Në qoshen e Lantern me Dock, dy blloqe nga garazhi i autobusëve. Parkim në rrugicë, pranë furgonit.</p><p class="con"><a href="tel:+14145550136">(414) 555-0136</a><a href="mailto:hello@firstshift.example">hello@firstshift.example</a></p></div>
+    <table id="hrs"><caption id="opennow"></caption><tbody></tbody></table></div>
+</div></section>
+<footer><div class="w"><b>First Shift</b><span>Nëse tabela ndrit, diçka është e ngrohtë.</span><a href="#top">Kthehuni në furrë</a></div></footer>

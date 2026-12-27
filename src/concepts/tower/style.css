@@ -57,3 +57,4 @@ body { margin: 0; }
 }
 @media (max-width: 520px) { .visit form, .spec { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .q *, .q *::before { transition: none !important; } }
+html[lang="sq"] .intro h1 { line-height: .98; }

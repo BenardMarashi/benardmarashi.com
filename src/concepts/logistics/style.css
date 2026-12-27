@@ -140,3 +140,4 @@ footer .w{grid-template-columns:1fr 1fr 1fr}footer .big{grid-column:1/-1}
 footer .w{grid-template-columns:1fr;gap:24px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:760px){html[lang="sq"] .nav ul a::before{content:"Telefononi"}}

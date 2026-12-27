@@ -3,6 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { openArch, project, teeth, ring, MAX, STEP } from './arch.js';
 import { chart } from './chart.js';
 import './sections.js';
+import { t as tt } from '../lang.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -15,7 +16,7 @@ const state = { on: 14, hot: 0, line: 0 };
 const tags = [];
 for (let n = 1; n <= 16; n++) {
   const b = document.createElement('button');
-  b.type = 'button'; b.textContent = n; b.setAttribute('aria-label', `Tooth ${n}, ${chart[n].name}`);
+  b.type = 'button'; b.textContent = n; b.setAttribute('aria-label', `${tt('Tooth', 'Dhëmbi')} ${n}, ${chart[n].name}`);
   b.style.opacity = 0;
   b.onclick = () => pick(n);
   b.onpointerenter = (e) => { if (e.pointerType === 'mouse') hover(n); };

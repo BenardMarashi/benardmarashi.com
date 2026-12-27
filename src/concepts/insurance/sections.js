@@ -2,9 +2,10 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 import { drawStreet } from './street.js';
+import { sq as al, num, t as tt } from '../lang.js';
 gsap.registerPlugin(ScrollTrigger);
 const $ = (q) => document.querySelector(q), $$ = (q) => [...document.querySelectorAll(q)];
-const usd = (n) => '$' + Math.round(n).toLocaleString('en-US');
+const usd = (n) => '$' + num(Math.round(n));
 
 // The highlighter runs over each clause, then its arrow is drawn.
 function policy() {
@@ -28,13 +29,13 @@ function policy() {
 // What an old roof is worth, and so what quote A leaves you with.
 function compare() {
   const age = $('#age'), bar = $('#barA'), state = { you: 13400 }, ROOF = 14000, DED = 6400, LIFE = 24;
-  const words = (f) => (f > 0.97 ? 'nearly all of it' : Math.abs(f - 0.5) < 0.03 ? 'about half' : f < 0.03 ? 'nothing' : `about ${Math.round(f * 20) * 5}%`);
+  const words = (f) => (f > 0.97 ? tt('nearly all of it', 'pothuajse të gjithën') : Math.abs(f - 0.5) < 0.03 ? tt('about half', 'rreth gjysmën') : f < 0.03 ? tt('nothing', 'asgjë') : `${tt('about', 'rreth')} ${Math.round(f * 20) * 5}%`);
   const paint = () => { $('#youPay').textContent = usd(state.you); bar.style.transform = `scaleX(${state.you / ROOF})`; };
   const set = (animate) => {
     const y = +age.value, f = 1 - y / LIFE, you = ROOF - Math.max(0, ROOF * f - DED), years = Math.floor((you - 1000) / 252);
-    $('#ageOut').textContent = y === 1 ? '1 year' : y === 0 ? 'New' : `${y} years`; age.setAttribute('aria-valuetext', $('#ageOut').textContent);
-    $('#pays').textContent = 'Its value today, ' + words(f);
-    $('#verdict').textContent = `Quote A saves $252 a year. It would take ${years} years without a hailstorm to come out ahead.`;
+    $('#ageOut').textContent = y === 1 ? tt('1 year', '1 vit') : y === 0 ? tt('New', 'E re') : `${y} ${tt('years', 'vjet')}`; age.setAttribute('aria-valuetext', $('#ageOut').textContent);
+    $('#pays').textContent = tt('Its value today, ', 'Vlerën e sotme, ') + words(f);
+    $('#verdict').textContent = tt(`Quote A saves $252 a year. It would take ${years} years without a hailstorm to come out ahead.`, `Oferta A kursen $252 në vit. Do të duheshin ${years} vjet pa breshër që të dilni me fitim.`);
     if (animate && !reduced) gsap.to(state, { you, duration: 0.35, ease: 'power2.out', overwrite: true, onUpdate: paint }); else { state.you = you; paint(); }
   };
   age.addEventListener('input', () => set(true)); set(false);
@@ -48,15 +49,15 @@ function street() {
     const [x, y] = seats[i]; b.style.left = `${x - 2}px`; b.style.top = `${y + 62}px`;
     const s = b.querySelector('svg'); s.setAttribute('viewBox', crops[i].join(' ')); s.innerHTML = groups[i].innerHTML.replace(/id="[^"]*"/g, '');
   });
-  const ask = [['home', 'the year of the roof'], ['cars', 'who drives and the VINs'], ['business', 'yearly sales and a list of equipment'], ['rentals', 'the lease and the number of units'], ['boat', 'the boat’s length and engine size']];
+  const ask = al ? [['shtëpinë', 'vitin e çatisë'], ['makinat', 'kush i nget dhe numrat VIN'], ['biznesin', 'shitjet vjetore dhe një listë të pajisjeve'], ['ndërtesën me qira', 'kontratën e qirasë dhe numrin e njësive'], ['varkën', 'gjatësinë e varkës dhe fuqinë e motorit']] : [['home', 'the year of the roof'], ['cars', 'who drives and the VINs'], ['business', 'yearly sales and a list of equipment'], ['rentals', 'the lease and the number of units'], ['boat', 'the boat’s length and engine size']];
   const span = [[66, 332], [352, 588], [612, 892], [914, 1166], [1168, 1396]], w = { a: 73, b: 1367 };
-  const join = (a) => (a.length < 2 ? a[0] : a.slice(0, -1).join(', ') + ' and ' + a.at(-1));
+  const join = (a) => (a.length < 2 ? a[0] : a.slice(0, -1).join(', ') + tt(' and ', ' dhe ') + a.at(-1));
   const draw = () => brace.setAttribute('d', `M${w.a} 60v-14H${w.b}v14`); draw();
   const on = new Set();
   btns.forEach((b, i) => b.addEventListener('click', () => {
     if (on.has(i)) on.delete(i); else on.add(i);
     const p = [...on].sort(); b.setAttribute('aria-pressed', on.has(i)); svg.classList.toggle('picking', p.length > 0); groups.forEach((g, j) => g.classList.toggle('on', on.has(j)));
-    need.textContent = p.length ? `To quote your ${join(p.map((j) => ask[j][0]))}, have this ready: ${join(p.map((j) => ask[j][1]))}. ${p.length > 1 ? 'Extra liability can sit on top.' : ''}` : first;
+    need.textContent = p.length ? tt(`To quote your ${join(p.map((j) => ask[j][0]))}, have this ready: ${join(p.map((j) => ask[j][1]))}. ${p.length > 1 ? 'Extra liability can sit on top.' : ''}`, `Për ofertën për ${join(p.map((j) => ask[j][0]))}, bëni gati: ${join(p.map((j) => ask[j][1]))}. ${p.length > 1 ? 'Sipër mund të shtohet përgjegjësia shtesë.' : ''}`) : first;
     gsap.to(w, { a: p.length ? span[p[0]][0] : 73, b: p.length ? span[p.at(-1)][1] : 1367, duration: reduced ? 0 : 0.5, ease: 'power3.out', overwrite: true, onUpdate: draw });
   }));
   if (reduced) return;
@@ -79,7 +80,7 @@ function claim() {
   const v = $('#valve'), joints = $$('.joint'); let off = false;
   gsap.set('#handle', { transformOrigin: '50% 50%' }); gsap.set('#done', { svgOrigin: '248 0', scaleX: 0 });
   const turn = (to) => {
-    off = to; v.setAttribute('aria-pressed', off); v.textContent = off ? 'Off. Open it again' : 'Turn off the valve';
+    off = to; v.setAttribute('aria-pressed', off); v.textContent = off ? tt('Off. Open it again', 'U mbyll. Hapeni sërish') : tt('Turn off the valve', 'Mbyllni valvulën');
     const k = reduced ? 0.001 : 1, tl = gsap.timeline({ defaults: { overwrite: true } });
     tl.to('#handle', { scaleX: off ? 0.24 : 1, duration: 0.5 * k, ease: 'power2.inOut' }, 0).to('#squirt', { scaleY: off ? 0 : 1, opacity: off ? 0 : 1, transformOrigin: '50% 100%', duration: 0.45 * k, ease: 'power2.in' }, 0.15 * k).to('#done', { scaleX: off ? 1 : 0, duration: 1.5 * k, ease: 'power1.inOut' }, 0.4 * k);
     if (off && !reduced) joints.forEach((j, i) => tl.fromTo(j, { y: 0 }, { y: -7, duration: 0.14, yoyo: true, repeat: 1, ease: 'power1.out' }, 0.55 + i * 0.31));
@@ -98,12 +99,12 @@ function send() {
       .fromTo('#pen', { x: -268, y: -108 }, { x: -38, y: -114, duration: 3 }).fromTo(a, { scaleX: 0 }, { scaleX: 1, duration: 3 }, 0)
       .to('#pen', { x: -208, y: -44, duration: 1.4 }).to('#pen', { x: -18, y: -49, duration: 3 }).fromTo(b, { scaleX: 0 }, { scaleX: 1, duration: 3 }, '<').to('#pen', { x: 0, y: 0, duration: 1.2 });
   }
-  $('#file').addEventListener('change', (e) => { const f = [...e.target.files]; if (!f.length) return; $('#fileName').textContent = f.length > 1 ? `${f.length} files added` : f[0].name; $('#fileNote').textContent = 'Added. Choose again to replace it.'; if (!reduced) gsap.fromTo('.pg:nth-child(3)', { y: '-=60', rotation: -9 }, { y: '+=60', rotation: 0, duration: 0.7, ease: 'power3.out' }); });
+  $('#file').addEventListener('change', (e) => { const f = [...e.target.files]; if (!f.length) return; $('#fileName').textContent = f.length > 1 ? tt(`${f.length} files added`, `U shtuan ${f.length} file`) : f[0].name; $('#fileNote').textContent = tt('Added. Choose again to replace it.', 'U shtua. Zgjidhni sërish për ta zëvendësuar.'); if (!reduced) gsap.fromTo('.pg:nth-child(3)', { y: '-=60', rotation: -9 }, { y: '+=60', rotation: 0, duration: 0.7, ease: 'power3.out' }); });
   $('#sendForm').addEventListener('submit', (e) => {
     e.preventDefault(); const need = [...e.target.querySelectorAll('[required]')], bad = need.filter((i) => !i.value.trim());
     need.forEach((i) => i.classList.toggle('bad', bad.includes(i)));
-    if (bad.length) { $('#said').textContent = bad.length > 1 ? 'Add your name and phone so we can reach you.' : `Add your ${bad[0].name} so we can reach you.`; bad[0].focus(); return; }
-    $('#said').textContent = 'That works. This is a concept page, so nothing was sent.';
+    if (bad.length) { $('#said').textContent = bad.length > 1 ? tt('Add your name and phone so we can reach you.', 'Shkruani emrin dhe telefonin, që t’ju gjejmë.') : tt(`Add your ${bad[0].name} so we can reach you.`, `Shkruani ${bad[0].name === 'name' ? 'emrin' : 'telefonin'}, që t’ju gjejmë.`); bad[0].focus(); return; }
+    $('#said').textContent = tt('That works. This is a concept page, so nothing was sent.', 'Në rregull. Ky është një website koncept, ndaj nuk u dërgua asgjë.');
   });
 }
 

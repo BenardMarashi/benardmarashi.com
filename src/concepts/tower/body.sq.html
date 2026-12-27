@@ -1,0 +1,71 @@
+<div class="q" data-state="tower" data-light="eve">
+<section class="ex" id="explorer" aria-label="Eksploroni The Quillon" tabindex="-1">
+  <canvas class="ex-c" aria-hidden="true"></canvas>
+  <header class="bar">
+    <a class="mark" href="#" data-home><svg viewBox="0 0 26 34" aria-hidden="true"><path d="M3 0h14v11H3zM9 13.5h17v7H9zM3 23h14v11H3z"/></svg><span>The Quillon</span></a>
+    <nav aria-label="Faqja"><a href="#homes">Shtëpitë</a><a href="#building">Ndërtesa</a><a href="#visit">Vizitë</a></nav>
+    <div class="light" role="group" aria-label="Ora e ditës"><button type="button" data-light-to="day" aria-pressed="false">Ditë</button><button type="button" data-light-to="eve" aria-pressed="true">Mbrëmje</button></div>
+  </header>
+
+  <div class="intro">
+    <h1>Zgjidhni katin.<br>Hyni brenda.</h1>
+    <p>Nëntëdhjetë e nëntë shtëpi mbi lumin Allegheny në Pittsburgh.  <span>Kaloni mbi kullë, hapni një shtëpi dhe shihni çdo dhomë.</span></p>
+  </div>
+
+  <div class="card" aria-live="polite">
+    <p class="num"><span data-num>30</span><i data-letter>A</i></p>
+    <div class="facts"><p class="ttl" data-title></p><p class="sub" data-sub></p><p class="st" data-status></p></div>
+    <div class="sides" role="group" aria-label="Shtëpitë në këtë kat" data-sides></div>
+    <button class="go" type="button" data-open><span data-open-label>Hapni shtëpinë</span></button>
+    <button class="back" type="button" data-back></button>
+    <div class="lift"><button type="button" data-up aria-label="Një kat më lart"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10l5-5 5 5"/></svg></button><button type="button" data-down aria-label="Një kat më poshtë"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button></div>
+    <a class="ask" href="#visit" data-ask>Kërkoni ta shihni</a>
+    <p class="step" data-step role="status"></p>
+  </div>
+
+  <div class="ruler" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Kati" aria-valuemin="4" aria-valuemax="42" aria-valuenow="28" data-ruler><ol aria-hidden="true"></ol></div>
+
+  <div class="plan" data-plan hidden><svg aria-hidden="true"></svg></div>
+  <nav class="rooms" aria-label="Dhomat" data-rooms hidden><ul></ul></nav>
+  <p class="hint" data-hint></p>
+</section>
+
+<main>
+<section class="homes" id="homes">
+  <div class="hd"><h2>Çfarë është e lirë tani</h2><p data-count></p></div>
+  <form class="filters" data-filters aria-label="Filtroni shtëpitë">
+    <fieldset><legend>Madhësia</legend><label><input type="radio" name="type" value="all" checked><span>Të gjitha</span></label><label><input type="radio" name="type" value="one"><span>Një dhomë gjumi</span></label><label><input type="radio" name="type" value="three"><span>Tri dhoma gjumi</span></label><label><input type="radio" name="type" value="pent"><span>Penthouse</span></label></fieldset>
+    <fieldset><legend>Pamja</legend><label><input type="radio" name="face" value="all" checked><span>Çfarëdo</span></label><label><input type="radio" name="face" value="s"><span>Lumi</span></label><label><input type="radio" name="face" value="n"><span>Kodrat</span></label></fieldset>
+    <label class="sel"><span>Renditja</span><select name="sort"><option value="up">Kati, nga poshtë lart</option><option value="down">Kati, nga lart poshtë</option><option value="price">Çmimi</option></select></label>
+  </form>
+  <div class="tbl" role="region" aria-label="Shtëpitë e lira" tabindex="0"><table><thead><tr><th scope="col">Shtëpia</th><th scope="col">Plani</th><th scope="col">Madhësia</th><th scope="col">Drejtimi</th><th scope="col">Veshja</th><th scope="col">Çmimi</th><th scope="col"><span class="vh">Hapja</span></th></tr></thead><tbody data-rows></tbody></table></div>
+  <button class="more" type="button" data-more hidden></button>
+</section>
+
+<section class="bld" id="building">
+  <h2>Nga rruga e lart</h2>
+  <ol class="stack">
+    <li><b>40 deri 42</b><div><h3>Penthouse-t</h3><p>Një shtëpi për kat, e tërhequr pas një tarrace në të katër anët. Ashensori hapet në hollin tuaj.</p></div><button type="button" data-show="41">Shihni</button></li>
+    <li><b>16 deri 39</b><div><h3>Tri dhoma gjumi</h3><p>Dy shtëpi për kat. Secila ka dritare në tri anë, oxhak dhe një kuzhinë që sheh poshtë lumit.</p></div><button type="button" data-show="28">Shihni</button></li>
+    <li><b>4 deri 15</b><div><h3>Një dhomë gjumi</h3><p>Katër shtëpi për kat, të gjitha në qoshe, me dhomë garderobe dhe një tarracë ku mund të hani.</p></div><button type="button" data-show="9">Shihni</button></li>
+    <li><b>3</b><div><h3>Tryeza e gjatë dhe punishtja</h3><p>Një sallë ngrënieje e përbashkët për njëzet veta, një bankë me vegla dhe dy dhoma për miqtë që rrinë natën.</p></div></li>
+    <li><b>2</b><div><h3>Pishina, palestra, lavanderia për gjërat e mëdha</h3><p>Një pishinë 20 metra nga ana e lumit. Hapet në pesë të mëngjesit.</p></div></li>
+    <li><b>1</b><div><h3>Lobby dhe kafeneja</h3><p>Dikush në recepsion ditë e natë, pakot, biçikletat dhe një kafene e hapur nga rruga.</p></div></li>
+  </ol>
+  <dl class="spec"><div><dt>Struktura</dt><dd>Beton, me soleta 350 mm, që të mos dëgjoni katin sipër</dd></div><div><dt>Fletët</dt><dd>Bakër, tashmë i gjelbër, me hapësira që e mbajnë diellin e lartë të verës larg xhamit</dd></div><div><dt>Dritaret</dt><dd>Xham trefish, nga dyshemeja në tavan, me një panel rrëshqitës drejt çdo tarrace</dd></div><div><dt>Ngrohja</dt><dd>Nga toka, me termostatin tuaj në çdo dhomë</dd></div></dl>
+</section>
+
+<section class="visit" id="visit">
+  <div><h2>Shiheni nga afër</h2><p>Vizita zgjat rreth dyzet minuta dhe nis te recepsioni në lobby, 118 Sligo Wharf, Pittsburgh.</p><p class="tel"><a href="tel:+14125550164">(412) 555-0164</a><a href="mailto:homes@thequillon.example">homes@thequillon.example</a></p></div>
+  <form data-visit novalidate>
+    <label>Shtëpia<select name="home" data-pick></select></label>
+    <label>Emri juaj<input name="name" autocomplete="name" required></label>
+    <label>Email-i<input name="email" type="email" autocomplete="email" required></label>
+    <fieldset><legend>Kur ju përshtatet</legend><label><input type="radio" name="when" value="weekday mornings" checked><span>Mëngjeseve gjatë javës</span></label><label><input type="radio" name="when" value="after work"><span>Pas punës</span></label><label><input type="radio" name="when" value="Saturdays"><span>Të shtunave</span></label></fieldset>
+    <button type="submit">Kërkoni një vizitë</button>
+    <p class="say" role="status" data-say></p>
+  </form>
+</section>
+</main>
+<footer class="ft"><p class="mark"><svg viewBox="0 0 26 34" aria-hidden="true"><path d="M3 0h14v11H3zM9 13.5h17v7H9zM3 23h14v11H3z"/></svg><span>The Quillon</span></p><p>Planet, sipërfaqet dhe veshjet janë sipas vizatimit dhe mund të ndryshojnë derisa ndërtesa të përfundojë.</p><p>118 Sligo Wharf, Pittsburgh, PA</p></footer>
+</div>

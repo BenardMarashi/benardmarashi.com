@@ -2,10 +2,11 @@ import * as THREE from 'three';
 import { createStage, reduced } from '../stage3d.js';
 import { dress, skyEnvironment, clamp, unpack } from './model.js';
 import { makePicture, DIST, AZ, EL, STEP } from './photo.js';
+import { sq, t as tt } from '../lang.js';
 
 const NOW = 8, END = 12.8, WEEKS = 68, H = 4.3;
 const MT = 41, HUBX = 22, HUBZ = -5.2;
-const status = (d) => d < 1 ? 'Not started' : d < 2.2 ? 'Bolting up steel' : d < 3.3 ? 'Deck and concrete' : d < 4.3 ? 'Ducts and pipe' : d < 5.2 ? 'Outside walls' : d < 6.4 ? 'Glass going in' : d < 8.8 ? 'Fit-out' : 'Finished';
+const status = (d) => sq ? (d < 1 ? 'Pa filluar' : d < 2.2 ? 'Montohet çeliku' : d < 3.3 ? 'Soleta dhe betoni' : d < 4.3 ? 'Kanale dhe tuba' : d < 5.2 ? 'Muret e jashtme' : d < 6.4 ? 'Vihet xhami' : d < 8.8 ? 'Rifiniturat' : 'I përfunduar') : d < 1 ? 'Not started' : d < 2.2 ? 'Bolting up steel' : d < 3.3 ? 'Deck and concrete' : d < 4.3 ? 'Ducts and pipe' : d < 5.2 ? 'Outside walls' : d < 6.4 ? 'Glass going in' : d < 8.8 ? 'Fit-out' : 'Finished';
 
 export async function hero(root) {
   const canvas = root.querySelector('canvas'), range = root.querySelector('#build'), week = root.querySelector('#week'), note = root.querySelector('#note');
@@ -13,16 +14,16 @@ export async function hero(root) {
   const S = { value: NOW };
   // level labels: real HTML, so they stay sharp and readable
   const rows = [...Array(7).keys()].reverse().map((k) => {
-    const li = document.createElement('li'); li.innerHTML = `<b>Level ${k + 1}</b><span></span>`; list.append(li);
+    const li = document.createElement('li'); li.innerHTML = `<b>${tt('Level', 'Kati')} ${k + 1}</b><span></span>`; list.append(li);
     const line = document.createElementNS('http://www.w3.org/2000/svg', 'path'); wires.append(line);
     return { k, li, text: li.lastChild, line, p: new THREE.Vector3(40.9, .45 + k * H + H * .45, .2), last: '' };
   });
-  const NOTES = ['Footings', 'Slab on grade', 'Stair core and first steel'];
+  const NOTES = sq ? ['Themelet', 'Soleta e bazës', 'Shkallët dhe çeliku i parë'] : ['Footings', 'Slab on grade', 'Stair core and first steel'];
   function words() {
     const s = S.value;
-    for (const r of rows) { const t = status(s >= 12.75 ? 99 : s - r.k); if (t !== r.last) { r.text.textContent = r.last = t; r.li.classList.toggle('off', t === 'Not started'); } }
-    week.textContent = `Week ${Math.round(s / END * WEEKS)} of ${WEEKS}`;
-    note.textContent = s < .8 ? NOTES[0] : s < 1 ? NOTES[1] : s < 2 ? NOTES[2] : s < 8.35 ? `Steel at level ${Math.min(7, Math.floor(s))}` : s < 9.2 ? 'Steel topped out' : s < 10.4 ? 'Roof going on' : s < 11.4 ? 'Rooftop units set' : s < 12.75 ? 'Last glass, then fit-out' : 'Ready to hand over';
+    for (const r of rows) { const t = status(s >= 12.75 ? 99 : s - r.k); if (t !== r.last) { r.text.textContent = r.last = t; r.li.classList.toggle('off', t === status(0)); } }
+    week.textContent = `${tt('Week', 'Java')} ${Math.round(s / END * WEEKS)} ${tt('of', 'nga')} ${WEEKS}`;
+    note.textContent = s < .8 ? NOTES[0] : s < 1 ? NOTES[1] : s < 2 ? NOTES[2] : s < 8.35 ? `${tt('Steel at level', 'Çeliku te kati')} ${Math.min(7, Math.floor(s))}` : s < 9.2 ? tt('Steel topped out', 'Çeliku arriti majën') : s < 10.4 ? tt('Roof going on', 'Po vihet çatia') : s < 11.4 ? tt('Rooftop units set', 'Klimat e çatisë u vendosën') : s < 12.75 ? tt('Last glass, then fit-out', 'Xhami i fundit, pastaj brendësia') : tt('Ready to hand over', 'Gati për dorëzim');
     range.value = s; range.style.setProperty('--p', `${s / END * 100}%`); range.setAttribute('aria-valuetext', `${week.textContent}: ${note.textContent}`);
   }
   words();

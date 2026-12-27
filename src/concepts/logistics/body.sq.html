@@ -1,0 +1,47 @@
+<header class="hero">
+  <canvas id="yard" role="img" aria-label="Një terminal mallrash i parë nga lart. Dhjetë rimorkio në dhjetë porta formojnë fjalën Loudermile."></canvas>
+  <nav class="nav w"><a class="nm" href="#">Loudermile Freight and Warehouse</a><ul><li><a href="#room">Transporti</a></li><li><a href="#map">Afatet</a></li><li><a href="#store">Magazinimi</a></li><li><a href="#quote">Kërkoni çmim</a></li><li><a href="tel:+18125550118">(812) 555-0118</a></li></ul></nav>
+  <div class="roof"><div class="w"><h1>Transport për ata që nuk e mbushin kamionin çdo ditë</h1><div><p>Kemi rimorkio dhe magazina në Terre Haute, Indiana. Dërgoni dy paleta ose ngarkesë të plotë, me të njëjtët kamionë dhe me një person që e merrni në telefon.</p><a class="btn" href="#quote">Kërkoni çmim</a></div></div></div>
+</header>
+
+<section class="room" id="room"><div class="w">
+  <div class="hd"><h2>Paguani vetëm vendin që zini</h2><p>Një rimorkio 53 këmbë mban 26 paleta standarde në dysheme. Bluja është malli juaj. Grija është e dikujt tjetër që shkon në të njëjtën anë.</p></div>
+  <div id="rows">
+    <div class="row"><div><h3 id="n-title">Dy paleta</h3><p id="n-text">Udhëtojnë me mallra të tjera. Nisen po atë natë që i marrim.</p><div class="load"><button type="button" data-step="-1" aria-label="Një paletë më pak">&minus;</button><input type="range" id="n-range" min="1" max="26" value="2" aria-label="Numri i paletave"><button type="button" data-step="1" aria-label="Një paletë më shumë">+</button></div></div><svg viewBox="-2 -12 984 162" aria-hidden="true"></svg></div>
+    <div class="row"><div><h3>Gjysmë rimorkio</h3><p>Rri në një rimorkio gjatë gjithë rrugës, ndaj nuk e prek askush.</p></div><svg viewBox="-2 -12 984 162" aria-hidden="true"></svg></div>
+    <div class="row"><div><h3>E gjithë rimorkioja</h3><p>Nga porta juaj te e tyrja. Mund ta lëmë rimorkion që ta ngarkoni vetë.</p></div><svg viewBox="-2 -12 984 162" aria-hidden="true"></svg></div>
+  </div>
+</div></section>
+
+<section class="map" id="map">
+  <div class="w"><h2>Sa larg arrin, ditë pas dite</h2>
+  <div class="from"><button type="button" data-from="Terre Haute, IN" aria-pressed="true">Nga Terre Haute</button><button type="button" data-from="Knoxville, TN" aria-pressed="false">Nga Knoxville</button></div>
+  <ul class="key"><li><button type="button" aria-pressed="false"><i style="background:#f9c31f"></i><span><b>Të nesërmen</b>Brenda rreth 450 miljeve rrugë</span></button></li><li><button type="button" aria-pressed="false"><i style="background:#fff"></i><span><b>Ditën e dytë</b>Deri te bregdeti dhe Gjiri</span></button></li><li><button type="button" aria-pressed="false"><i style="background:#8fa9ff"></i><span><b>Ditën e tretë</b>Deri te Malet Shkëmbore</span></button></li><li><button type="button" aria-pressed="false"><i style="background:#4a6be3"></i><span><b>Katër ose pesë ditë</b>Perëndimi, me transportues partnerë</span></button></li></ul></div>
+  <div class="usa" id="usa" role="group" aria-label="Hartë e 48 shteteve, e ngjyrosur sipas ditëve të rrugës"><canvas></canvas></div>
+  <div class="hopbox"><p id="hop" aria-live="polite"><b>Zgjidhni një qytet</b>ose shtypni kudo në hartë</p><select id="city" aria-label="Zgjidhni një qytet"><option value="">Të gjitha qytetet</option></select></div>
+</section>
+
+<section class="night"><div class="w">
+  <div class="hd"><h2>Ku janë paletat tuaja  <span id="when">në orën 2 të natës</span></h2><p>Ngarkesë shembull: katër paleta me ndriçues, nga Evansville, Indiana, te një kantier në Knoxville, Tennessee.</p></div>
+  <div>
+  <svg id="gantt" viewBox="0 0 1320 530" font-family="Overpass Variable" role="img" aria-label="Orari i një dërgese nga e marta pasdite deri të mërkurën në mëngjes"></svg>
+  <div class="scrub"><output for="clock"><b id="wt">2:00</b><span><b id="w1">Pranë Lexington, Kentucky</b><span id="w2"></span></span></output><label for="clock">Tërhiqeni orën</label><input type="range" id="clock" min="14" max="34" step="0.25" value="26"></div>
+  </div>
+</div></section>
+
+<section class="store" id="store"><div class="w g">
+  <figure class="shelf"><svg id="racks" viewBox="0 0 690 664" font-family="Overpass Variable" role="img" aria-label="Rafte magazine me paletat e një klienti të theksuara"></svg>
+  <div class="ticket"><h3>Stoku juaj sot</h3><dl><div><dt>Fenerë muri, të zinj<small>Rafti A2, B2</small></dt><dd id="s0">4 paleta</dd></div><div><dt>Ndriçues shtylle, bronz<small>Rafti A3, B3</small></dt><dd id="s1">3 paleta</dd></div></dl><p id="ship" aria-live="polite">Shtypni një paletë blu për ta porositur</p></div>
+  <figcaption>Paletat blu janë të një klienti. Korridori 3, Terre Haute.<button type="button" id="restock" hidden>Kthejini në vend</button></figcaption></figure>
+  <div><h2>Mbajeni këtu derisa ta porosisë dikush</h2><p>Stoku juaj rri dyzet jardë larg rampës. Kur porosia vjen para mesditës, e marrim, e mbështjellim dhe e nisim me rimorkion e asaj nate.</p>
+  <table class="t"><tr><td>Me paletë</td><td>Faturohet çdo javë për vendet që zini. Pa afat minimal.</td></tr><tr><td>Përgatitje porosish</td><td>Paleta të plota, kuti të veçanta ose kartonë me etiketat tuaja.</td></tr><tr><td>Cross-docking</td><td>Hyn nga një portë dhe del nga tjetra po atë ditë, pa u vendosur në raft.</td></tr><tr><td>Inventari</td><td>Lista e stokut çdo të hënë dhe rinumërim sa herë ta kërkoni.</td></tr></table></div>
+</div></section>
+
+<section class="quote" id="quote"><div class="w"><form novalidate>
+  Kam <input id="q-n" aria-label="Numri i paletave" inputmode="numeric" value="4"> paleta që nisen nga <input id="q-a" aria-label="Nga" list="cities" value="Evansville, IN" autocomplete="off"> drejt <input id="q-b" aria-label="Për në" list="cities" value="Knoxville, TN" autocomplete="off"> të <select id="q-d" aria-label="Dita e marrjes"><option>hënën</option><option selected>martën</option><option>mërkurën</option><option>enjten</option><option>premten</option></select>
+  <datalist id="cities"></datalist>
+  <p class="answer" id="answer" aria-live="polite"></p>
+  <div class="go"><button class="btn">Kërkoni çmim</button><span id="sent" aria-live="polite"></span><span class="how">Një dispeçer ju dërgon çmimin brenda orës, ditëve të punës nga 7:00 deri në 18:00.<br>Ose telefononi (812) 555-0118 dhe na e lexoni.</span></div>
+</form></div></section>
+
+<footer><div class="w"><div class="big">Loudermile Freight<br>and Warehouse</div><div><b>Terre Haute</b>4400 Loudermile Way<br>Terre Haute, Indiana<br>(812) 555-0118</div><div><b>Knoxville</b>215 Old Depot Lane<br>Knoxville, Tennessee<br>(865) 555-0163</div><div><b>Dërgoni tashmë me ne?</b>dispatch@loudermile.example<br>Jashtë orarit (812) 555-0119</div></div></footer>

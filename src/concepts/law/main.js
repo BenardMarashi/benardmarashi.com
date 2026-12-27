@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { relief } from './relief.js';
+import { sq, num, t as tt } from '../lang.js';
 gsap.registerPlugin(ScrollTrigger);
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -73,7 +74,7 @@ $$('.key svg').forEach((el, i) => {
 /* ---------- the climb ---------- */
 (() => {
   const svg = $('#profile'), btn = $$('.stations button'), out = $('.stop b'), pre = $('.stop span'), post = $('.stop i');
-  const cost = [650, 2050, 2530, 2530, 2530], names = ['after the deed', 'after the walk', 'after the letter', 'at mediation', 'at the top'], more = ['with a written opinion in hand', 'plus the survey', 'plus the survey', 'plus the survey, and hours at $310', 'plus the survey, and hours at $310'];
+  const cost = [650, 2050, 2530, 2530, 2530], names = sq ? ['pas aktit', 'pas ecjes mbi vijë', 'pas letrës', 'te ndërmjetësimi', 'në majë'] : ['after the deed', 'after the walk', 'after the letter', 'at mediation', 'at the top'], more = sq ? ['me një mendim me shkrim në dorë', 'plus rilevimin', 'plus rilevimin', 'plus rilevimin dhe orët me $310', 'plus rilevimin dhe orët me $310'] : ['with a written opinion in hand', 'plus the survey', 'plus the survey', 'plus the survey, and hours at $310', 'plus the survey, and hours at $310'];
   const ss = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); };
   const nz = (x, s) => { const h = (n) => { const q = Math.sin(n * 127.1 + s * 311.7) * 43758.5453; return q - Math.floor(q); }, f = (t) => { const i = Math.floor(t), u = t - i, k = u * u * (3 - 2 * u); return h(i) * (1 - k) + h(i + 1) * k; }; return (f(x) - .5) + (f(x * 2.1 + 9) - .5) * .5 + (f(x * 4.3 + 3) - .5) * .24 + (f(x * 9 + 1) - .5) * .11; };
   let W, H, f, xs, at = still ? 4 : -1; const p = { t: still ? .975 : 0 }; let picked = false, trail, len, veil, dot, flags;
@@ -92,7 +93,7 @@ $$('.key svg').forEach((el, i) => {
   }
   // arc length at x, so the trail and the marker agree
   const arc = (x) => { let a = 0, b = len; for (let i = 0; i < 14; i++) { const m = (a + b) / 2; if (trail.getPointAtLength(m).x < x) a = m; else b = m; } return a; };
-  function say(i) { const v = { n: +out.textContent.replace(/\D/g, '') }; gsap.to(v, { n: cost[i], duration: still ? 0 : .5, onUpdate: () => { out.textContent = '$' + Math.round(v.n).toLocaleString('en-US'); } }); pre.textContent = `Stop ${names[i]} and you have spent`; post.textContent = more[i]; btn.forEach((b, k) => { b.setAttribute('aria-pressed', k === i); b.classList.toggle('past', k > i); }); }
+  function say(i) { const v = { n: +out.textContent.replace(/\D/g, '') }; gsap.to(v, { n: cost[i], duration: still ? 0 : .5, onUpdate: () => { out.textContent = '$' + num(Math.round(v.n)); } }); pre.textContent = tt(`Stop ${names[i]} and you have spent`, `Nëse ndaleni ${names[i]}, keni shpenzuar`); post.textContent = more[i]; btn.forEach((b, k) => { b.setAttribute('aria-pressed', k === i); b.classList.toggle('past', k > i); }); }
   function update() {
     const x = p.t * W, l = arc(x), q = trail.getPointAtLength(l); trail.style.strokeDashoffset = len - l; veil.setAttribute('transform', `translate(${x} 0)`); dot.setAttribute('transform', `translate(${q.x} ${q.y})`);
     let k = -1; xs.forEach((v, i) => { if (x >= v - 2) k = i; });

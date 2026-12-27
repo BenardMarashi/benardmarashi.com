@@ -1,0 +1,72 @@
+<header class="hero" id="top">
+  <div class="sky" id="sky" aria-hidden="true"></div>
+  <div class="site" id="site"><canvas id="model" aria-hidden="true"></canvas><img id="still" loading="lazy" src="/work/clinic-tex-still.webp" alt="Prerje e klinikës në muzg, me dritat ndezur në çdo dhomë" hidden><div id="labels" role="group" aria-label="Dritat, dhomë për dhomë"></div></div>
+  <nav>
+    <a class="logo" href="#top"><svg width="40" height="32" viewBox="0 0 40 32" aria-hidden="true"><path d="M1 13L9 10C11 4 18 2 23 6C27 9 29 12 34 6L38 1C39 9 36 20 28 24C20 28 10 24 8 15Z" fill="#f2b33d"/><circle cx="13.500" cy="9.500" r="1.500" fill="#0e2a3b"/><path d="M18 25V31M23 25V31" stroke="#f2b33d" stroke-width="2"/></svg>Wrenhollow<i> Primary Care</i></a>
+    <span class="links"><a href="#hours">Orari</a><a href="#come">Çfarë trajtojmë</a><a href="#doctors">Mjekët</a><a href="#find">Ku jemi</a></span><a class="p" href="tel:+18285550117">(828) 555-0117</a>
+  </nav>
+  <div class="say">
+    <h1>Hapur edhe<br>pas punës.</h1>
+    <p class="lead">Mjekë familjeje në Asheville, këtu deri në orën 20:00 të hënave, të martave dhe të enjteve. Ejani drejt e nga turni. Dritat janë ndezur.</p>
+    <div class="cta"><a class="btn" href="#late">Shihni oraret e vona</a><a class="ln" href="#doctors">Regjistrohuni si pacient</a></div>
+  </div>
+</header>
+
+<section class="hours" id="hours"><div class="w">
+  <div class="top"><h2>Tri mbrëmje vonë<br>dhe një e shtunë</h2><p>Nuk duhet të humbni gjysmë dite pune për një matje tensioni. Blloqet e errëta janë orët kur shumë klinika janë mbyllur.</p></div>
+  <div class="wk" id="wk"></div>
+  <div class="late" id="late">
+    <label for="off">E mbaroj punën në  <output id="offt">17:30</output></label>
+    <input type="range" id="off" min="15" max="19.5" step="0.25" value="17.5">
+    <div class="slots" id="slots" aria-live="polite"></div>
+    <p id="held" role="status"></p>
+  </div>
+</div></section>
+
+<section class="come" id="come"><div class="w">
+  <div><h2>Kur të vini te ne</h2>
+    <div class="g"><h3>Jeni sëmurë ose lënduar</h3><p>Dhimbje fyti, kollë që s’ikën, dhimbje veshi, skuqje, ndrydhje, probleme me stomakun, një prerje që mund të dojë qepje.</p></div>
+    <div class="g"><h3>Diçka që vazhdon</h3><p>Tension, diabet, astmë, tiroide, migrenë, gjendje e rënduar, gjumë i keq, dhimbje që kthehen vazhdimisht.</p></div>
+    <div class="g" style="padding-bottom:0"><h3>Jeni mirë</h3><p>Vizita vjetore, vaksina, formularë për shkollë e sport, kontracepsion, PAP test, një nishan që doni t’jua shohim.</p></div>
+  </div>
+  <aside class="er"><h3>Mos ejani këtu për këto.<br>Telefononi 911.</h3>
+    <ul><li>Dhimbje ose shtrëngim në gjoks</li><li>Vështirësi në frymëmarrje</li><li>Dobësi e papritur, mpirje ose të folur i turbullt</li><li>Gjakderdhje që nuk ndalet</li><li>Mendime për t’i dhënë fund jetës: telefononi ose shkruani në 988</li></ul>
+    <p>Nuk jeni të sigurt? Na telefononi. Përgjigjet një infermiere, edhe të dielave.</p></aside>
+</div></section>
+
+<section class="plan"><div class="w">
+  <div class="txt"><h2>Dilni me planin të shkruar</h2>
+    <p>Vizitat zgjasin tridhjetë minuta. Në pesë të fundit, mjeku e kthen ekranin nga ju dhe planin e shkruani bashkë: çfarë mendojmë se është, çfarë të merrni dhe kur të shqetësoheni.</p>
+    <p>Është i printuar në recepsion para se të vishni pallton, dhe e keni edhe në telefon. Pyetjet e mëvonshme i shkojnë po atij mjeku, që përgjigjet deri ditën tjetër të punës.</p></div>
+  <div class="half" id="half"><h3>Si kalojnë tridhjetë minutat</h3><div class="bar"><i id="hand"></i><span style="flex:5">5</span><span style="flex:20">20</span><span style="flex:5">5</span></div><ul><li>Bëhen matjet</li><li>Ju tregoni, mjeku ju viziton</li><li>Planin e shkruani bashkë</li></ul></div>
+  <div class="sheet">
+    <div class="hd"><span>Përmbledhje e vizitës, pacient shembull</span><span>E martë, 14 prill, ora 18:30</span></div>
+    <h3>Tensioni juaj është ende pak i lartë</h3>
+    <p>Nuk është urgjencë. Po ndryshojmë një ilaç dhe duam edhe dy javë matje nga shtëpia para se të vendosim diçka tjetër.</p>
+    <h4>Matjet tuaja në shtëpi, vlera e sipërme</h4>
+    <svg id="bp" viewBox="0 0 452 186" role="img" aria-label="Katërmbëdhjetë matje që ulen ngadalë nga 148 në 141"></svg>
+    <h4>Çfarë të merrni</h4>
+    <table><tr><td>Lisinopril 20 mg, ishte 10 mg</td><td>Mëngjes</td></tr><tr><td>Atorvastatin 20 mg, pa ndryshim</td><td>Para gjumit</td></tr></table>
+    <h4>Na telefononi nëse</h4>
+    <p>ju merren mendtë kur ngriheni, ju nis një kollë e thatë që zgjat, ose vlera e sipërme kalon 160 dy ditë radhazi.</p>
+  </div>
+  <div class="phone"><div><b>Dr. Oyelaran</b>
+    <small>E enjte</small><p class="me">Ilaçin e ri e mora gabimisht në darkë. Ta lë nesër në mëngjes?</p>
+    <p>Mos e lini. Nesër merreni në drekë, pastaj të shtunën kthehuni në mëngjes.</p>
+    <p class="me">E kuptova, faleminderit</p>
+    <small style="margin-top:16px">Sot</small>
+    <p>Matjet e kësaj jave janë më mirë. Vazhdoni kështu, shihemi më 28.</p></div></div>
+</div></section>
+
+<section class="doors" id="doctors"><div class="w top"><h2>Zgjidhni një mjek dhe mbajeni</h2><p>Çdo herë shihni të njëjtin person, veç nëse kërkoni ndryshe. Secili punon të paktën një mbrëmje vonë dhe të katër pranojnë pacientë të rinj.</p></div>
+  <div class="hall" id="hall"></div>
+</section>
+
+<section class="find" id="find">
+  <svg id="map" viewBox="0 0 820 660" role="img" aria-label="Hartë rrugësh që tregon klinikën në Tannery Street"></svg>
+  <div class="i"><h2>Katër minuta nga stacioni i autobusëve</h2>
+    <p>402 Tannery Street<br>Asheville, NC 28801</p>
+    <dl><div><dt>Autobus</dt><dd>Stacioni Tannery dhe Fifth, pikërisht përpara</dd></div><div><dt>Makinë</dt><dd>Parkim falas pas nesh, hyrja nga Mill Lane</dd></div><div><dt>Pa shkallë</dt><dd>Hyrje në nivel të rrugës, ashensor në çdo kat</dd></div><div><dt>Pagesa</dt><dd>Shumica e sigurimeve, Medicare dhe Medicaid. Pa sigurim, një vizitë kushton $120.</dd></div></dl></div>
+</section>
+
+<footer><svg id="town" viewBox="0 0 1440 330" aria-hidden="true"></svg><div class="w"><div class="s">Wrenhollow<br>Primary Care</div><div class="c"><div><a href="tel:+18285550117">(828) 555-0117</a><br>hello@wrenhollow.example</div><div>Rinovoni një recetë<br>Na dërgoni kartelën tuaj<br>Paguani një faturë</div><div>Privatësia<br>Aksesueshmëria<br>Ndihmë për gjuhën</div></div></div></footer>

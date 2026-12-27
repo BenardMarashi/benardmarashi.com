@@ -2,6 +2,7 @@
 import { BufferAttribute, CanvasTexture, Color, DirectionalLight, DynamicDrawUsage, Group, HemisphereLight, InstancedMesh, MathUtils, Matrix4, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, NeutralToneMapping, Object3D, PlaneGeometry, Quaternion, SRGBColorSpace, SphereGeometry, Vector3 } from 'three';
 import { createStage, reduced, small } from '../stage3d.js';
 import { loadPictures } from './photo.js';
+import { t as tt } from '../lang.js';
 
 const { clamp, degToRad, lerp } = MathUtils, P = 3.73, UP = new Vector3(0, 1, 0), KING = 10.2, REAR = 0.32;
 const X = (i) => (i - 4.5) * P, NAME = 'LOUDERMILE';
@@ -132,7 +133,7 @@ export default async function yard() {
   // Press a truck and it pulls forward to show its door; press again and it backs in.
   const pick = (e) => { const r = canvas.getBoundingClientRect(), v = new Vector3(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2, 0.5).unproject(s.camera).sub(s.camera.position), t = (3 - s.camera.position.y) / v.y, x = s.camera.position.x + v.x * t, z = s.camera.position.z + v.z * t, i = Math.round(x / P + 4.5); return z > -1 && z < 16 && i >= 0 && i < 10 ? i : -1; };
   canvas.addEventListener('pointermove', (e) => { const i = pick(e); canvas.style.cursor = i >= 0 && drive[i] ? 'pointer' : ''; });
-  canvas.addEventListener('click', (e) => { const i = pick(e); if (i < 0 || !drive[i] || intro) return; pose.forEach((p, k) => { p.to = k == i && !p.to ? 3.6 : 0; }); if (reduced) { pose.forEach((p, k) => { p.d = p.to; set(k); }); } if (tip) tip.textContent = pose[i].to ? `Door ${i + 1} is open.` : `Door ${i + 1} is loading.`; s.invalidate(); });
+  canvas.addEventListener('click', (e) => { const i = pick(e); if (i < 0 || !drive[i] || intro) return; pose.forEach((p, k) => { p.to = k == i && !p.to ? 3.6 : 0; }); if (reduced) { pose.forEach((p, k) => { p.d = p.to; set(k); }); } if (tip) tip.textContent = pose[i].to ? tt(`Door ${i + 1} is open.`, `Porta ${i + 1} është e hapur.`) : tt(`Door ${i + 1} is loading.`, `Porta ${i + 1} po ngarkohet.`); s.invalidate(); });
   // Hand the pictures to the GPU one at a time, so the page keeps scrolling while the yard loads.
   const maps = pic ? [...pic.maps] : []; root.traverse((o) => { if (o.material?.map) maps.push(o.material.map); });
   for (const t of maps) { s.renderer.initTexture(t); await new Promise((r) => setTimeout(r)); }

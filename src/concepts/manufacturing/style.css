@@ -176,3 +176,4 @@ form{grid-template-columns:1fr}.drop{height:auto;padding:22px 20px;gap:18px}.sen
 footer .g{grid-template-columns:1fr;gap:24px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:760px){html[lang="sq"] .nav .tel a::before{content:"Tel."}}

@@ -2,12 +2,13 @@ import * as THREE from 'three';
 import { createStage, reduced } from '../stage3d.js';
 import { uniforms, breath, snowfall, clamp } from './model.js';
 import { makePicture, STEP, DIST, YAW, PITCH, AIM_Z } from './photo.js';
+import { t as tt } from '../lang.js';
 
 const COLD = .2;
 // where warm air leaves the ducts, and how far along the run each register sits
 const D = 5.2, SPOTS = [[.78, .3, 3.05, 0, .1], [6.2, .3, 3.05, 0, .26], [9.2, .3, 3.05, 0, .39], [3.5, 4.86, D - .2, -1, .42], [4.1, 4.86, D - .2, 1, .43], [10.5, 3.05, 1.35, 0, .6]];
 const ROOM = [1, 2, 3, 4, 5, 6];
-const TAGS = [['Furnace', 1.55, 1], ['Water heater', 4.87, 4], ['Sump pump', 8.4, 0]];
+const TAGS = [[tt('Furnace', 'Kaldaja'), 1.55, 1], [tt('Water heater', 'Bojleri'), 4.87, 4], [tt('Sump pump', 'Pompa'), 8.4, 0]];
 
 export async function hero(root) {
   const canvas = root.querySelector('canvas'), box = root.querySelector('.tags'), buttons = [...root.querySelectorAll('.legend button')];

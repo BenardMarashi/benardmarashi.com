@@ -2,9 +2,10 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { reduced } from '../stage3d.js';
+import { sq, num, date, cap, t as tt } from '../lang.js';
 gsap.registerPlugin(ScrollTrigger);
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const usd = (n) => '$' + Math.round(n).toLocaleString('en-US');
+const usd = (n) => '$' + num(Math.round(n));
 
 /* ---- the filling, one step per panel */
 const steps = {
@@ -42,7 +43,7 @@ else {
 
 /* ---- the sound of a visit */
 {
-  const P = [[0, 6, 'We look at the X‑ray together', 'talk'], [6, 15, 'Numbing gel, then the injection', 'hush'], [15, 19, 'The drill', 'drill'], [19, 23, 'Slow brush', 'low'], [23, 38, 'Filling, layer by layer. The light beeps', 'beep'], [38, 43, 'Polishing', 'pol'], [43, 50, 'Your chart, updated', 'talk']];
+  const P = [[0, 6, tt('We look at the X‑ray together', 'Shohim bashkë radiografinë'), 'talk'], [6, 15, tt('Numbing gel, then the injection', 'Xhel mpirës, pastaj gjilpëra'), 'hush'], [15, 19, tt('The drill', 'Turjela'), 'drill'], [19, 23, tt('Slow brush', 'Furçë e ngadaltë'), 'low'], [23, 38, tt('Filling, layer by layer. The light beeps', 'Mbushja, shtresë pas shtrese. Drita bën bip'), 'beep'], [38, 43, tt('Polishing', 'Lustrimi'), 'pol'], [43, 50, tt('Your chart, updated', 'Kartela juaj e re'), 'talk']];
   const svg = $('#wave'), tags = $('#tags'), score = $('#score'), btn = $('#play'), clock = $('#clock');
   let bars = [], head, vertical, at = { m: 50 };
   function draw() {
@@ -77,13 +78,13 @@ else {
     bars.forEach((b, i) => { b.style.opacity = i <= n ? 1 : .32; });
     head.setAttribute('opacity', 1); head.setAttribute('transform', vertical ? `translate(0 ${f * head.len})` : `translate(${f * head.len} 0)`);
     const i = P.findIndex((p) => at.m < p[1]); [...tags.children].forEach((d, k) => d.classList.toggle('now', k === i));
-    clock.textContent = `Minute ${Math.min(50, Math.floor(at.m) + 1)} of 50`;
+    const mi = Math.min(50, Math.floor(at.m) + 1); clock.textContent = tt(`Minute ${mi} of 50`, `Minuta ${mi} nga 50`);
   };
   let tw = null;
-  function reset() { tw?.kill(); tw = null; at.m = 50; bars.forEach((b) => { b.style.opacity = ''; }); head?.setAttribute('opacity', 0); score.classList.remove('playing'); btn.textContent = 'Play the visit'; btn.classList.remove('up'); clock.textContent = '50 minutes, start to finish'; }
+  function reset() { tw?.kill(); tw = null; at.m = 50; bars.forEach((b) => { b.style.opacity = ''; }); head?.setAttribute('opacity', 0); score.classList.remove('playing'); btn.textContent = tt('Play the visit', 'Dëgjoni vizitën'); btn.classList.remove('up'); clock.textContent = tt('50 minutes, start to finish', '50 minuta, nga fillimi në fund'); }
   btn.onclick = () => {
-    if (tw && !tw.paused()) { tw.pause(); btn.textContent = 'Carry on'; btn.classList.remove('up'); clock.textContent = 'We’ve stopped. Take as long as you like.'; return; }
-    btn.textContent = 'Raise your hand'; btn.classList.add('up'); score.classList.add('playing');
+    if (tw && !tw.paused()) { tw.pause(); btn.textContent = tt('Carry on', 'Vazhdojmë'); btn.classList.remove('up'); clock.textContent = tt('We’ve stopped. Take as long as you like.', 'Ndaluam. Merrni sa kohë të doni.'); return; }
+    btn.textContent = tt('Raise your hand', 'Ngrini dorën'); btn.classList.add('up'); score.classList.add('playing');
     if (tw) { tw.resume(); return; }
     at.m = 0; tw = gsap.to(at, { m: 50, duration: 16, ease: 'none', onUpdate: paint, onComplete: reset });
   };
@@ -96,35 +97,36 @@ else {
 /* ---- booking */
 {
   const N = {
-    checkup: { fee: 185, pay: 185, what: 'Checkup, X-rays and cleaning. Plan on an hour. You leave with your chart.' },
-    filling: { fee: 210, pay: 168, what: 'Filling on tooth 14. Plan on fifty minutes.', numb: 200 },
-    crown: { fee: 1340, pay: 670, what: 'Crown, first of two visits. Plan on ninety minutes.', numb: 240 },
-    hurts: { fee: 95, pay: 76, what: 'We find out what hurts and stop the pain first. Plan on forty minutes.' },
-    child: { fee: 85, pay: 85, what: 'A ride in the chair, a count of the teeth, no drilling. Plan on thirty minutes.' },
+    checkup: { fee: 185, pay: 185, what: tt('Checkup, X-rays and cleaning. Plan on an hour. You leave with your chart.', 'Check-up, radiografi dhe pastrim. Llogaritni një orë. Dilni me kartelën tuaj.') },
+    filling: { fee: 210, pay: 168, what: tt('Filling on tooth 14. Plan on fifty minutes.', 'Mbushje te dhëmbi 14. Llogaritni pesëdhjetë minuta.'), numb: 200 },
+    crown: { fee: 1340, pay: 670, what: tt('Crown, first of two visits. Plan on ninety minutes.', 'Këllëf, e para nga dy vizita. Llogaritni nëntëdhjetë minuta.'), numb: 240 },
+    hurts: { fee: 95, pay: 76, what: tt('We find out what hurts and stop the pain first. Plan on forty minutes.', 'Gjejmë çfarë dhemb dhe së pari ndalojmë dhimbjen. Llogaritni dyzet minuta.') },
+    child: { fee: 85, pay: 85, what: tt('A ride in the chair, a count of the teeth, no drilling. Plan on thirty minutes.', 'Një xhiro me karrigen, numërojmë dhëmbët, pa turjelë. Llogaritni tridhjetë minuta.') },
   };
   const D = [['x8:10', '9:40', 'x11:00', '1:30', '3:20'], ['x8:10', 'x9:40', '11:00', 'x1:30', '3:20'], ['8:10', '9:40', '11:00', '1:30', 'x3:20'], ['x10:10', '11:40', '2:00', 'x4:30', '6:00'], ['8:10', 'x9:40', 'x11:00', '12:20', 'x1:40']];
   const mon = new Date(); mon.setDate(mon.getDate() + ((8 - mon.getDay()) % 7 || 7));
   const days = D.map((_, i) => { const d = new Date(mon); d.setDate(mon.getDate() + i); return d; });
-  const f = (d, o) => d.toLocaleDateString('en-US', o);
-  $('#days').innerHTML = D.map((s, i) => `<div class="day">${f(days[i], { weekday: 'short' })}<b>${days[i].getDate()}</b>${s.map((t) => `<button type="button" data-i="${i}" data-t="${t.replace('x', '')}" ${t[0] === 'x' ? 'disabled' : ''} aria-label="${f(days[i], { weekday: 'long' })} at ${t.replace('x', '')}">${t.replace('x', '')}</button>`).join('')}</div>`).join('');
+  const f = date;
+  const clk = (s) => { const [h, m] = s.split(':'); return sq && +h < 8 ? `${+h + 12}:${m}` : s; }; // slot keys stay as they are, Albanian shows the 24-hour clock
+  $('#days').innerHTML = D.map((s, i) => `<div class="day">${cap(f(days[i], { weekday: 'short' }))}<b>${days[i].getDate()}</b>${s.map((t) => `<button type="button" data-i="${i}" data-t="${t.replace('x', '')}" ${t[0] === 'x' ? 'disabled' : ''} aria-label="${f(days[i], { weekday: 'long' })} ${tt('at', 'ora')} ${clk(t.replace('x', ''))}">${clk(t.replace('x', ''))}</button>`).join('')}</div>`).join('');
   const sel = { k: 'filling', i: 2, t: '9:40' }, shown = { a: 0, b: 0, c: 0 };
   const hold = $('#hold');
   function show(jump) {
     const n = N[sel.k], ins = $('#ins').checked, pay = ins ? n.pay : 0;
     $$('#need button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.k === sel.k));
     $$('#days button').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.i === sel.i && b.dataset.t === sel.t));
-    $('#when').textContent = `${f(days[sel.i], { weekday: 'long', month: 'long', day: 'numeric' })}, ${sel.t}`;
+    $('#when').textContent = `${cap(f(days[sel.i], { weekday: 'long', month: 'long', day: 'numeric' }))}, ${tt('', 'ora ')}${clk(sel.t)}`;
     let w = n.what;
-    if (n.numb) { let [h, m] = sel.t.split(':').map(Number); if (h < 8) h += 12; const e = Math.round((h * 60 + m + n.numb) / 30) * 30, eh = Math.floor(e / 60) % 12 || 12; w += ` Your lip will be numb until about ${eh}${e % 60 ? ':30' : ''}${e >= 720 ? ' pm' : ' am'}.`; }
+    if (n.numb) { let [h, m] = sel.t.split(':').map(Number); if (h < 8) h += 12; const e = Math.round((h * 60 + m + n.numb) / 30) * 30, eh = Math.floor(e / 60) % 12 || 12; w += tt(` Your lip will be numb until about ${eh}${e % 60 ? ':30' : ''}${e >= 720 ? ' pm' : ' am'}.`, ` Buza do t’ju rrijë e mpirë deri rreth orës ${Math.floor(e / 60)}:${e % 60 ? '30' : '00'}.`); }
     $('#what').textContent = w; $('#insrow').style.opacity = ins ? 1 : .45;
-    hold.textContent = 'Book this time'; hold.classList.remove('done');
+    hold.textContent = tt('Book this time', 'Rezervoni këtë orë'); hold.classList.remove('done');
     gsap.to(shown, { a: n.fee, b: pay, c: n.fee - pay, duration: jump || reduced ? 0 : .5, ease: 'power2.out', overwrite: true, onUpdate: put, onComplete: put });
   }
   const put = () => { $('#f1').textContent = usd(shown.a); $('#f2').textContent = usd(shown.b); $('#f3').textContent = usd(shown.c); };
   $('#need').onclick = (e) => { const b = e.target.closest('button'); if (b) { sel.k = b.dataset.k; show(); } };
   $('#days').onclick = (e) => { const b = e.target.closest('button'); if (b) { sel.i = +b.dataset.i; sel.t = b.dataset.t; show(); } };
   $('#ins').onchange = () => show();
-  hold.onclick = () => { hold.textContent = `Held for ${f(days[sel.i], { weekday: 'short' })} ${sel.t}`; hold.classList.add('done'); if (!reduced) gsap.fromTo(hold, { scale: .94 }, { scale: 1, duration: .5, ease: 'back.out(3)' }); };
+  hold.onclick = () => { hold.textContent = tt(`Held for ${f(days[sel.i], { weekday: 'short' })} ${sel.t}`, `U mbajt: ${f(days[sel.i], { weekday: 'long' })}, ${clk(sel.t)}`); hold.classList.add('done'); if (!reduced) gsap.fromTo(hold, { scale: .94 }, { scale: 1, duration: .5, ease: 'back.out(3)' }); };
   $$('[data-pick]').forEach((a) => a.addEventListener('click', () => { sel.k = a.dataset.pick; show(); }));
   show(true);
 }

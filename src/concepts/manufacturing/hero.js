@@ -5,6 +5,7 @@ import { createStage, reduced } from '../stage3d.js';
 import { finishes, studio } from './metal.js';
 import * as P from './parts.js';
 import { DIST, makePhoto } from './photo.js';
+import { t as tt } from '../lang.js';
 
 const { clamp, lerp, degToRad } = MathUtils;
 const ease = (x) => x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2;
@@ -107,7 +108,7 @@ export default async function hero() {
   let aim = 1;
   s.onFrame((dt) => {
     aim = st.free ? 1 : st.open * (1 - ease(clamp((st.scroll - 0.06) / 0.36, 0, 1)));
-    const say = aim > 0.5 ? 'Put it together' : 'Take it apart'; if (btn.textContent != say) btn.textContent = say;
+    const say = aim > 0.5 ? tt('Put it together', 'Montojeni') : tt('Take it apart', 'Çmontojeni'); if (btn.textContent != say) btn.textContent = say;
     if (!st.intro) { const to = st.open; st.side = st.t > 0.98 ? to : st.side + (to - st.side) * Math.min(1, dt * 5); const d = aim - st.t; st.t = Math.abs(d) < 0.0004 ? aim : st.t + clamp(d * 4.5, -1.25, 1.25) * dt; }
     if (reduced) st.t = st.open;
     else if (aim > 0.9) { // apart: the gears run out and stop

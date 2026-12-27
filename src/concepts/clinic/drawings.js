@@ -1,3 +1,4 @@
+import { t as say } from '../lang.js';
 // Flat drawings used below the hero, generated as SVG.
 const N='#0e2a3b',RED='#cf4227',CR='#fdf3dc',AM='#f2b33d',BU='#f8d98f',MI='#c4ded0';
 const R=(x,y,w,h,f,r=0,e='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" rx="${r}" ${e}/>`;
@@ -25,9 +26,9 @@ const pic=(x,y,w,h,f,g)=>R(x,y,w,h,N)+R(x+3,y+3,w-6,h-6,f)+(g||'');
  document.getElementById('sky').innerHTML=o})();
 
 /* ------------------------------------------------ blood pressure */
-(function(){const v=[148,151,146,149,144,147,150,143,145,141,144,142,139,141],x=i=>44+i*30,y=n=>158-(n-115)*3.6;let o=R(34,y(130),418,y(115)-y(130),MI)+T(444,y(119),'Where we want it: under 130',13.5,N,'text-anchor="end" font-weight="600"');
+(function(){const v=[148,151,146,149,144,147,150,143,145,141,144,142,139,141],x=i=>44+i*30,y=n=>158-(n-115)*3.6;let o=R(34,y(130),418,y(115)-y(130),MI)+T(444,y(119),say('Where we want it: under 130', 'Ku e duam: nën 130'),13.5,N,'text-anchor="end" font-weight="600"');
  [130,140,150].forEach(n=>o+=L(`M34 ${y(n)}H452`,'#c9d6d2',1)+T(0,y(n)+5,n,14,N));
- o+=L('M'+v.map((n,i)=>x(i)+' '+y(n)).join('L'),RED,2.6,'class="ln"')+v.map((n,i)=>C(x(i),y(n),4.2,'#fffdf7',`stroke="${RED}" stroke-width="2.4" class="pt"`)).join('')+T(34,181,'1 April',13.5,N)+T(452,181,'14 April',13.5,N,'text-anchor="end"');
+ o+=L('M'+v.map((n,i)=>x(i)+' '+y(n)).join('L'),RED,2.6,'class="ln"')+v.map((n,i)=>C(x(i),y(n),4.2,'#fffdf7',`stroke="${RED}" stroke-width="2.4" class="pt"`)).join('')+T(34,181,say('1 April', '1 prill'),13.5,N)+T(452,181,say('14 April', '14 prill'),13.5,N,'text-anchor="end"');
  document.getElementById('bp').innerHTML=o})();
 
 /* ------------------------------------------------ map */
@@ -38,7 +39,7 @@ const pic=(x,y,w,h,f,g)=>R(x,y,w,h,N)+R(x+3,y+3,w-6,h-6,f)+(g||'');
  [[30,30,110,90],[30,150,110,80],[190,30,130,70],[190,130,60,100],[262,130,58,60],[370,30,140,60],[370,110,60,60],[445,110,65,60],[30,280,110,60],[30,356,110,60],[190,280,130,80],[190,380,60,80],[264,376,56,100],[560,230,90,60],[668,230,82,60],[560,330,190,56],[560,404,80,90],[656,404,94,60],[370,404,60,84],[446,404,64,110]].forEach(b=>o+=R(b[0],b[1],b[2],b[3],'#a3c6b6'));
  o+=st('M165 -20V432M345 -20V496M535 -20V690M-20 255H860M785 -20V690',22)+st('M345 100H535M-20 135H165M345 392H785M535 310H785',18);
  o+=L('M0 255H820',AM,5)+[90,300,512].map(x=>C(x,255,8,'#fff',`stroke="${N}" stroke-width="3"`)).join('');
- o+=R(30,290,110,56,N,2)+T(85,324,'Bus station',16,CR,'text-anchor="middle" font-weight="600"');
+ o+=R(30,290,110,56,N,2)+T(85,324,say('Bus station', 'Autobusët'),16,CR,'text-anchor="middle" font-weight="600"');
  o+=L('M140 318H165V275H410','#0e2a3b',5,'stroke-dasharray="1 11" opacity=".28"')+'<g id="steps">'+[...Array(27)].map((_,i)=>{const d=i*11.6,p=d<25?[140+d,318]:d<68?[165,318-(d-25)]:[165+d-68,275];return C(p[0],p[1],3.4,RED)}).join('')+'</g>';
  o+=R(372,276,136,92,RED)+R(384,288,30,24,BU)+R(420,288,30,24,BU)+R(456,288,40,24,BU)+R(384,320,66,36,BU)+R(456,320,40,36,BU)+L('M440 276v-44',N,3);
  o+=R(330,172,238,58,N)+T(349,198,'Wrenhollow',21,CR,'font-family="Besley Variable" font-weight="600"')+T(349,218,'402 Tannery Street',14.5,CR)+P('M430 229h20l-10 14Z',N);

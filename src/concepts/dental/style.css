@@ -200,3 +200,5 @@ footer dl{display:grid;grid-template-columns:auto auto;justify-content:start;col
   #foot{top:auto;bottom:-3vw}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before{transition:none!important}}
+
+html[lang="sq"] .step span{text-align:center;line-height:1.2}
