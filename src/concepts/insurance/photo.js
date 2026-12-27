@@ -90,7 +90,7 @@ export async function createPhoto(canvas, { few }) {
   return {
     amount, state,
     // a sharper exposure of one leak, fetched when it is asked for
-    async close(i, box) { if (shown === i) return true; const img = await fetchPic(`${i + 1}`); if (old) gl.deleteTexture(old); bind(2, old = tex(img)); shown = i; gl.uniform4f(L.box, ...box); return true; },
+    async close(i, box) { if (shown === i) return true; if (i !== 2 && i !== 3) return false; /* only these two have a close-up */ const img = await fetchPic(`${i + 1}`); if (old) gl.deleteTexture(old); bind(2, old = tex(img)); shown = i; gl.uniform4f(L.box, ...box); return true; },
     /** Fetches the turned pictures, nearest first; `on` runs whenever the house may turn further. */
     reach(on) {
       return asked ??= (async () => {

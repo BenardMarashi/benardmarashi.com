@@ -111,6 +111,9 @@ table{width:100%;border-collapse:collapse}caption{text-align:left;font-weight:70
 th,td{text-align:left;font-weight:500;padding:11px 0;border-top:1px solid #16314a2e}td{text-align:right;font-variant-numeric:tabular-nums}.today>*{font-weight:800;color:var(--cherry)}
 footer{background:var(--cherry);color:#fff;padding:34px 0}footer .w{display:flex;align-items:center;justify-content:space-between;gap:20px 40px;flex-wrap:wrap}footer b{font:400 28px/1 "Bowlby One";text-transform:uppercase}footer a{min-height:44px;display:flex;align-items:center;font-weight:700}
 
+/* short laptop screens: keep the intro clear of the switches */
+@media (min-width:901px) and (max-height:860px){.say{top:104px}.say p{margin-top:14px;max-width:300px}.sw button{min-height:36px}}
+@media (min-width:901px) and (max-height:760px){.say p{display:none}}
 @media (max-width:1180px){.say{width:300px}.say p{font-size:16px}.sw button{font-size:15px}.time{grid-template-columns:auto 220px 1fr}}
 @media (max-width:900px){
   .ex{height:max(700px,calc(100svh - 44px))}

@@ -66,7 +66,7 @@ export async function hero() {
     btns.forEach((q, j) => { q.setAttribute('aria-pressed', j === on); q.classList.toggle('on', j === on); lines[j].g.classList.toggle('dim', on >= 0 && j !== on); });
     model.classList.toggle('near', on >= 0); turn = 0;
     const go = on < 0 ? rest(W) : aim(on, W), st = photo.state; gsap.killTweensOf(st);
-    if (reduced) { Object.assign(cam, go); st.near = 0; wake(); if (on >= 0) photo.close(on, CLOSE[on]).then(() => { if (picked === on) { st.near = 1; wake(); } }).catch(() => {}); return; }
+    if (reduced) { Object.assign(cam, go); st.near = 0; wake(); if (on >= 0) photo.close(on, CLOSE[on]).then((ok) => { if (ok && picked === on) { st.near = 1; wake(); } }).catch(() => {}); return; }
     gsap.to(cam, { x: go.x, d: go.d, z: go.z, zoom: go.zoom, duration: 1.15, ease: 'power3.inOut', onUpdate: wake });
     gsap.to(st, { near: 0, duration: 0.25 }); if (on < 0) return;
     gsap.killTweensOf(photo.amount); photo.amount.forEach((_, j) => { if (j !== on) photo.amount[j] = 1; });

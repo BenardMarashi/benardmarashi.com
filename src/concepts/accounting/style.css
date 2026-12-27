@@ -28,6 +28,7 @@ h2{font-size:clamp(46px,5.7vw,86px);line-height:.94;text-wrap:balance}
 .say{position:absolute;left:var(--pad);top:104px;bottom:44px;display:flex;flex-direction:column;align-items:flex-start;z-index:2;pointer-events:none}
 .say a{pointer-events:auto}
 h1{margin-left:-.04em;font-size:clamp(72px,min(9.8vw,15.3svh),152px);line-height:.84;letter-spacing:-.055em;padding-top:.12em}
+@media (min-width:901px) and (max-height:820px){h1{font-size:clamp(64px,min(9.8vw,12.6svh),152px)}}
 .sub{width:min(440px,34vw);font-size:clamp(18px,1.53vw,22px);line-height:1.4;margin:auto 0 28px}
 .cta{display:inline-block;background:var(--carbon);color:#fff;font-weight:600;font-size:20px;border-radius:40px;padding:17px 30px 19px;letter-spacing:-.01em;transition:background .2s}
 .cta:hover{background:#2230a4}
